@@ -8635,20 +8635,16 @@ ATExecAddColumn(List **wqueue, AlteredTableInfo *tab, Relation rel,
 		rawEnt = (RawColumnDefault *) palloc(sizeof(RawColumnDefault));
 		rawEnt->attnum = attribute.attnum;
 		rawEnt->raw_default = copyObject(colDef->raw_default);
-
 		rawEnt->hasCookedMissingVal = colDef->hasCookedMissingVal;
 		rawEnt->missingVal = colDef->missingVal;
 		rawEnt->missingIsNull = colDef->missingIsNull;
 
 		/*
-		 * Attempt to skip a complete table rewrite by storing the specified
-		 * DEFAULT value outside of the heap.  This may be disabled inside
-		 * AddRelationNewConstraints if the optimization cannot be applied.
-		 *
-		 * In GPDB, AddRelationNewConstraints will also set rawEnt->missingVal/IsNull
+		 * ATExecAddColumn now sets attmissingval after determining the actual
+		 * value to install, including a type's default when no column default
+		 * was specified.  Do not have StoreAttrDefault fill it here.
 		 */
-		rawEnt->missingMode = (!colDef->generated);
-
+		rawEnt->missingMode = false;
 		rawEnt->generated = colDef->generated;
 
 		/*
@@ -8665,31 +8661,6 @@ ATExecAddColumn(List **wqueue, AlteredTableInfo *tab, Relation rel,
 
 		/* Make the additional catalog changes visible */
 		CommandCounterIncrement();
-
-		/*
-		 * Did the request for a missing value work? If not we'll have to do a
-		 * rewrite
-		 */
-		/*
-		 * GPDB_12_MERGE_FIXME: This optimization to avoid rewriting a table
-		 * is based on the assumption that at the time of reading tuples from
-		 * this table, it is possible to determine if the tuple does not
-		 * contain the value for the new column being added.  In that case,
-		 * the missing value would be replaced with the default value from
-		 * pg_attrdef catalog table.
-		 *
-		 * The optimization cannot be applied to appendoptimized row-oriented
-		 * tables because the number of attributes is not recorded on disk.
-		 * MemTuples only record the tuple length followed by the tuple data.
-		 * This information is not sufficient to determine if the tuple
-		 * contains a missing column.
-		 *
-		 * A possible solution involves recoding the number of attributes for
-		 * each tuple or for each varblock, so that this optimization can be
-		 * applied on similar lines as heap_getattr.
-		 */
-		if (!rawEnt->missingMode || RelationIsAoRows(rel))
-			tab->rewrite |= AT_REWRITE_DEFAULT_VAL;
 	}
 
 	/*
@@ -8706,9 +8677,9 @@ ATExecAddColumn(List **wqueue, AlteredTableInfo *tab, Relation rel,
 	 * rejects nulls.  If there are any domain constraints then we construct
 	 * an explicit NULL default value that will be passed through
 	 * CoerceToDomain processing.  (This is a tad inefficient, since it causes
-	 * rewriting the table which we really don't have to do, but the present
-	 * design of domain processing doesn't offer any simple way of checking
-	 * the constraints more directly.)
+	 * rewriting the table which we really wouldn't have to do; but we do it
+	 * to preserve the historical behavior that such a failure will be raised
+	 * only if the table currently contains some rows.)
 	 *
 	 * Note: we use build_column_default, and not just the cooked default
 	 * returned by AddRelationNewConstraints, so that the right thing happens
@@ -8727,6 +8698,9 @@ ATExecAddColumn(List **wqueue, AlteredTableInfo *tab, Relation rel,
 	 */
 	if (RELKIND_HAS_STORAGE(relkind) && attribute.attnum > 0)
 	{
+		bool		has_domain_constraints;
+		bool		has_missing = false;
+
 		/*
 		 * For an identity column, we can't use build_column_default(),
 		 * because the sequence ownership isn't set yet.  So do it manually.
@@ -8739,14 +8713,13 @@ ATExecAddColumn(List **wqueue, AlteredTableInfo *tab, Relation rel,
 			nve->typeId = typeOid;
 
 			defval = (Expr *) nve;
-
-			/* must do a rewrite for identity columns */
-			tab->rewrite |= AT_REWRITE_DEFAULT_VAL;
 		}
 		else
 			defval = (Expr *) build_column_default(rel, attribute.attnum);
 
-		if (!defval && DomainHasConstraints(typeOid))
+		/* Build CoerceToDomain(NULL) expression if needed */
+		has_domain_constraints = DomainHasConstraints(typeOid);
+		if (!defval && has_domain_constraints)
 		{
 			Oid			baseTypeId;
 			int32		baseTypeMod;
@@ -8800,6 +8773,17 @@ ATExecAddColumn(List **wqueue, AlteredTableInfo *tab, Relation rel,
 		if (defval)
 		{
 			NewColumnValue *newval;
+			bool		missingmode;
+
+			/*
+			 * Keep the missing-value optimization on heap tables with stable
+			 * defaults.  Cloudberry's append-optimized tables need a rewrite.
+			 */
+			missingmode = (rel->rd_rel->relkind == RELKIND_RELATION &&
+						   !RelationIsAppendOptimized(rel) &&
+						   !colDef->generated &&
+						   !has_domain_constraints &&
+						   !contain_volatile_functions((Node *) defval));
 
 			/* If QE, AlteredTableInfo streamed from QD already contains newvals */
 			if (Gp_role != GP_ROLE_EXECUTE)
@@ -8820,12 +8804,81 @@ ATExecAddColumn(List **wqueue, AlteredTableInfo *tab, Relation rel,
 			{
 				Assert(tab->newvals != NULL);
 			}
+
+			if (missingmode)
+			{
+				EState	   *estate = NULL;
+				ExprState  *exprState;
+				Datum		missingval;
+				bool		missingIsNull;
+
+				/*
+				 * A stable default such as now() must be evaluated once on the
+				 * dispatcher and reused on the segments.
+				 */
+				if (colDef->hasCookedMissingVal)
+				{
+					missingIsNull = colDef->missingIsNull;
+					if (!missingIsNull)
+					{
+						int			idx = 1;
+
+						missingval = array_get_element(colDef->missingVal,
+												   1, &idx, -1,
+												   attribute.attlen,
+												   attribute.attbyval,
+												   attribute.attalign,
+												   &missingIsNull);
+					}
+				}
+				else
+				{
+					/*
+					 * Evaluating the default may run a function that aborts a
+					 * nested transaction and clears pending assignments.
+					 */
+					List   *saved_oid_assignments = SaveOidAssignments();
+
+					estate = CreateExecutorState();
+					exprState = ExecPrepareExpr(defval, estate);
+					missingval = ExecEvalExpr(exprState,
+										  GetPerTupleExprContext(estate),
+										  &missingIsNull);
+					RestoreOidAssignments(saved_oid_assignments);
+
+					/* Remember the value so that it can be reused on segments. */
+					colDef->hasCookedMissingVal = true;
+					colDef->missingIsNull = missingIsNull;
+					if (!missingIsNull)
+						colDef->missingVal =
+							PointerGetDatum(construct_array(&missingval, 1,
+															attribute.atttypid,
+															attribute.attlen,
+															attribute.attbyval,
+															attribute.attalign));
+				}
+
+				/* If it turns out NULL, nothing to store. */
+				if (!missingIsNull)
+				{
+					StoreAttrMissingVal(rel, attribute.attnum, missingval);
+					CommandCounterIncrement();
+					has_missing = true;
+				}
+				if (estate)
+					FreeExecutorState(estate);
+			}
+			else
+			{
+				/*
+				 * Failed to use missing mode.  We have to do a table rewrite
+				 * to install the value.
+				 */
+				tab->rewrite |= AT_REWRITE_DEFAULT_VAL;
+			}
 		}
 
-		if (DomainHasConstraints(typeOid))
-			tab->rewrite |= AT_REWRITE_DEFAULT_VAL;
-
-		if (!TupleDescAttr(rel->rd_att, attribute.attnum - 1)->atthasmissing)
+		if (!has_missing)
 		{
 			/*
 			 * If the new column is NOT NULL, and there is no missing value,
