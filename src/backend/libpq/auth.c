@@ -624,8 +624,40 @@ internal_client_authentication(Port *port)
 	}
 	else
 	{
-		/* We're on an actual segment host */	
+#ifdef HAVE_UNIX_SOCKETS
+		if (port->raddr.addr.ss_family == AF_UNIX)
+		{
+			/*
+			 * Internal connection via a domain socket -- consider it
+			 * authenticated
+			 */
+			FakeClientAuthentication(port);
+			return true;
+		}
+#endif   /* HAVE_UNIX_SOCKETS */
+
+		/*
+		 * We're on an actual segment host. Internal connections normally
+		 * originate from another cluster host (the coordinator), so the
+		 * same-host check used on the coordinator does not apply. Instead,
+		 * require that the peer address matches an entry in pg_hba.conf
+		 * before granting a free pass, so that hosts outside the cluster
+		 * cannot bypass authentication by forging the internal connection
+		 * protocol.
+		 */
+		hba_getauthmethod(port);
+
+		if (port->hba->auth_method == uaReject ||
+			port->hba->auth_method == uaImplicitReject)
+		{
+			elog(LOG, "no pg_hba.conf entry allows internal connection to "
+				 "segment from host \"%s\"",
+				 port->remote_host ? port->remote_host : "[unknown]");
+			return false;
+		}
+
 		FakeClientAuthentication(port);
+		return true;
 	}
 
 	return true;
