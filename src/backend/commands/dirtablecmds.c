@@ -388,6 +388,11 @@ remove_file_segment(PG_FUNCTION_ARGS)
 	bool 		exist = false;
 	DirectoryTable	*dirTable;
 
+	if (!superuser())
+		ereport(ERROR,
+				(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
+				 errmsg("permission denied to call remove_file_segment, must be superuser")));
+
 	if (PG_ARGISNULL(0))
 		ereport(ERROR,
 				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
@@ -442,6 +447,11 @@ remove_file(PG_FUNCTION_ARGS)
 	int			numDeletes;
 	int			i;
 	CdbPgResults cdbPgresults = {NULL, 0};
+
+	if (!superuser())
+		ereport(ERROR,
+				(errcode(ERRCODE_INSUFFICIENT_PRIVILEGE),
+				 errmsg("permission denied to call remove_file, must be superuser")));
 
 	if (PG_ARGISNULL(0))
 		ereport(ERROR,
