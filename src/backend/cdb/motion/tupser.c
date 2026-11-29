@@ -643,10 +643,17 @@ CvtChunksToTup(TupleChunkList tcList, SerTupInfo *pSerInfo, TupleRemapper *remap
 	{
 		char	   *pos = serData.data;
 		int			tupbodylen;
+		int			remaining;
+
+		if (serData.len < (int) sizeof(tupbodylen))
+			ereport(ERROR,
+					(errcode(ERRCODE_PROTOCOL_VIOLATION),
+					 errmsg("tuple serialization is shorter than its length field")));
 
 		/* read length */
 		memcpy(&tupbodylen, pos, sizeof(tupbodylen));
 		pos += sizeof(tupbodylen);
+		remaining = serData.len - (int) sizeof(tupbodylen);
 
 		if (tupbodylen == RECORD_CACHE_MAGIC_TUPLEN)
 		{
@@ -654,8 +661,17 @@ CvtChunksToTup(TupleChunkList tcList, SerTupInfo *pSerInfo, TupleRemapper *remap
 			int			size;
 			List	   *typelist;
 
+			if (remaining < (int) sizeof(size))
+				ereport(ERROR,
+						(errcode(ERRCODE_PROTOCOL_VIOLATION),
+						 errmsg("record cache serialization is shorter than its size field")));
 			memcpy(&size, pos, sizeof(size));
 			pos += sizeof(size);
+			remaining -= (int) sizeof(size);
+			if (size < 0 || size > remaining)
+				ereport(ERROR,
+						(errcode(ERRCODE_PROTOCOL_VIOLATION),
+						 errmsg("invalid record cache serialization size %d", size)));
 
 			typelist = (List *) deserializeNode(pos, size);
 			pos += size;
@@ -671,9 +687,15 @@ CvtChunksToTup(TupleChunkList tcList, SerTupInfo *pSerInfo, TupleRemapper *remap
 		else
 		{
 			/* A normal MinimalTuple */
-			unsigned int tuplen = tupbodylen + MINIMAL_TUPLE_DATA_OFFSET;
+			unsigned int tuplen;
 			char	   *tupbody;
 
+			if (tupbodylen < 0 || tupbodylen > remaining)
+				ereport(ERROR,
+						(errcode(ERRCODE_PROTOCOL_VIOLATION),
+						 errmsg("invalid minimal tuple body length %d", tupbodylen)));
+
+			tuplen = (unsigned int) tupbodylen + MINIMAL_TUPLE_DATA_OFFSET;
 			tup = palloc(tuplen);
 			tup->t_len = tuplen;
 
