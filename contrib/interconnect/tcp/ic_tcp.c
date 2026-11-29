@@ -338,6 +338,11 @@ readPacket(MotionConn * conn, ChunkTransportState * transportStates)
 	if (conn->recvBytes >= PACKET_HEADER_SIZE)
 	{
 		memcpy(&conn->msgSize, conn->msgPos, sizeof(uint32));
+		if (conn->msgSize < PACKET_HEADER_SIZE ||
+			conn->msgSize > (uint32) Gp_max_packet_size)
+			ereport(ERROR,
+					(errcode(ERRCODE_GP_INTERCONNECTION_ERROR),
+					 errmsg("invalid interconnect packet size %u", conn->msgSize)));
 		gotHeader = true;
 		if (conn->recvBytes >= conn->msgSize)
 		{
@@ -447,6 +452,11 @@ readPacket(MotionConn * conn, ChunkTransportState * transportStates)
 			{
 				/* got the header */
 				memcpy(&conn->msgSize, conn->msgPos, sizeof(uint32));
+				if (conn->msgSize < PACKET_HEADER_SIZE ||
+					conn->msgSize > (uint32) Gp_max_packet_size)
+					ereport(ERROR,
+							(errcode(ERRCODE_GP_INTERCONNECTION_ERROR),
+							 errmsg("invalid interconnect packet size %u", conn->msgSize)));
 				gotHeader = true;
 			}
 			conn->recvBytes = bytesRead;
