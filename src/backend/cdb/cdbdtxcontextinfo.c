@@ -297,23 +297,42 @@ DtxContextInfo_Deserialize(const char *serializedDtxContextInfo,
 						   DtxContextInfo *dtxContextInfo)
 {
 	int			i;
+	int			remaining;
 	DistributedSnapshot *ds = &dtxContextInfo->distributedSnapshot;
 
 	DtxContextInfo_Reset(dtxContextInfo);
+	if (serializedDtxContextInfolen < 0)
+		ereport(ERROR,
+				(errcode(ERRCODE_PROTOCOL_VIOLATION),
+				 errmsg("invalid DTX context length %d", serializedDtxContextInfolen)));
 
 	if (serializedDtxContextInfolen > 0)
 	{
 		const char *p = serializedDtxContextInfo;
+		int			snapshotLen;
+
+#define CHECK_DTX_BYTES(n) \
+		do { \
+			if (remaining < (int) (n)) \
+				ereport(ERROR, \
+						(errcode(ERRCODE_PROTOCOL_VIOLATION), \
+						 errmsg("truncated DTX context info"))); \
+			remaining -= (int) (n); \
+		} while (0)
+
+		remaining = serializedDtxContextInfolen;
 
 		elog((Debug_print_full_dtm ? LOG : DEBUG5),
 			 "DtxContextInfo_Deserialize serializedDtxContextInfolen = %d.",
 			 serializedDtxContextInfolen);
 
+		CHECK_DTX_BYTES(sizeof(DistributedTransactionId));
 		memcpy(&dtxContextInfo->distributedXid, p, sizeof(DistributedTransactionId));
 		p += sizeof(DistributedTransactionId);
 
 		if (dtxContextInfo->distributedXid != InvalidDistributedTransactionId)
 		{
+			CHECK_DTX_BYTES(sizeof(CommandId));
 			memcpy(&dtxContextInfo->curcid, p, sizeof(CommandId));
 			p += sizeof(CommandId);
 		}
@@ -323,13 +342,17 @@ DtxContextInfo_Deserialize(const char *serializedDtxContextInfo,
 				 "DtxContextInfo_Deserialize distributedXid was InvalidDistributedTransactionId");
 		}
 
+		CHECK_DTX_BYTES(sizeof(uint32));
 		memcpy(&dtxContextInfo->segmateSync, p, sizeof(uint32));
 		p += sizeof(uint32);
+		CHECK_DTX_BYTES(sizeof(uint32));
 		memcpy(&dtxContextInfo->nestingLevel, p, sizeof(uint32));
 		p += sizeof(uint32);
+		CHECK_DTX_BYTES(sizeof(bool));
 		memcpy(&dtxContextInfo->haveDistributedSnapshot, p, sizeof(bool));
 		p += sizeof(bool);
 
+		CHECK_DTX_BYTES(sizeof(bool));
 		memcpy(&dtxContextInfo->cursorContext, p, sizeof(bool));
 		p += sizeof(bool);
 
@@ -341,15 +364,23 @@ DtxContextInfo_Deserialize(const char *serializedDtxContextInfo,
 
 		if (dtxContextInfo->haveDistributedSnapshot)
 		{
-			int remaining = serializedDtxContextInfolen -
-				(int) (p - serializedDtxContextInfo);
+			int snapshotHeaderLen = sizeof(DistributedTransactionId) * 3 +
+				sizeof(DistributedSnapshotId) + sizeof(int32);
 
-			if (remaining < (int) sizeof(int))
+			/* The snapshot decoder reads this fixed header before its count. */
+			if (remaining < snapshotHeaderLen + (int) sizeof(int))
 				ereport(ERROR,
 						(errcode(ERRCODE_PROTOCOL_VIOLATION),
-						 errmsg("truncated DTX transaction options")));
-			p += DistributedSnapshot_Deserialize(p,
-												 remaining - (int) sizeof(int), ds);
+						 errmsg("truncated distributed snapshot header")));
+			snapshotLen = DistributedSnapshot_Deserialize(
+				p, remaining - (int) sizeof(int), ds);
+			if (snapshotLen < 0 ||
+				snapshotLen > remaining - (int) sizeof(int))
+				ereport(ERROR,
+						(errcode(ERRCODE_PROTOCOL_VIOLATION),
+						 errmsg("invalid distributed snapshot length %d", snapshotLen)));
+			remaining -= snapshotLen;
+			p += snapshotLen;
 		}
 		else
 		{
@@ -357,6 +388,7 @@ DtxContextInfo_Deserialize(const char *serializedDtxContextInfo,
 				 "DtxContextInfo_Deserialize no distributed snapshot");
 		}
 
+		CHECK_DTX_BYTES(sizeof(int));
 		memcpy(&dtxContextInfo->distributedTxnOptions, p, sizeof(int));
 		p += sizeof(int);
 
@@ -394,6 +426,8 @@ DtxContextInfo_Deserialize(const char *serializedDtxContextInfo,
 				 "DtxContextInfo_Deserialize txnOptions = 0x%x",
 				 dtxContextInfo->distributedTxnOptions);
 		}
+
+#undef CHECK_DTX_BYTES
 	}
 	else
 	{
