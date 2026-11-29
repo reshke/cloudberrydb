@@ -453,7 +453,8 @@ HandleFtsMessage(const char* query_string)
 	char message_type[FTS_MSG_MAX_LEN];
 	int error_level;
 
-	if (sscanf(query_string, FTS_MSG_FORMAT,
+	/* Keep the width one byte short so sscanf always terminates the buffer. */
+	if (sscanf(query_string, "%99s dbid=%d contid=%d",
 			   message_type, &dbid, &contid) != 3)
 	{
 		ereport(ERROR,
