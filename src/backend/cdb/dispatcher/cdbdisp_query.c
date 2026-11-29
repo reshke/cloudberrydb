@@ -140,7 +140,7 @@ static SerializedParams *serializeParamsForDispatch(QueryDesc *queryDesc,
 													ParamExecData *execParams,
 													Bitmapset *sendParams);
 
-static List* process_epd_iud_internal(List* subtagdata);
+static List* process_epd_iud_internal(ExtendProtocolSubTag subtag);
 
 /*
  * Compose and dispatch the MPPEXEC commands corresponding to a plan tree
@@ -1742,36 +1742,46 @@ ConsumeExtendProtocolData(ExtendProtocolSubTag subtag)
 void
 ConsumeAndProcessExtendProtocolData_IUD(List **inserted, List **updated, List **deleted)
 {
-	List *ilist = NIL;
-	List *ulist = NIL;
-	List *dlist = NIL;
-
-	ilist = ConsumeExtendProtocolData(EP_TAG_I);
-	ulist = ConsumeExtendProtocolData(EP_TAG_U);
-	dlist = ConsumeExtendProtocolData(EP_TAG_D);
-
-	*inserted = process_epd_iud_internal(ilist);
-	*updated = process_epd_iud_internal(ulist);
-	*deleted = process_epd_iud_internal(dlist);
-
-	list_free_deep(ilist);
-	list_free_deep(ulist);
-	list_free_deep(dlist);
+	*inserted = process_epd_iud_internal(EP_TAG_I);
+	*updated = process_epd_iud_internal(EP_TAG_U);
+	*deleted = process_epd_iud_internal(EP_TAG_D);
 	return;
 }
 
 static List*
-process_epd_iud_internal(List* subtagdata)
+process_epd_iud_internal(ExtendProtocolSubTag subtag)
 {
 	List		*res = NIL;
+	List		*subtagdata;
 	ListCell 	*lc;
-	int 		count;
+
+	Assert(epd);
+	Assert(subtag < EP_TAG_MAX);
+	if ((epd->consumed_bitmap & (1 << subtag)) == 0)
+		return NIL;
+
+	subtagdata = epd->subtagdata[subtag];
 
 	foreach (lc, subtagdata)
 	{
-		char *data = (char *) lfirst(lc);
-		memcpy(&count, data, sizeof(int));
+		StringInfo buf = (StringInfo) lfirst(lc);
+		char *data = buf->data;
+		int count;
+		int remaining;
+
+		if (buf->len < (int) sizeof(count))
+			ereport(ERROR,
+					(errcode(ERRCODE_PROTOCOL_VIOLATION),
+					 errmsg("truncated extended protocol relation list")));
+
+		memcpy(&count, data, sizeof(count));
 		data += sizeof(int);
+		remaining = buf->len - (int) sizeof(count);
+		if (count < 0 || count > remaining / (int) sizeof(Oid))
+			ereport(ERROR,
+					(errcode(ERRCODE_PROTOCOL_VIOLATION),
+					 errmsg("invalid extended protocol relation count %d", count)));
+
 		for (int i = 0; i < count; i++)
 		{
 			Oid relid;
@@ -1779,7 +1789,12 @@ process_epd_iud_internal(List* subtagdata)
 			data += sizeof(Oid);
 			res = list_append_unique_oid(res, relid);
 		}
+		pfree(buf->data);
 	}
+
+	list_free_deep(subtagdata);
+	epd->subtagdata[subtag] = NIL;
+	epd->consumed_bitmap &= ~(1 << subtag);
 	return res;
 }
 
