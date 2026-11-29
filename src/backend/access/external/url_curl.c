@@ -1139,14 +1139,25 @@ make_url(const char *url, bool is_ipv6)
 static void
 extract_http_domain(char *i_path, char *o_domain, int dlen)
 {
-	int domsz, cpsz;
-	char* p_st = (char*)local_strstr(i_path, "//");
-	p_st = p_st + 2;
-	char* p_en = strchr(p_st, '/');
+	int			domsz;
+	char	   *p_st;
+	char	   *p_en;
 
-	domsz = p_en - p_st;
-	cpsz = ( domsz < dlen ) ? domsz : dlen;
-	memcpy(o_domain, p_st, cpsz);
+	if (dlen <= 0 || (p_st = (char *) local_strstr(i_path, "//")) == NULL)
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+				 errmsg("invalid HTTP URL")));
+
+	p_st += 2;
+	p_en = strpbrk(p_st, "/?#");
+	domsz = p_en ? p_en - p_st : strlen(p_st);
+	if (domsz >= dlen)
+		ereport(ERROR,
+				(errcode(ERRCODE_PROGRAM_LIMIT_EXCEEDED),
+				 errmsg("HTTP URL authority is too long")));
+
+	memcpy(o_domain, p_st, domsz);
+	o_domain[domsz] = '\0';
 }
 
 static bool
