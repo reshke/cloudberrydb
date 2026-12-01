@@ -102,6 +102,9 @@ SELECT array_agg(a) FROM (SELECT trunc(7) a,generate_series(1,100000) ORDER BY a
 SELECT vec_median('{9960,9926,10053,9993,10080,10050,9938,9941,10030,10029}:{1,9,8,7,6,5,4,3,2,0}'::svec);
 SELECT vec_median('{9960,9926,10053,9993,10080,10050,9938,9941,10030,10029}:{1,9,8,7,6,5,4,3,2,0}'::svec::float8[]);
 
+-- Reject run-length totals that overflow the svec dimension.
+SELECT '{4294968296}:{1}'::svec;
+
 -- Test operator == as a joining condition when this column could be null. (See issue #12986)
 SELECT DISTINCT a.table_name, a.character_maximum_length
 FROM information_schema.columns a INNER JOIN information_schema.columns b ON a.table_name=b.table_name AND a.column_name=b.column_name 

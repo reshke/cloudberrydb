@@ -210,7 +210,8 @@ svec_in(PG_FUNCTION_ARGS)
 	double *vals;
 	StringInfo index;
 	int64 *u_index;
-	int32_t num_values,total_value_count;
+	int32_t num_values;
+	int64 total_value_count = 0;
 	SparseData sdata;
 	SvecType *result;
 
@@ -251,16 +252,25 @@ svec_in(PG_FUNCTION_ARGS)
 	}
 
 	index = makeStringInfo();
-	total_value_count = 0;
 	for (int i=0;i<num_values;i++)
 	{
-		total_value_count+=u_index[i];
+		if (u_index[i] <= 0)
+			ereport(ERROR,
+					(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+					 errmsg("run lengths must be positive")));
+
+		if (u_index[i] > PG_INT32_MAX - total_value_count)
+			ereport(ERROR,
+					(errcode(ERRCODE_PROGRAM_LIMIT_EXCEEDED),
+					 errmsg("svec dimension is too large")));
+
+		total_value_count += u_index[i];
 		append_to_rle_index(index,u_index[i]);
 	}
 
 	sdata = makeInplaceSparseData((char *)vals,index->data,
 			num_values*sizeof(double),index->len,FLOAT8OID,
-			num_values,total_value_count);
+				num_values,(int32) total_value_count);
 	sdata->type_of_data = FLOAT8OID;
 
 	result = svec_from_sparsedata(sdata,true);
