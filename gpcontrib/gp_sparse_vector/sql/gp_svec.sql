@@ -1,6 +1,9 @@
 CREATE EXTENSION gp_sparse_vector;
 SET search_path TO sparse_vector;
 
+-- NULL input must be handled before svec_concat_replicate reads either arg.
+SELECT svec_concat_replicate(2, NULL::svec) IS NULL AS null_input;
+
 -- Structural equality and L2 equality have distinct operator links.
 SELECT o.oprname, c.oprname AS commutator, n.oprname AS negator
 FROM pg_operator o

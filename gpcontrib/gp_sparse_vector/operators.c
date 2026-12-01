@@ -44,6 +44,9 @@ PG_FUNCTION_INFO_V1( svec_concat_replicate);
 Datum
 svec_concat_replicate(PG_FUNCTION_ARGS)
 {
+	if (PG_ARGISNULL(0) || PG_ARGISNULL(1))
+		PG_RETURN_NULL();
+
 	int multiplier = PG_GETARG_INT32(0);
 	SvecType *svec = PG_GETARG_SVECTYPE_P(1);
 	SparseData left  = sdata_from_svec(svec);
