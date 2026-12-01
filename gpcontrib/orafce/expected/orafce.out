@@ -2329,6 +2329,12 @@ select PLVstr.rvrs ('alphabet', 2, 200);
  tebahpl
 (1 row)
 
+select plvstr.rvrs('ab', -2147483648, -2147483648) = '';
+ ?column? 
+----------
+ t
+(1 row)
+
 select PLVstr.rvrs ('alphabet', 20, 200);
  rvrs 
 ------

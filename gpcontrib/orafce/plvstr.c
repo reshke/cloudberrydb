@@ -609,18 +609,29 @@ plvstr_rvrs(PG_FUNCTION_ARGS)
 	if ((start > end && start > 0) || (start < end && start < 0))
 		PARAMETER_ERROR("Second parameter is bigger than third.");
 
+	/*
+	 * Reject out-of-range starts before converting negative positions.  Avoid
+	 * abs(), since abs(INT_MIN) is undefined and can leave the value negative.
+	 */
+	if (start > len || start < -len || end == 0)
+		PG_RETURN_TEXT_P(cstring_to_text(""));
+
 	if (start < 0)
 	{
-		int new_start, new_end;
+		int64 new_start, new_end;
 
-		new_start = len + start + 1;
-		new_end = len + end + 1;
+		new_start = (int64) len + start + 1;
+		new_end = (int64) len + end + 1;
+		if (new_end < 1)
+			new_end = 1;
 		start = new_end;
 		end = new_start;
 	}
-
-	start = start != 0 ? start : 1;
-	end = end < len ? end : len;
+	else
+	{
+		start = start != 0 ? start : 1;
+		end = end < len ? end : len;
+	}
 
 	new_len = end - start + 1;
 	new_len = new_len >= 0 ? new_len : 0;

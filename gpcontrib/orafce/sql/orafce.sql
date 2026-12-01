@@ -490,6 +490,7 @@ select PLVstr.rvrs (NULL, 10, 20);
 select PLVstr.rvrs ('alphabet', -2, -5);
 select PLVstr.rvrs ('alphabet', -2);
 select PLVstr.rvrs ('alphabet', 2, 200);
+select plvstr.rvrs('ab', -2147483648, -2147483648) = '';
 select PLVstr.rvrs ('alphabet', 20, 200);
 select PLVstr.lstrip ('*val1|val2|val3|*', '*') = 'val1|val2|val3|*';
 select PLVstr.lstrip (',,,val1,val2,val3,', ',', 3)= 'val1,val2,val3,';
