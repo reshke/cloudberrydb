@@ -390,6 +390,7 @@ typedef struct ExprEvalStep
 		{
 			int			paramid;	/* numeric ID for parameter */
 			Oid			paramtype;	/* OID of parameter's datatype */
+			bool		parambyval;	/* whether parameter is passed by value */
 		}			param;
 
 		/* for EEOP_PARAM_CALLBACK */
