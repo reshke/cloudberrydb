@@ -875,6 +875,9 @@ PG_FUNCTION_INFO_V1( float8arr_plus_float8arr );
 Datum
 float8arr_plus_float8arr(PG_FUNCTION_ARGS)
 {
+	if (PG_ARGISNULL(0) || PG_ARGISNULL(1))
+		PG_RETURN_NULL();
+
 	ArrayType *arr1 = PG_GETARG_ARRAYTYPE_P(0);
 	ArrayType *arr2 = PG_GETARG_ARRAYTYPE_P(1);
 	SparseData left  = sdata_uncompressed_from_float8arr_internal(arr1);
