@@ -2018,7 +2018,7 @@ pg_resqueue_status(PG_FUNCTION_ARGS)
 		/* Return to original context when allocating transient memory */
 		MemoryContextSwitchTo(oldcontext);
 
-		if (IsResQueueEnabled())
+		if (IsResQueueEnabled() && ResQueueHash != NULL)
 		{
 			/* Get a snapshot of current state of resource queues */
 			BuildQueueStatusContext(fctx);
@@ -2247,7 +2247,7 @@ pg_resqueue_status_kv(PG_FUNCTION_ARGS)
 		/* Return to original context when allocating transient memory */
 		MemoryContextSwitchTo(oldcontext);
 
-		if (IsResQueueEnabled())
+		if (IsResQueueEnabled() && ResQueueHash != NULL)
 		{
 			/* Get a snapshot of current state of resource queues */
 			BuildQueueStatusContext(fctx);
