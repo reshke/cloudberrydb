@@ -152,6 +152,9 @@ PG_FUNCTION_INFO_V1( svec_return_array );
 Datum
 svec_return_array(PG_FUNCTION_ARGS)
 {
+	if (PG_ARGISNULL(0))
+		PG_RETURN_NULL();
+
 	SvecType *svec = PG_GETARG_SVECTYPE_P(0);
 	ArrayType *pgarray = svec_return_array_internal(svec);
 	PG_RETURN_ARRAYTYPE_P(pgarray);
