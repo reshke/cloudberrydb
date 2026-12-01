@@ -1,5 +1,11 @@
 CREATE EXTENSION gp_sparse_vector;
 SET search_path TO sparse_vector;
+-- A NULL sparse vector produces no rows instead of reaching the C function.
+SELECT * FROM sparse_vector.unnest(NULL::sparse_vector.svec);
+ unnest 
+--------
+(0 rows)
+
 -- Structural equality and L2 equality have distinct operator links.
 SELECT o.oprname, c.oprname AS commutator, n.oprname AS negator
 FROM pg_operator o

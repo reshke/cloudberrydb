@@ -58,6 +58,7 @@ ALTER FUNCTION l1norm(sparse_vector.svec) SET SCHEMA sparse_vector;
 ALTER FUNCTION l1norm(float8[]) SET SCHEMA sparse_vector;
 
 ALTER FUNCTION unnest(sparse_vector.svec) SET SCHEMA sparse_vector;
+ALTER FUNCTION sparse_vector.unnest(sparse_vector.svec) STRICT;
 ALTER FUNCTION vec_pivot(sparse_vector.svec,float8) SET SCHEMA sparse_vector;
 ALTER FUNCTION vec_sum(sparse_vector.svec) SET SCHEMA sparse_vector;
 ALTER FUNCTION vec_sum(float8[]) SET SCHEMA sparse_vector;

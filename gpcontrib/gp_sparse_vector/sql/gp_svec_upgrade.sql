@@ -1,5 +1,7 @@
 CREATE EXTENSION gp_sparse_vector;
 SET search_path = sparse_vector, public;
+-- Simulate the non-STRICT function metadata from an existing 1.0.1 install.
+ALTER FUNCTION sparse_vector.unnest(sparse_vector.svec) NOT STRICT;
 
 -- The strict backend cannot install the published 1.0.1 definitions. This
 -- fixture reconstructs the catalog state independently observed after a
@@ -88,6 +90,8 @@ DROP VIEW upgrade_blocked_view;
 DROP INDEX upgrade_blocked_index;
 ALTER EXTENSION gp_sparse_vector UPDATE TO '1.0.2';
 SELECT extversion FROM pg_extension WHERE extname = 'gp_sparse_vector';
+SELECT proisstrict FROM pg_proc
+WHERE oid = 'sparse_vector.unnest(sparse_vector.svec)'::regprocedure;
 EXECUTE upgrade_neq('{1,1}:{3,4}', '{1,1}:{0,5}');
 EXECUTE upgrade_neq('{1,1}:{3,4}', '{1,1}:{0,6}');
 SELECT count(*) = 4 AS object_oids_preserved
@@ -126,6 +130,13 @@ FROM (SELECT refobjid FROM pg_depend
         AND objid = '<>(svec,svec)'::regoperator
         AND refclassid = 'pg_proc'::regclass AND deptype = 'n') AS dependencies
 WHERE refobjid = 'svec_l2_ne(svec,svec)'::regprocedure;
+
+-- Simulate an affected 1.0.2 install, then verify the 1.0.3 migration.
+ALTER FUNCTION sparse_vector.unnest(sparse_vector.svec) NOT STRICT;
+ALTER EXTENSION gp_sparse_vector UPDATE TO '1.0.3';
+SELECT extversion FROM pg_extension WHERE extname = 'gp_sparse_vector';
+SELECT proisstrict FROM pg_proc
+WHERE oid = 'sparse_vector.unnest(sparse_vector.svec)'::regprocedure;
 
 DEALLOCATE upgrade_neq;
 RESET plan_cache_mode;
