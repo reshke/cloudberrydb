@@ -2221,9 +2221,9 @@ register_delta_ENRs(ParseState *pstate, Query *query, List *tables)
 Datum
 ivm_visible_in_prestate(PG_FUNCTION_ARGS)
 {
-	Oid			tableoid = PG_GETARG_OID(0);
-	ItemPointer itemPtr = PG_GETARG_ITEMPOINTER(1);
-	Oid			matviewOid = PG_GETARG_OID(2);
+	Oid			tableoid;
+	ItemPointer itemPtr;
+	Oid			matviewOid;
 	/*
 	CBDB_PG_15_FIXME: Here, we do not use the 4th argument of this function. 
 	Either justify its existence by using it, or remove the 4th argument from
@@ -2238,10 +2238,27 @@ ivm_visible_in_prestate(PG_FUNCTION_ARGS)
 	MV_TriggerHashEntry *entry;
 	MV_TriggerTable		*table = NULL;
 
+	if (PG_ARGISNULL(0) || PG_ARGISNULL(1) || PG_ARGISNULL(2))
+		ereport(ERROR,
+				(errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
+				 errmsg("tableoid, tuple identifier, and materialized view OID must not be null")));
+
+	tableoid = PG_GETARG_OID(0);
+	itemPtr = PG_GETARG_ITEMPOINTER(1);
+	matviewOid = PG_GETARG_OID(2);
+
+	if (mv_trigger_info == NULL)
+		ereport(ERROR,
+				(errcode(ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE),
+				 errmsg("ivm_visible_in_prestate can only be called during incremental view maintenance")));
+
 	entry = (MV_TriggerHashEntry *) hash_search(mv_trigger_info,
 											  (void *) &matviewOid,
 											  HASH_FIND, &found);
-	Assert (found && entry != NULL);
+	if (!found || entry == NULL)
+		ereport(ERROR,
+				(errcode(ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE),
+				 errmsg("ivm_visible_in_prestate can only be called during incremental view maintenance")));
 
 	foreach(lc, entry->tables)
 	{
@@ -2250,7 +2267,11 @@ ivm_visible_in_prestate(PG_FUNCTION_ARGS)
 			break;
 	}
 
-	Assert (table != NULL);
+	if (table == NULL || table->table_id != tableoid)
+		ereport(ERROR,
+				(errcode(ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE),
+				 errmsg("ivm_visible_in_prestate can only be called for a table participating in incremental view maintenance")));
+
 	if (table->rel == NULL && table->slot == NULL)
 	{
 		oldowner = CurrentResourceOwner;
@@ -2263,6 +2284,10 @@ ivm_visible_in_prestate(PG_FUNCTION_ARGS)
 		MemoryContextSwitchTo(oldcxt);
 		CurrentResourceOwner = oldowner;
 	}
+	else if (table->rel == NULL || table->slot == NULL)
+		ereport(ERROR,
+				(errcode(ERRCODE_INTERNAL_ERROR),
+				 errmsg("inconsistent incremental materialized view maintenance state")));
 
 	result = table_tuple_fetch_row_version(table->rel, itemPtr, entry->snapshot, table->slot);
 
