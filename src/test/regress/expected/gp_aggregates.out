@@ -21,6 +21,22 @@ SELECT array_agg(a order by a) as a_by_a,
  {0,42,56,100} | {0,56,100,42} | {0.09561,324.78,7.8,99.097} | {0.09561,7.8,99.097,324.78}
 (1 row)
 
+-- pivot_accum must not treat a zero-dimensional empty array as having labels.
+SELECT int4_pivot_accum(NULL::bigint[], array_fill('x'::text, ARRAY[1000000,0]), 'target', 1) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT int4_pivot_accum(NULL::bigint[], ARRAY[NULL::text, 'x'::text], 'x', 1);
+ int4_pivot_accum 
+------------------
+ {0,1}
+(1 row)
+
+SELECT int4_pivot_accum(ARRAY[]::bigint[], ARRAY['x'::text], 'x', 1);
+ERROR:  pivot_accum: state and labels arrays must be one-dimensional, have matching lengths, and contain no NULLs
+
 -- Negative test cases for ordered aggregate syntax
 SELECT count(order by a) from aggtest;       -- zero parameter aggregate
 ERROR:  syntax error at or near "order"
