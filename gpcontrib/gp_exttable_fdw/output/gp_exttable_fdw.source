@@ -5,6 +5,24 @@ CREATE EXTENSION IF NOT EXISTS gp_exttable_fdw;
 NOTICE:  extension "gp_exttable_fdw" already exists, skipping
 CREATE SERVER IF NOT EXISTS gp_exttable_server FOREIGN DATA WRAPPER gp_exttable_fdw;
 NOTICE:  server "gp_exttable_server" already exists, skipping
+-- Empty validator options must not dereference an empty URI list. Run as a
+-- non-superuser to exercise the permission-check path.
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'gp_exttable_fdw_empty_opts') THEN
+    CREATE ROLE gp_exttable_fdw_empty_opts;
+  END IF;
+END $$;
+DO
+SET ROLE gp_exttable_fdw_empty_opts;
+SET
+DO $$ BEGIN
+  PERFORM pg_catalog.gp_exttable_permission_check(ARRAY[]::text[], 0::oid);
+END $$;
+DO
+RESET ROLE;
+RESET
+DROP ROLE gp_exttable_fdw_empty_opts;
+DROP ROLE
 -- ===================================================================
 -- tests for validator
 -- ===================================================================

@@ -6,6 +6,20 @@ CREATE EXTENSION IF NOT EXISTS gp_exttable_fdw;
 
 CREATE SERVER IF NOT EXISTS gp_exttable_server FOREIGN DATA WRAPPER gp_exttable_fdw;
 
+-- Empty validator options must not dereference an empty URI list. Run as a
+-- non-superuser to exercise the permission-check path.
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'gp_exttable_fdw_empty_opts') THEN
+    CREATE ROLE gp_exttable_fdw_empty_opts;
+  END IF;
+END $$;
+SET ROLE gp_exttable_fdw_empty_opts;
+DO $$ BEGIN
+  PERFORM pg_catalog.gp_exttable_permission_check(ARRAY[]::text[], 0::oid);
+END $$;
+RESET ROLE;
+DROP ROLE gp_exttable_fdw_empty_opts;
+
 -- ===================================================================
 -- tests for validator
 -- ===================================================================

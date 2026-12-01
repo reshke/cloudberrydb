@@ -207,10 +207,18 @@ is_must_option(const char *keyword, Oid context)
 static void
 is_valid_locationuris(List *location_list, bool is_writable)
 {
-	ListCell	*first_uri = list_head(location_list);
-	String 		*v = lfirst(first_uri);
-	char		*uri_str = pstrdup(v->sval);
-	Uri		*uri = ParseExternalTableUri(uri_str);
+	ListCell	*first_uri;
+	String 		*v;
+	char		*uri_str;
+	Uri			*uri;
+
+	if (location_list == NIL)
+		return;
+
+	first_uri = list_head(location_list);
+	v = lfirst(first_uri);
+	uri_str = pstrdup(v->sval);
+	uri = ParseExternalTableUri(uri_str);
 
 	if (uri->protocol == URI_FILE)
 	{
