@@ -1,6 +1,9 @@
 CREATE EXTENSION gp_sparse_vector;
 SET search_path TO sparse_vector;
 
+-- NULL input to svec_unnest() should produce no rows.
+SELECT count(*) FROM unnest(NULL::svec);
+
 -- Structural equality and L2 equality have distinct operator links.
 SELECT o.oprname, c.oprname AS commutator, n.oprname AS negator
 FROM pg_operator o

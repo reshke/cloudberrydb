@@ -368,6 +368,16 @@ svec_unnest(PG_FUNCTION_ARGS)
 	SvecType *svec;
 	int run_length=0;
 
+	if (PG_ARGISNULL(0))
+	{
+		if (SRF_IS_FIRSTCALL())
+			funcctx = SRF_FIRSTCALL_INIT();
+		else
+			funcctx = SRF_PERCALL_SETUP();
+
+		SRF_RETURN_DONE(funcctx);
+	}
+
         /* stuff done only on the first call of the function */
         if (SRF_IS_FIRSTCALL())
         {
