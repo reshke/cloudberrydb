@@ -1,6 +1,9 @@
 CREATE EXTENSION gp_sparse_vector;
 SET search_path TO sparse_vector;
 
+-- NULL arguments must not be dereferenced by this non-STRICT C function.
+SELECT float8arr_eq(NULL::float8[], ARRAY[1]::float8[]) IS NULL AS null_input;
+
 -- Structural equality and L2 equality have distinct operator links.
 SELECT o.oprname, c.oprname AS commutator, n.oprname AS negator
 FROM pg_operator o

@@ -719,6 +719,9 @@ PG_FUNCTION_INFO_V1( float8arr_equals);
 
 Datum
 float8arr_equals(PG_FUNCTION_ARGS) {
+	if (PG_ARGISNULL(0) || PG_ARGISNULL(1))
+		PG_RETURN_NULL();
+
 	ArrayType *left  = PG_GETARG_ARRAYTYPE_P(0);
 	ArrayType *right = PG_GETARG_ARRAYTYPE_P(1);
 
