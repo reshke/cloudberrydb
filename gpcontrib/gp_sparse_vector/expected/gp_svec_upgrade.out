@@ -47,6 +47,14 @@ SELECT public.svec_legacy_fixture();
 (3 rows)
 
 DROP FUNCTION public.svec_legacy_fixture();
+-- Reconstruct the non-STRICT float8[] l2norm definition from older installs.
+SELECT NOT proisstrict AS old_l2norm_is_non_strict
+FROM pg_proc WHERE oid = 'sparse_vector.l2norm(float8[])'::regprocedure;
+ old_l2norm_is_non_strict 
+--------------------------
+ t
+(1 row)
+
 CREATE TABLE upgrade_data(id integer, v svec) DISTRIBUTED BY(id);
 INSERT INTO upgrade_data VALUES
     (1, '{1,1}:{3,4}'), (2, '{1,1}:{0,5}'), (3, '{1,1}:{0,6}');
@@ -107,6 +115,13 @@ SELECT NOT EXISTS (
  t
 (1 row)
 
+SELECT NOT proisstrict AS failed_upgrade_preserved_non_strict_l2norm
+FROM pg_proc WHERE oid = 'sparse_vector.l2norm(float8[])'::regprocedure;
+ failed_upgrade_preserved_non_strict_l2norm 
+---------------------------------------------
+ t
+(1 row)
+
 SELECT to_regclass('upgrade_blocked_view') IS NOT NULL AS view_preserved,
        to_regclass('upgrade_blocked_index') IS NOT NULL AS index_preserved;
  view_preserved | index_preserved 
@@ -122,6 +137,19 @@ SELECT extversion FROM pg_extension WHERE extname = 'gp_sparse_vector';
  extversion 
 ------------
  1.0.2
+(1 row)
+
+SELECT proisstrict AS l2norm_is_strict
+FROM pg_proc WHERE oid = 'sparse_vector.l2norm(float8[])'::regprocedure;
+ l2norm_is_strict 
+------------------
+ t
+(1 row)
+
+SELECT l2norm(NULL::float8[]) IS NULL AS null_l2norm_returns_null;
+ null_l2norm_returns_null 
+--------------------------
+ t
 (1 row)
 
 EXECUTE upgrade_neq('{1,1}:{3,4}', '{1,1}:{0,5}');
@@ -212,6 +240,28 @@ FROM (SELECT refobjid FROM pg_depend
 WHERE refobjid = 'svec_l2_ne(svec,svec)'::regprocedure;
  implementation_dependencies 
 -----------------------------
+ t
+(1 row)
+
+-- Validate the new default-version upgrade for existing 1.0.2 installations.
+ALTER FUNCTION sparse_vector.l2norm(float8[]) CALLED ON NULL INPUT;
+ALTER EXTENSION gp_sparse_vector UPDATE TO '1.0.3';
+SELECT extversion FROM pg_extension WHERE extname = 'gp_sparse_vector';
+ extversion 
+------------
+ 1.0.3
+(1 row)
+
+SELECT proisstrict AS l2norm_is_strict
+FROM pg_proc WHERE oid = 'sparse_vector.l2norm(float8[])'::regprocedure;
+ l2norm_is_strict 
+------------------
+ t
+(1 row)
+
+SELECT l2norm(NULL::float8[]) IS NULL AS null_l2norm_returns_null;
+ null_l2norm_returns_null 
+--------------------------
  t
 (1 row)
 

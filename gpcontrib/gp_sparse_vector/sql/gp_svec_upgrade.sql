@@ -29,6 +29,8 @@ BEGIN
       AND refobjid = 'sparse_vector.svec_l2_ne(sparse_vector.svec,sparse_vector.svec)'::regprocedure
       AND deptype = 'n';
     UPDATE pg_extension SET extversion = '1.0.1' WHERE extname = 'gp_sparse_vector';
+    UPDATE pg_proc SET proisstrict = false
+    WHERE oid = 'sparse_vector.l2norm(float8[])'::regprocedure;
     RETURN NEXT true;
 END
 $$;
@@ -36,6 +38,10 @@ SELECT public.svec_legacy_fixture();
 ALTER FUNCTION public.svec_legacy_fixture() EXECUTE ON ALL SEGMENTS;
 SELECT public.svec_legacy_fixture();
 DROP FUNCTION public.svec_legacy_fixture();
+
+-- Reconstruct the non-STRICT float8[] l2norm definition from older installs.
+SELECT NOT proisstrict AS old_l2norm_is_non_strict
+FROM pg_proc WHERE oid = 'sparse_vector.l2norm(float8[])'::regprocedure;
 
 CREATE TABLE upgrade_data(id integer, v svec) DISTRIBUTED BY(id);
 INSERT INTO upgrade_data VALUES
@@ -80,6 +86,8 @@ SELECT NOT EXISTS (
      SELECT gp_segment_id, oid, oprcom, oprnegate, oprcode::oid
      FROM gp_dist_random('pg_operator')
      WHERE oprnamespace = 'sparse_vector'::regnamespace)) AS catalogs_unchanged;
+SELECT NOT proisstrict AS failed_upgrade_preserved_non_strict_l2norm
+FROM pg_proc WHERE oid = 'sparse_vector.l2norm(float8[])'::regprocedure;
 SELECT to_regclass('upgrade_blocked_view') IS NOT NULL AS view_preserved,
        to_regclass('upgrade_blocked_index') IS NOT NULL AS index_preserved;
 
@@ -88,6 +96,9 @@ DROP VIEW upgrade_blocked_view;
 DROP INDEX upgrade_blocked_index;
 ALTER EXTENSION gp_sparse_vector UPDATE TO '1.0.2';
 SELECT extversion FROM pg_extension WHERE extname = 'gp_sparse_vector';
+SELECT proisstrict AS l2norm_is_strict
+FROM pg_proc WHERE oid = 'sparse_vector.l2norm(float8[])'::regprocedure;
+SELECT l2norm(NULL::float8[]) IS NULL AS null_l2norm_returns_null;
 EXECUTE upgrade_neq('{1,1}:{3,4}', '{1,1}:{0,5}');
 EXECUTE upgrade_neq('{1,1}:{3,4}', '{1,1}:{0,6}');
 SELECT count(*) = 4 AS object_oids_preserved
@@ -126,6 +137,14 @@ FROM (SELECT refobjid FROM pg_depend
         AND objid = '<>(svec,svec)'::regoperator
         AND refclassid = 'pg_proc'::regclass AND deptype = 'n') AS dependencies
 WHERE refobjid = 'svec_l2_ne(svec,svec)'::regprocedure;
+
+-- Validate the new default-version upgrade for existing 1.0.2 installations.
+ALTER FUNCTION sparse_vector.l2norm(float8[]) CALLED ON NULL INPUT;
+ALTER EXTENSION gp_sparse_vector UPDATE TO '1.0.3';
+SELECT extversion FROM pg_extension WHERE extname = 'gp_sparse_vector';
+SELECT proisstrict AS l2norm_is_strict
+FROM pg_proc WHERE oid = 'sparse_vector.l2norm(float8[])'::regprocedure;
+SELECT l2norm(NULL::float8[]) IS NULL AS null_l2norm_returns_null;
 
 DEALLOCATE upgrade_neq;
 RESET plan_cache_mode;
