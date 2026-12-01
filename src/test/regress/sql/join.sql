@@ -3045,3 +3045,33 @@ reset enable_hashjoin;
 reset enable_nestloop;
 reset enable_seqscan;
 reset enable_bitmapscan;
+
+-- A missing by-reference PARAM_EXEC value must raise an error instead of
+-- dereferencing a null pointer on a segment.
+CREATE TABLE lateral_param_test (i int) DISTRIBUTED BY (i);
+INSERT INTO lateral_param_test VALUES (1), (2);
+
+DO $$
+BEGIN
+  PERFORM subq_4.c1
+  FROM (
+    SELECT ref.payload AS c4
+    FROM (VALUES ('outer'::text)) AS ref(payload)
+    RIGHT JOIN lateral_param_test AS sample_0 ON false
+  ) AS subq_0,
+  LATERAL (
+    SELECT subq_1.c1
+    FROM lateral_param_test AS sample_2
+    LEFT JOIN (SELECT subq_0.c4 AS c1) AS subq_1 ON true
+    LIMIT 1
+  ) AS subq_4;
+EXCEPTION
+  WHEN internal_error THEN
+    IF SQLERRM NOT LIKE 'executor parameter 0 has no value%' THEN
+      RAISE;
+    END IF;
+    RAISE NOTICE 'caught invalid executor parameter';
+END
+$$;
+
+DROP TABLE lateral_param_test;

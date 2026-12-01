@@ -993,6 +993,7 @@ ExecInitExprRec(Expr *node, ExprState *state,
 						scratch.opcode = EEOP_PARAM_EXEC;
 						scratch.d.param.paramid = param->paramid;
 						scratch.d.param.paramtype = param->paramtype;
+						scratch.d.param.parambyval = get_typbyval(param->paramtype);
 						ExprEvalPushStep(state, &scratch);
 						break;
 					case PARAM_EXTERN:

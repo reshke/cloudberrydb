@@ -2556,6 +2556,17 @@ ExecEvalParamExec(ExprState *state, ExprEvalStep *op, ExprContext *econtext)
 		/* ExecSetParamPlan should have processed this param... */
 		Assert(prm->execPlan == NULL);
 	}
+	/*
+	 * A non-NULL by-reference Datum cannot be represented by a null pointer.
+	 * Catch an executor parameter that was never initialized before later
+	 * expression steps dereference it (for example, while making it read-only).
+	 */
+	if (unlikely(!prm->isnull && !op->d.param.parambyval &&
+				 prm->value == (Datum) 0))
+		ereport(ERROR,
+				(errcode(ERRCODE_INTERNAL_ERROR),
+				 errmsg("executor parameter %d has no value",
+						op->d.param.paramid)));
 	*op->resvalue = prm->value;
 	*op->resnull = prm->isnull;
 }
