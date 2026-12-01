@@ -34,6 +34,9 @@ PG_FUNCTION_INFO_V1( svec_dimension );
 Datum
 svec_dimension(PG_FUNCTION_ARGS)
 {
+	if (PG_ARGISNULL(0))
+		PG_RETURN_NULL();
+
 	SvecType *svec = PG_GETARG_SVECTYPE_P(0);
 	PG_RETURN_INT32(svec->dimension);
 }
