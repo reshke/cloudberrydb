@@ -894,6 +894,16 @@ select gp_percentile_cont_interval_transition(NULL::interval, '1 hour'::interval
  @ 1 hour
 (1 row)
 
+-- A transition with a NULL previous state must not dereference it when it
+-- reaches the second row of an interpolation pair.
+select gp_percentile_cont_interval_transition(NULL::interval, value, 0.5, 2, 1) IS NULL
+from (values ('1 hour'::interval), ('2 hours'::interval)) as v(value);
+ ?column? 
+----------
+ f
+ t
+(2 rows)
+
 select gp_percentile_cont_timestamp_transition(NULL::timestamp, NULL::timestamp, 1, 1, 1);
  gp_percentile_cont_timestamp_transition 
 -----------------------------------------
