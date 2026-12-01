@@ -94,6 +94,10 @@ CREATE TABLE pivot_test(a float8) distributed randomly;
 INSERT INTO pivot_test VALUES (0),(1),(NULL),(2),(3);
 SELECT l1norm(array_agg(a)) FROM pivot_test;
 DROP TABLE IF EXISTS pivot_test;
+
+-- NULL array elements must be converted without reading past packed array data.
+SELECT l1norm(array_fill(NULL::float8, ARRAY[1000000]));
+
 -- Answer should be 5
 SELECT vec_median(array_agg(a)) FROM (SELECT generate_series(1,9) a) foo;
 -- Answer should be a 10-wide vector

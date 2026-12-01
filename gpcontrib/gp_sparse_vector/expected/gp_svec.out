@@ -259,6 +259,14 @@ SELECT l1norm(array_agg(a)) FROM pivot_test;
 (1 row)
 
 DROP TABLE IF EXISTS pivot_test;
+
+-- NULL array elements must be converted without reading past packed array data.
+SELECT l1norm(array_fill(NULL::float8, ARRAY[1000000]));
+ l1norm 
+--------
+      0
+(1 row)
+
 -- Answer should be 5
 SELECT vec_median(array_agg(a)) FROM (SELECT generate_series(1,9) a) foo;
  vec_median 

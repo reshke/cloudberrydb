@@ -736,31 +736,38 @@ sdata_uncompressed_from_float8arr_internal(ArrayType *array)
         int dim = ARR_NDIM(array);
         int *dims = ARR_DIMS(array);
 	int num = ArrayGetNItems(dim,dims);
-        double *vals =(double *)ARR_DATA_PTR(array);
         bits8 *bitmap = ARR_NULLBITMAP(array);
-        int   bitmask=1;
+	double *vals;
+
+	if (bitmap)
+	{
+		ArrayIterator iterator;
+		Datum value;
+		bool isnull;
+
+		/*
+		 * Array data omits NULL elements, so ARR_DATA_PTR() does not point to
+		 * a dense num-element float8 array when a null bitmap is present.
+		 * Build the dense representation needed by the sparse-vector helpers.
+		 */
+		vals = (double *) palloc(sizeof(float8) * num);
+		iterator = array_create_iterator(array, 0, NULL);
+		for (int i = 0; i < num; i++)
+		{
+			if (!array_iterate(iterator, &value, &isnull))
+				elog(ERROR, "array iterator returned too few elements");
+
+			vals[i] = isnull ? 0.0 : DatumGetFloat8(value);
+		}
+		array_free_iterator(iterator);
+	}
+	else
+		vals = (double *) ARR_DATA_PTR(array);
+
 	SparseData result = makeInplaceSparseData(
 			(char *)vals,NULL,
 			num*sizeof(float8),0,FLOAT8OID,
 			num,num);
-
-	/*
-	 * Convert null items into zeros
-	 */
-	if (bitmap)
-	{
-        	for (int i=0; i<num; i++)
-		{
-                	if ((*bitmap& bitmask) == 0)
-				vals[i] = 0.;
-                        bitmask <<= 1;
-                        if (bitmask == 0x100)
-                        {
-                                bitmap++;
-                                bitmask = 1;
-                        }
-		}
-	}
 	return(result);
 }
 
