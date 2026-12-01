@@ -1,6 +1,9 @@
 CREATE EXTENSION gp_sparse_vector;
 SET search_path TO sparse_vector;
 
+-- NULL array input must return NULL before float8arr_div_float8arr detoasts it.
+SELECT float8arr_div_float8arr(NULL::float8[], ARRAY[1]::float8[]) IS NULL AS null_input;
+
 -- Structural equality and L2 equality have distinct operator links.
 SELECT o.oprname, c.oprname AS commutator, n.oprname AS negator
 FROM pg_operator o
