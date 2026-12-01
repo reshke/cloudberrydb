@@ -51,8 +51,38 @@ svec_concat_replicate(PG_FUNCTION_ARGS)
 	char *vals,*index;
 	int l_val_len = left->vals->len;
 	int l_ind_len = left->index->len;
-	int val_len=l_val_len*multiplier;
-	int ind_len=l_ind_len*multiplier;
+	int val_len;
+	int ind_len;
+	int unique_value_count;
+	int total_value_count;
+	Size fixed_size;
+
+	/*
+	 * The repeated buffers and their serialized svec must fit in a single
+	 * allocation.  In particular, do not multiply these lengths in int
+	 * directly: a wrapped length would allocate a small buffer and the copy
+	 * loop below would write past it.
+	 */
+	if (multiplier < 0 ||
+		pg_mul_s32_overflow(l_val_len, multiplier, &val_len) ||
+		pg_mul_s32_overflow(l_ind_len, multiplier, &ind_len) ||
+		pg_mul_s32_overflow(left->unique_value_count, multiplier,
+							&unique_value_count) ||
+		pg_mul_s32_overflow(left->total_value_count, multiplier,
+							&total_value_count))
+		ereport(ERROR,
+				(errcode(ERRCODE_PROGRAM_LIMIT_EXCEEDED),
+				 errmsg("svec replication result is too large")));
+
+	fixed_size = SVECHDRSIZE + SIZEOF_SPARSEDATAHDR +
+		2 * sizeof(StringInfoData);
+	if (!AllocSizeIsValid((Size) val_len) ||
+		!AllocSizeIsValid((Size) ind_len) ||
+		(Size) val_len > MaxAllocSize - fixed_size ||
+		(Size) ind_len > MaxAllocSize - fixed_size - (Size) val_len)
+		ereport(ERROR,
+				(errcode(ERRCODE_PROGRAM_LIMIT_EXCEEDED),
+				 errmsg("svec replication result is too large")));
 
 	vals = (char *)palloc(sizeof(char)*val_len);
 	index = (char *)palloc(sizeof(char)*ind_len);
@@ -66,8 +96,8 @@ svec_concat_replicate(PG_FUNCTION_ARGS)
 	sdata->vals  = makeStringInfoFromData(vals,val_len);
 	sdata->index = makeStringInfoFromData(index,ind_len);
 	sdata->type_of_data = left->type_of_data;
-	sdata->unique_value_count = multiplier * left->unique_value_count;
-	sdata->total_value_count  = multiplier * left->total_value_count;
+	sdata->unique_value_count = unique_value_count;
+	sdata->total_value_count  = total_value_count;
 
 	PG_RETURN_SVECTYPE_P(svec_from_sparsedata(sdata,true));
 }
