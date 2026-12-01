@@ -1567,7 +1567,11 @@ gp_percentile_cont_transition(FunctionCallInfo fcinfo,
 	}
 	else if(*cnt <= second_row && second_row < *cnt + peer_count)
 	{
-		return_state = lerpfunc(prev_state, val, proportion);
+		/* Interpolation requires the previous value as its lower bound. */
+		if (PG_ARGISNULL(0))
+			fcinfo->isnull = true;
+		else
+			return_state = lerpfunc(prev_state, val, proportion);
 	}
 	else if (PG_ARGISNULL(0))
 	{

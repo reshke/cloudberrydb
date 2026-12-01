@@ -224,6 +224,10 @@ group by d1, d2;
 --
 select gp_percentile_cont_float8_transition(NULL::float8, 1::float8, 1, 1, 1);
 select gp_percentile_cont_interval_transition(NULL::interval, '1 hour'::interval, 1, 1, 1);
+-- A transition with a NULL previous state must not dereference it when it
+-- reaches the second row of an interpolation pair.
+select gp_percentile_cont_interval_transition(NULL::interval, value, 0.5, 2, 1) IS NULL
+from (values ('1 hour'::interval), ('2 hours'::interval)) as v(value);
 select gp_percentile_cont_timestamp_transition(NULL::timestamp, NULL::timestamp, 1, 1, 1);
 select gp_percentile_cont_timestamptz_transition(NULL::timestamptz, NULL::timestamptz, 1, 1, 1);
 select gp_percentile_disc_transition(NULL::numeric, 1::numeric, 1, 1, 1);
