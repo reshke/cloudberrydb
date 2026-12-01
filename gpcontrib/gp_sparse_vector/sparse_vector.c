@@ -100,6 +100,86 @@ svec_send(PG_FUNCTION_ARGS)
 /*
  *        svec_recv            - converts external binary format to text
  */
+static void
+validate_svec_binary(SparseData sdata)
+{
+	int			width;
+	int			offset = 0;
+	int64		total_value_count = 0;
+
+	switch (sdata->type_of_data)
+	{
+		case CHAROID:
+			width = sizeof(char);
+			break;
+		case INT2OID:
+			width = sizeof(int16);
+			break;
+		case FLOAT4OID:
+		case INT4OID:
+			width = sizeof(int32);
+			break;
+		case FLOAT8OID:
+		case INT8OID:
+			width = sizeof(int64);
+			break;
+		default:
+			ereport(ERROR,
+					(errcode(ERRCODE_INVALID_BINARY_REPRESENTATION),
+					 errmsg("invalid data type in binary svec")));
+	}
+
+	if (sdata->unique_value_count < 0 || sdata->total_value_count < 0 ||
+		sdata->vals->len < 0 || sdata->index->len < 0 ||
+		(int64) sdata->unique_value_count * width != sdata->vals->len)
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_BINARY_REPRESENTATION),
+				 errmsg("inconsistent value counts or length in binary svec")));
+
+	for (int i = 0; i < sdata->unique_value_count; i++)
+	{
+		int			entry_size;
+		int8		code;
+		int64		run_length;
+
+		if (offset >= sdata->index->len)
+			ereport(ERROR,
+					(errcode(ERRCODE_INVALID_BINARY_REPRESENTATION),
+					 errmsg("truncated run length in binary svec")));
+
+		code = *((int8 *) (sdata->index->data + offset));
+		if (code < 0)
+			entry_size = 1;
+		else if (code == 2 || code == 4 || code == 8)
+			entry_size = code + 1;
+		else
+			ereport(ERROR,
+					(errcode(ERRCODE_INVALID_BINARY_REPRESENTATION),
+					 errmsg("invalid run length encoding in binary svec")));
+
+		if (entry_size > sdata->index->len - offset)
+			ereport(ERROR,
+					(errcode(ERRCODE_INVALID_BINARY_REPRESENTATION),
+					 errmsg("truncated run length in binary svec")));
+
+		run_length = compword_to_int8(sdata->index->data + offset);
+		if (run_length <= 0 ||
+			total_value_count > PG_INT32_MAX - run_length)
+			ereport(ERROR,
+					(errcode(ERRCODE_INVALID_BINARY_REPRESENTATION),
+					 errmsg("invalid run length in binary svec")));
+
+		total_value_count += run_length;
+		offset += entry_size;
+	}
+
+	if (offset != sdata->index->len ||
+		total_value_count != sdata->total_value_count)
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_BINARY_REPRESENTATION),
+				 errmsg("inconsistent run lengths in binary svec")));
+}
+
 PG_FUNCTION_INFO_V1(svec_recv);
 Datum
 svec_recv(PG_FUNCTION_ARGS)
@@ -115,6 +195,8 @@ svec_recv(PG_FUNCTION_ARGS)
 	sdata->index->len         = pq_getmsgint(buf, sizeof(int));
 	sdata->vals->data         = (char *)pq_getmsgbytes(buf,sdata->vals->len);
 	sdata->index->data        = (char *)pq_getmsgbytes(buf,sdata->index->len);
+	pq_getmsgend(buf);
+	validate_svec_binary(sdata);
 	svec = svec_from_sparsedata(sdata,true); //Note that this copies the data
 //	freeSparseDataAndData(sdata);
 	pfree(sdata);
