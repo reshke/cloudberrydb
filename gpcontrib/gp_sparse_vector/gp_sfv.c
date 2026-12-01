@@ -133,7 +133,8 @@ gp_extract_feature_histogram(PG_FUNCTION_ARGS)
   char **features, **document;
   int num_features, num_words;
 
-        if (PG_ARGISNULL(0)) PG_RETURN_NULL();
+	if (PG_ARGISNULL(0) || PG_ARGISNULL(1))
+		PG_RETURN_NULL();
 
         /* 
          * Perform all the error checking needed to ensure that no one is

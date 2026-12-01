@@ -1,6 +1,8 @@
 CREATE EXTENSION gp_sparse_vector;
 SET search_path TO sparse_vector;
 
+SELECT gp_extract_feature_histogram(ARRAY['a'], NULL::text[]) IS NULL;
+
 -- Structural equality and L2 equality have distinct operator links.
 SELECT o.oprname, c.oprname AS commutator, n.oprname AS negator
 FROM pg_operator o
