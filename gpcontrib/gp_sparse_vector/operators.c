@@ -662,54 +662,48 @@ svec_cast_float8arr(PG_FUNCTION_ARGS) {
 static bool
 float8arr_equals_internal(ArrayType *left, ArrayType *right)
 {
-        int dimleft = ARR_NDIM(left), dimright = ARR_NDIM(right);
-        int *dimsleft = ARR_DIMS(left), *dimsright = ARR_DIMS(right);
+	int dimleft = ARR_NDIM(left), dimright = ARR_NDIM(right);
+	int *dimsleft = ARR_DIMS(left), *dimsright = ARR_DIMS(right);
+	int *lboundleft = ARR_LBOUND(left), *lboundright = ARR_LBOUND(right);
 	int numleft = ArrayGetNItems(dimleft,dimsleft);
 	int numright = ArrayGetNItems(dimright,dimsright);
-        double *vals_left=(double *)ARR_DATA_PTR(left), *vals_right=(double *)ARR_DATA_PTR(right);
-        bits8 *bitmap_left=ARR_NULLBITMAP(left), *bitmap_right=ARR_NULLBITMAP(right);
-        int   bitmask=1;
+	ArrayIterator iterleft;
+	ArrayIterator iterright;
 
-        if ((dimsleft!=dimsright) || (numleft!=numright))
+	if (dimleft != dimright || numleft != numright)
 	{
 		return(false);
 	}
 
-	/*
-	 * Note that we are only defined for FLOAT8OID
-	 */
-        //get_typlenbyvalalign(ARR_ELEMTYPE(array),
-        //                                         &typlen, &typbyval, &typalign);
-
-	/*
-	 * First we'll check to see if the null bitmaps are equivalent
-	 */
-	if (bitmap_left)
-		if (! bitmap_right) return(false);
-	if (bitmap_right)
-		if (! bitmap_left) return(false);
-
-	if (bitmap_left)
+	for (int i = 0; i < dimleft; i++)
 	{
-        	for (int i=0; i<numleft; i++)
-		{
-                	if ((*bitmap_left & bitmask) == 0)
-                		if ((*bitmap_left & bitmask) != 0)
-			  		return(false);
-                        bitmask <<= 1;
-                        if (bitmask == 0x100)
-                        {
-                                bitmap_left++;
-                                bitmask = 1;
-                        }
-		}
+		if (dimsleft[i] != dimsright[i] || lboundleft[i] != lboundright[i])
+			return(false);
 	}
 
-	/*
-	 * Now we check for equality of all array values
-	 */
-       	for (int i=0; i<numleft; i++)
-		if (vals_left[i] != vals_right[i]) return(false);
+	iterleft = array_create_iterator(left, 0, NULL);
+	iterright = array_create_iterator(right, 0, NULL);
+	for (int i = 0; i < numleft; i++)
+	{
+		Datum valleft;
+		Datum valright;
+		bool isnullleft;
+		bool isnullright;
+
+		if (!array_iterate(iterleft, &valleft, &isnullleft) ||
+			!array_iterate(iterright, &valright, &isnullright))
+			elog(ERROR, "array iterator returned too few elements");
+
+		if (isnullleft != isnullright ||
+			(!isnullleft && DatumGetFloat8(valleft) != DatumGetFloat8(valright)))
+		{
+			array_free_iterator(iterleft);
+			array_free_iterator(iterright);
+			return(false);
+		}
+	}
+	array_free_iterator(iterleft);
+	array_free_iterator(iterright);
 
         return(true);
 }

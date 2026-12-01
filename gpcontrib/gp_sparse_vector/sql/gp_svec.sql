@@ -88,6 +88,12 @@ SELECT ('{1,2,3,4}:{3,4,5,6}'::svec)::float8[]  +  ('{1,2,3,4}:{3,4,5,6}'::svec)
 SELECT ('{1,2,3,4}:{3,4,5,6}'::svec)            -  ('{1,2,3,4}:{3,4,5,6}'::svec)::float8[];
 SELECT ('{1,2,3,4}:{3,4,5,6}'::svec)::float8[]  -  ('{1,2,3,4}:{3,4,5,6}'::svec);
 
+-- float8arr_eq must compare nullable array elements without reading past data.
+SELECT float8arr_eq(ARRAY[1.0, NULL::float8, 3.0], ARRAY[1.0, NULL::float8, 3.0]);
+SELECT float8arr_eq(ARRAY[1.0, NULL::float8, 3.0], ARRAY[1.0, 2.0, 3.0]);
+WITH a AS MATERIALIZED (SELECT array_fill(NULL::float8, ARRAY[1000000]) AS v)
+SELECT float8arr_eq(v, v) FROM a;
+
 -- Test the pivot operator in the presence of NULL values
 DROP TABLE IF EXISTS pivot_test;
 CREATE TABLE pivot_test(a float8) distributed randomly;
