@@ -886,6 +886,9 @@ PG_FUNCTION_INFO_V1( svec_plus_float8arr );
 Datum
 svec_plus_float8arr(PG_FUNCTION_ARGS)
 {
+	if (PG_ARGISNULL(0) || PG_ARGISNULL(1))
+		PG_RETURN_NULL();
+
 	SvecType *svec = PG_GETARG_SVECTYPE_P(0);
 	ArrayType *arr = PG_GETARG_ARRAYTYPE_P(1);
 	SparseData left = sdata_from_svec(svec);

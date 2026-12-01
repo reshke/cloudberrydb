@@ -1,6 +1,9 @@
 CREATE EXTENSION gp_sparse_vector;
 SET search_path TO sparse_vector;
 
+-- NULL operands must be handled before svec_plus_float8arr detoasts them.
+SELECT svec_plus_float8arr('{1}:{1}'::svec, NULL::float8[]) IS NULL AS null_input;
+
 -- Structural equality and L2 equality have distinct operator links.
 SELECT o.oprname, c.oprname AS commutator, n.oprname AS negator
 FROM pg_operator o
