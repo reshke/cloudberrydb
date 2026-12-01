@@ -1,3 +1,10 @@
+-- The internal visibility helper is callable by regular users, but must reject
+-- calls made without active incremental materialized view maintenance state.
+CREATE ROLE ivm_visibility_reader;
+SET ROLE ivm_visibility_reader;
+SELECT pg_catalog.ivm_visible_in_prestate(0::oid, '(0,1)'::tid, 0::oid, 0::integer);
+RESET ROLE;
+DROP ROLE ivm_visibility_reader;
 
 DROP TABLE IF EXISTS t0 CASCADE;
 DROP TABLE IF EXISTS t1 CASCADE;
