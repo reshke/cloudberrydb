@@ -7,6 +7,11 @@ SELECT array_agg(a order by a) as a_by_a,
        array_agg(b order by b) as b_by_b
   FROM aggtest;
 
+-- pivot_accum must not treat a zero-dimensional empty array as having labels.
+SELECT int4_pivot_accum(NULL::bigint[], array_fill('x'::text, ARRAY[1000000,0]), 'target', 1) IS NULL;
+SELECT int4_pivot_accum(NULL::bigint[], ARRAY[NULL::text, 'x'::text], 'x', 1);
+SELECT int4_pivot_accum(ARRAY[]::bigint[], ARRAY['x'::text], 'x', 1);
+
 -- Negative test cases for ordered aggregate syntax
 SELECT count(order by a) from aggtest;       -- zero parameter aggregate
 SELECT count(a order by a) from aggtest;     -- regular (non-orderd) aggregate

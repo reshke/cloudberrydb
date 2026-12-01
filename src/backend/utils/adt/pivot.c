@@ -163,38 +163,46 @@ bool array_next(array_iter *iter, Datum *value, bool *isna)
  * order of 'labels'.
  *
  */
-static int pivot_find(ArrayType *labels, text *attr) 
+static int
+pivot_find(ArrayType *labels, text *attr)
 {
-	char    *labelsp;
-	int      i, nelem, asize;
-	int16    typlen;
-	bool     typbyval;
-	char     typalign;
-	
+	ArrayIterator iterator;
+	Datum    label_value;
+	int      i;
+	bool     isnull;
+	int      attr_len;
+
 	if (ARR_ELEMTYPE(labels) != TEXTOID)
-		ereport(ERROR, 
+		ereport(ERROR,
 				(errcode(ERRCODE_DATATYPE_MISMATCH),
 				 errmsg("pivot_accum: labels are not type text")));
 
-	/* Text alignment properties */
-	get_typlenbyvalalign(TEXTOID, &typlen, &typbyval, &typalign);
-	
-	/* Get the size of the input attribute, we'll use this for fast compares */
-	asize = VARSIZE(attr);
-	
-	/* The labels array is an array of varying length text, scan it adding
-	   the length of the previous entry until we are done or we have found
-	   a match. */
-	labelsp = (char *) ARR_DATA_PTR(labels);
-	nelem = ARR_DIMS(labels)[0];
-	for (i = 0; i < nelem; i++)
+	/* An empty array contains no labels. */
+	if (ARR_NDIM(labels) == 0)
+		return -1;
+	if (ARR_NDIM(labels) != 1)
+		ereport(ERROR,
+				(errcode(ERRCODE_ARRAY_SUBSCRIPT_ERROR),
+				 errmsg("pivot_accum: labels must be a one-dimensional array")));
+
+	attr_len = VARSIZE_ANY_EXHDR(attr);
+	iterator = array_create_iterator(labels, 0, NULL);
+	for (i = 0; array_iterate(iterator, &label_value, &isnull); i++)
 	{
-		int lsize = VARSIZE(labelsp);
-		if (asize == lsize && !memcmp(attr, labelsp, lsize))
+		text *label;
+
+		if (isnull)
+			continue;
+
+		label = DatumGetTextPP(label_value);
+		if (attr_len == VARSIZE_ANY_EXHDR(label) &&
+			memcmp(VARDATA_ANY(attr), VARDATA_ANY(label), attr_len) == 0)
+		{
+			array_free_iterator(iterator);
 			return i;  /* Found */
-		labelsp  = labelsp + lsize;
-		labelsp  = (char*) att_align_nominal(labelsp, typalign);
+		}
 	}
+	array_free_iterator(iterator);
 	return -1;  /* Not found */
 }
 
@@ -236,7 +244,12 @@ static Datum oid_pivot_accum(FunctionCallInfo fcinfo, Oid type)
 	if (!PG_ARGISNULL(0))
 	{
 		data = PG_GETARG_ARRAYTYPE_P(0);
-		Assert(ARR_DIMS(labels)[0] == ARR_DIMS(data)[0]);
+		if (ARR_NDIM(data) != 1 ||
+			ARR_DIMS(labels)[0] != ARR_DIMS(data)[0] ||
+			ARR_HASNULL(data))
+			ereport(ERROR,
+					(errcode(ERRCODE_ARRAY_SUBSCRIPT_ERROR),
+					 errmsg("pivot_accum: state and labels arrays must be one-dimensional, have matching lengths, and contain no NULLs")));
 	}
 	else
 	{
