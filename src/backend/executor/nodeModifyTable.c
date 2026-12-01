@@ -3995,7 +3995,6 @@ ExecModifyTable(PlanState *pstate)
 	bool		tuplock;
 	List	   *relinfos = NIL;
 	ListCell   *lc;
-	PartitionTupleRouting *proute = node->mt_partition_tuple_routing;
 
 	CHECK_FOR_INTERRUPTS();
 
@@ -4498,7 +4497,7 @@ ExecModifyTable(PlanState *pstate)
 	/*
 	 * Insert remaining tuples for batch insert.
 	 */
-	if (proute)
+	if (node->mt_partition_tuple_routing)
 		relinfos = estate->es_tuple_routing_result_relations;
 	else
 		relinfos = estate->es_opened_result_relations;
