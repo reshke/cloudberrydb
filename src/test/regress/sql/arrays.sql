@@ -941,3 +941,8 @@ SELECT array_dims(array_sample('[-1:2][2:3]={{1,2},{3,NULL},{5,6},{7,8}}'::int[]
 SELECT array_dims(array_sample('{{{1,2},{3,NULL}},{{5,6},{7,8}},{{9,10},{11,12}}}'::int[], 2));
 SELECT array_sample('{1,2,3,4,5,6}'::int[], -1); -- fail
 SELECT array_sample('{1,2,3,4,5,6}'::int[], 7); --fail
+
+-- array_add must reject NULL elements before reading the dense data buffer
+SELECT array_add(ARRAY[1,2], ARRAY[3,4]);
+SELECT array_add(ARRAY[NULL::integer], ARRAY[1]);
+SELECT array_add(ARRAY[1], ARRAY[NULL::integer]);
