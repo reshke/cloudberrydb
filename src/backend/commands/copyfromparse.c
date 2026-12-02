@@ -1749,6 +1749,8 @@ CopyReadAttributesText(CopyFromState cstate, int stop_processing_at_field)
 	char		delimc = cstate->opts.delim[0];
 	char		escapec = cstate->opts.escape[0];
 	bool		delim_off = cstate->opts.delim_off;
+	List	   *attnumlist = cstate->dispatch_mode == COPY_EXECUTOR ?
+		cstate->qe_attnumlist : cstate->attnumlist;
 	int			fieldno;
 	char	   *output_ptr;
 	char	   *cur_ptr;
@@ -1944,17 +1946,13 @@ CopyReadAttributesText(CopyFromState cstate, int stop_processing_at_field)
 			strncmp(start_ptr, cstate->opts.null_print, input_len) == 0)
 			cstate->raw_fields[fieldno] = NULL;
 		/* Check whether raw input matched default marker */
-		else if (fieldno < list_length(cstate->attnumlist) &&
+		else if (fieldno < list_length(attnumlist) &&
 				 cstate->opts.default_print &&
 				 input_len == cstate->opts.default_print_len &&
 				 strncmp(start_ptr, cstate->opts.default_print, input_len) == 0)
 		{
 			/* fieldno is 0-indexed and attnum is 1-indexed */
-			int			m;
-			if (cstate->dispatch_mode != COPY_EXECUTOR)
-				m = list_nth_int(cstate->attnumlist, fieldno) - 1;
-			else
-				m = list_nth_int(cstate->qe_attnumlist, fieldno) -1;
+			int			m = list_nth_int(attnumlist, fieldno) - 1;
 			if (cstate->defexprs[m] != NULL)
 			{
 				/* defaults contain entries for all physical attributes */
@@ -2027,6 +2025,8 @@ CopyReadAttributesCSV(CopyFromState cstate, int stop_processing_at_field)
 	bool		delim_off = cstate->opts.delim_off;
 	char		quotec = cstate->opts.quote[0];
 	char		escapec = cstate->opts.escape[0];
+	List	   *attnumlist = cstate->dispatch_mode == COPY_EXECUTOR ?
+		cstate->qe_attnumlist : cstate->attnumlist;
 	int			fieldno;
 	char	   *output_ptr;
 	char	   *cur_ptr;
@@ -2181,17 +2181,13 @@ endfield:
 			strncmp(start_ptr, cstate->opts.null_print, input_len) == 0)
 			cstate->raw_fields[fieldno] = NULL;
 		/* Check whether raw input matched default marker */
-		else if (fieldno < list_length(cstate->attnumlist) &&
+		else if (fieldno < list_length(attnumlist) &&
 				 cstate->opts.default_print &&
 				 input_len == cstate->opts.default_print_len &&
 				 strncmp(start_ptr, cstate->opts.default_print, input_len) == 0)
 		{
 			/* fieldno is 0-index and attnum is 1-index */
-			int			m;
-			if (cstate->dispatch_mode != COPY_EXECUTOR)
-				m = list_nth_int(cstate->attnumlist, fieldno) - 1;
-			else
-				m = list_nth_int(cstate->qe_attnumlist, fieldno) -1;
+			int			m = list_nth_int(attnumlist, fieldno) - 1;
 
 			if (cstate->defexprs[m] != NULL)
 			{
