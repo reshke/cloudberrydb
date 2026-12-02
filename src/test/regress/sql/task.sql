@@ -7,6 +7,16 @@ drop task vacuum_db;
 -- Invalid input: missing parts
 create task missing_parts schedule '* * * *' as 'select 1';
 
+-- Required task fields must not be NULL
+create role task_create_test;
+grant create on database regression to task_create_test;
+set role task_create_test;
+create task null_schedule schedule NULL as 'select 1';
+create task null_command schedule '0 10 * * *' as NULL;
+reset role;
+revoke create on database regression from task_create_test;
+drop role task_create_test;
+
 -- Invalid input: trailing characters
 create task trail_char schedule '5 secondc' as 'select 1';
 create task trail_char schedule '50 seconds c' as 'select 1';
