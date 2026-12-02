@@ -2827,7 +2827,6 @@ SELECT array_add(ARRAY[NULL::integer], ARRAY[1]);
 ERROR:  array_add does not support null array elements
 SELECT array_add(ARRAY[1], ARRAY[NULL::integer]);
 ERROR:  array_add does not support null array elements
-
 -- array_add must reject a result whose combined dimensions overflow.
 SELECT array_dims(array_add(
     array_fill(1, ARRAY[65536, 1]),
