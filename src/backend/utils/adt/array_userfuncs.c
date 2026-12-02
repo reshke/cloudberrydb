@@ -938,6 +938,12 @@ array_int4_add(PG_FUNCTION_ARGS)
 						   format_type_be(element_type1),
 						   format_type_be(element_type2))));
 
+	/* array_add operates on dense integer data and has no NULL bitmap support. */
+	if (ARR_HASNULL(v1) || ARR_HASNULL(v2))
+		ereport(ERROR,
+				(errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
+				 errmsg("array_add does not support null array elements")));
+
 	/* Use the input element type as the output type too. */
 	element_type = element_type1;
 

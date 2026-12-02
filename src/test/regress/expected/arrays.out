@@ -2815,3 +2815,15 @@ SELECT array_sample('{1,2,3,4,5,6}'::int[], -1); -- fail
 ERROR:  sample size must be between 0 and 6
 SELECT array_sample('{1,2,3,4,5,6}'::int[], 7); --fail
 ERROR:  sample size must be between 0 and 6
+
+-- array_add must reject NULL elements before reading the dense data buffer
+SELECT array_add(ARRAY[1,2], ARRAY[3,4]);
+ array_add 
+-----------
+ {4,6}
+(1 row)
+
+SELECT array_add(ARRAY[NULL::integer], ARRAY[1]);
+ERROR:  array_add does not support null array elements
+SELECT array_add(ARRAY[1], ARRAY[NULL::integer]);
+ERROR:  array_add does not support null array elements
