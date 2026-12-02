@@ -1814,3 +1814,6 @@ set optimizer_agg_pds_strategy to 0;
 explain (costs off) select v1,v2,v3 from pds_t1 group by v3,v2,v1;
 
 reset optimizer_agg_pds_strategy;
+
+-- array matrix aggregates reject NULL elements even when the initial state is NULL.
+SELECT sum(ARRAY[NULL::integer]);
