@@ -1089,6 +1089,20 @@ coerce_record_to_complex(ParseState *pstate, Node *node,
 		int			vlocation = ((Var *) node)->location;
 		ParseNamespaceItem *nsitem;
 
+		/*
+		 * Resolving a whole-row Var requires the original ParseState.  Some
+		 * callers of coerce_type() don't have one, notably SQL-function
+		 * result validation, so reject this unsupported cast instead of
+		 * dereferencing a NULL ParseState below.
+		 */
+		if (pstate == NULL)
+			ereport(ERROR,
+					(errcode(ERRCODE_CANNOT_COERCE),
+					 errmsg("cannot cast type %s to %s",
+							format_type_be(RECORDOID),
+							format_type_be(targetTypeId)),
+					 errhint("Cast the whole-row variable to the desired type explicitly.")));
+
 		nsitem = GetNSItemByRangeTablePosn(pstate, rtindex, sublevels_up);
 		args = expandNSItemVars(pstate, nsitem, sublevels_up, vlocation, NULL);
 	}

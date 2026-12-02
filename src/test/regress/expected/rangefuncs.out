@@ -3,6 +3,12 @@ INSERT INTO rngfunc2 VALUES(1, 11);
 INSERT INTO rngfunc2 VALUES(2, 22);
 INSERT INTO rngfunc2 VALUES(1, 111);
 CREATE FUNCTION rngfunct(int) returns setof rngfunc2 as 'SELECT * FROM rngfunc2 WHERE rngfuncid = $1 ORDER BY f2;' LANGUAGE SQL;
+-- Whole-row RECORD Vars cannot be converted without the original ParseState.
+CREATE FUNCTION rngfunct2(int) RETURNS SETOF rngfunc2 AS
+  'SELECT s FROM (SELECT * FROM rngfunc2) s;' LANGUAGE SQL;
+ERROR:  cannot cast type record to rngfunc2
+HINT:  Cast the whole-row variable to the desired type explicitly.
+CONTEXT:  SQL function "rngfunct2"
 -- function with ORDINALITY
 select * from rngfunct(1) with ordinality as z(a,b,ord);
  a |  b  | ord 
