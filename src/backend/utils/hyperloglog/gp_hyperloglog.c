@@ -1089,8 +1089,8 @@ gp_b64_dec_len(const char *src, unsigned srclen)
 }
 
 /* PG_GETARG macros for GpHLLCounter's that does version checking */
-#define PG_GETARG_HLL_P(n) pg_check_hll_version((GpHLLCounter) PG_GETARG_BYTEA_P(n))
-#define PG_GETARG_HLL_P_COPY(n) pg_check_hll_version((GpHLLCounter) PG_GETARG_BYTEA_P_COPY(n))
+#define PG_GETARG_HLL_P(n) pg_check_hll_state((GpHLLCounter) PG_GETARG_BYTEA_P(n))
+#define PG_GETARG_HLL_P_COPY(n) pg_check_hll_state((GpHLLCounter) PG_GETARG_BYTEA_P_COPY(n))
 
 /* shoot for 2^64 distinct items and 0.8125% error rate by default */
 #define DEFAULT_NDISTINCT   1ULL << 63
@@ -1118,15 +1118,74 @@ extern Datum gp_hyperloglog_out(PG_FUNCTION_ARGS);
 
 extern Datum gp_hyperloglog_comp(PG_FUNCTION_ARGS);
 
-static GpHLLCounter pg_check_hll_version(GpHLLCounter hloglog);
+static GpHLLCounter pg_check_hll_state(GpHLLCounter hloglog);
 
 /* ---------------------- function definitions --------------------------- */
 static GpHLLCounter
-pg_check_hll_version(GpHLLCounter hloglog)
+pg_check_hll_state(GpHLLCounter hloglog)
 {
+	Size		length = VARSIZE_ANY(hloglog);
+	int			b;
+	Size		nregisters;
+	Size		data_length;
+	Size		required_length;
+	bool		packed;
+
+	/*
+	 * HLL values are read as GpHLLData by the routines below.  Check that
+	 * the fixed fields are present before examining any of them.
+	 */
+	if (length < sizeof(GpHLLData))
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+				 errmsg("invalid gp_hyperloglog counter length")));
+
 	if (hloglog->version != STRUCT_VERSION){
 		elog(ERROR,"ERROR: The stored counter is version %u while the library is version %u. Please change library version or use upgrade function to upgrade the counter",hloglog->version,STRUCT_VERSION);
 	}
+
+	b = hloglog->b;
+	if (b < 0)
+		b = -b;
+	if (b < MIN_INDEX_BITS || b > MAX_INDEX_BITS)
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+				 errmsg("invalid gp_hyperloglog index width %d", hloglog->b)));
+
+	if (hloglog->binbits < MIN_BINBITS || hloglog->binbits > MAX_BINBITS)
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+				 errmsg("invalid gp_hyperloglog register width %u", hloglog->binbits)));
+
+	if (hloglog->format > UNPACKED_UNPACKED)
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+				 errmsg("invalid gp_hyperloglog format %u", hloglog->format)));
+
+	nregisters = ((Size) 1) << b;
+	if (hloglog->b < 0)
+	{
+		/* Compressed values must contain at least one compressed byte. */
+		if (length <= sizeof(GpHLLData))
+			ereport(ERROR,
+					(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+					 errmsg("invalid compressed gp_hyperloglog counter length")));
+	}
+	else
+	{
+		packed = (hloglog->format == PACKED ||
+				  hloglog->format == PACKED_UNPACKED);
+		data_length = packed ?
+			(nregisters * hloglog->binbits + 7) / 8 : nregisters;
+		required_length = sizeof(GpHLLData) + data_length;
+		if (length < required_length)
+			ereport(ERROR,
+					(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+					 errmsg("invalid gp_hyperloglog counter length"),
+					 errdetail("The counter requires at least %zu bytes, but has %zu.",
+							   required_length, length)));
+	}
+
 	return hloglog;
 }
 
@@ -1227,18 +1286,19 @@ gp_hyperloglog_get_estimate(PG_FUNCTION_ARGS)
 Datum
 gp_hyperloglog_out(PG_FUNCTION_ARGS)
 {
-	int16   datalen, resultlen, res;
+	int		datalen, resultlen, res;
 	char     *result;
-	bytea    *data = PG_GETARG_BYTEA_P(0);
+	GpHLLCounter data = PG_GETARG_HLL_P(0);
 
 	datalen = VARSIZE_ANY_EXHDR(data);
 	resultlen = gp_b64_enc_len(VARDATA_ANY(data), datalen);
 	result = palloc(resultlen + 1);
 	res = gp_hll_b64_encode(VARDATA_ANY(data),datalen, result);
 
-	/* Make this FATAL 'cause we've trodden on memory ... */
-	if (res > resultlen)
-		elog(FATAL, "overflow - encode estimate too small");
+	if (res < 0 || res > resultlen)
+		ereport(ERROR,
+				(errcode(ERRCODE_INTERNAL_ERROR),
+				 errmsg("invalid encoded gp_hyperloglog counter length")));
 
 	result[res] = '\0';
 
@@ -1250,18 +1310,20 @@ gp_hyperloglog_in(PG_FUNCTION_ARGS)
 {
 	bytea      *result;
 	char       *data = PG_GETARG_CSTRING(0);
-	int16      datalen, resultlen, res;
+	int        datalen, resultlen, res;
 
 	datalen = strlen(data);
 	resultlen = gp_b64_dec_len(data,datalen);
 	result = palloc(VARHDRSZ + resultlen);
 	res = gp_hll_b64_decode(data, datalen, VARDATA(result));
 
-	/* Make this FATAL 'cause we've trodden on memory ... */
-	if (res > resultlen)
-		elog(FATAL, "overflow - decode estimate too small");
+	if (res < 0 || res > resultlen)
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_TEXT_REPRESENTATION),
+				 errmsg("invalid base64 gp_hyperloglog counter")));
 
 	SET_VARSIZE(result, VARHDRSZ + res);
+	(void) pg_check_hll_state((GpHLLCounter) result);
 
 	PG_RETURN_BYTEA_P(result);
 }
