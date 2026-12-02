@@ -498,6 +498,27 @@ DROP TABLE copy_eoc_marker;
 -- COPY FROM ... DEFAULT
 --
 
+-- An extra DEFAULT marker in the data passed to a QE must be rejected before
+-- looking up an attribute number in the QE's shortened attnum list.
+SET client_min_messages TO warning;
+CREATE ROLE copy_default_user;
+CREATE TABLE copy_default_qe_extra (a integer, b integer DEFAULT 7)
+    DISTRIBUTED BY (a);
+GRANT INSERT ON copy_default_qe_extra TO copy_default_user;
+SET ROLE copy_default_user;
+SELECT current_user, rolsuper FROM pg_roles WHERE rolname = current_user;
+COPY copy_default_qe_extra FROM stdin WITH (FORMAT text, DEFAULT 'D');
+1	D	D
+\.
+COPY copy_default_qe_extra FROM stdin WITH (FORMAT csv, DEFAULT 'D');
+1,D,D
+\.
+RESET ROLE;
+SELECT count(*) FROM copy_default_qe_extra;
+DROP TABLE copy_default_qe_extra;
+DROP ROLE copy_default_user;
+RESET client_min_messages;
+
 create temp table copy_default (
 	id integer primary key,
 	text_value text not null default 'test',
