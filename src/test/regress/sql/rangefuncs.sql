@@ -5,6 +5,10 @@ INSERT INTO rngfunc2 VALUES(1, 111);
 
 CREATE FUNCTION rngfunct(int) returns setof rngfunc2 as 'SELECT * FROM rngfunc2 WHERE rngfuncid = $1 ORDER BY f2;' LANGUAGE SQL;
 
+-- Whole-row RECORD Vars cannot be converted without the original ParseState.
+CREATE FUNCTION rngfunct2(int) RETURNS SETOF rngfunc2 AS
+  'SELECT s FROM (SELECT * FROM rngfunc2) s;' LANGUAGE SQL;
+
 -- function with ORDINALITY
 select * from rngfunct(1) with ordinality as z(a,b,ord);
 select * from rngfunct(1) with ordinality as z(a,b,ord) where b > 100;   -- ordinal 2, not 1
