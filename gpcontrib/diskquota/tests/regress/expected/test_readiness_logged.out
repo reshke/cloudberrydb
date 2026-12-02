@@ -1,27 +1,38 @@
+-- Exclude earlier runs that used the same database name.
+SELECT clock_timestamp() AS test_start \gset
 CREATE DATABASE test_readiness_logged;
 \c test_readiness_logged
--- Get bgworker's log by database name.
--- 1. select bgworker pid by database name.
--- 2. select logmessage by bgworker pid.
-CREATE VIEW logmessage_count_view AS WITH logp AS(
-    SELECT
-        MAX(logpid) as max_logpid
-    FROM
-        gp_toolkit.__gp_log_master_ext
-    WHERE
-        position(
-            '[diskquota] start disk quota worker process to monitor database' in logmessage
-        ) > 0
-        AND position(current_database() in logmessage) > 0
-)
-SELECT
-    count(*)
-FROM
-    gp_toolkit.__gp_log_master_ext,
-    logp
-WHERE
-    logmessage = '[diskquota] diskquota is not ready'
-    and logpid = max_logpid;
+-- Scan the coordinator log once per attempt and count warnings for this database.
+CREATE FUNCTION readiness_log_count(test_start timestamptz) RETURNS bigint AS $$
+DECLARE
+    worker_start text := '[diskquota] start disk quota worker process to monitor database:' || current_database();
+    warning_msg text := '[diskquota] diskquota is not ready';
+    n bigint;
+BEGIN
+    FOR attempt IN 1..10 LOOP
+        BEGIN
+            WITH messages AS MATERIALIZED (
+                SELECT logpid, logmessage FROM gp_toolkit.__gp_log_master_ext
+                WHERE logtime >= greatest(test_start, pg_postmaster_start_time())
+                  AND logmessage IN (worker_start, warning_msg)
+            )
+            SELECT count(*) INTO n FROM messages
+            WHERE logmessage = warning_msg
+              AND logpid IN (SELECT logpid FROM messages WHERE logmessage = worker_start);
+            -- UNREADY can become visible before the collector writes the warning.
+            IF n > 0 OR attempt = 10 THEN
+                RETURN n;
+            END IF;
+        EXCEPTION WHEN bad_copy_file_format THEN
+            -- The external table can reach EOF while a CSV record is being written.
+            IF attempt = 10 THEN
+                RAISE;
+            END IF;
+        END;
+        PERFORM pg_sleep(1);
+    END LOOP;
+END;
+$$ LANGUAGE plpgsql;
 CREATE TABLE t (i int) DISTRIBUTED BY (i);
 CREATE EXTENSION diskquota;
 WARNING:  [diskquota] diskquota is not ready because current database is not empty
@@ -34,7 +45,7 @@ SELECT diskquota_test.wait('SELECT diskquota_test.check_cur_db_status(''UNREADY'
 (1 row)
 
 -- logmessage count should be 1
-SELECT * FROM logmessage_count_view;
+SELECT readiness_log_count(:'test_start') AS count;
  count 
 -------
      1
@@ -49,7 +60,7 @@ SELECT diskquota_test.wait('SELECT diskquota_test.check_cur_db_status(''UNREADY'
 (1 row)
 
 -- logmessage count should be 1
-SELECT * FROM logmessage_count_view;
+SELECT readiness_log_count(:'test_start') AS count;
  count 
 -------
      1
