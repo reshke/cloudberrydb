@@ -53,5 +53,15 @@ SELECT readiness_log_count(:'test_start') AS count;
 
 DROP EXTENSION diskquota;
 
+-- A reused monitoring slot must log the warning again for the new installation.
+SELECT clock_timestamp() AS test_start \gset
+CREATE EXTENSION diskquota;
+SELECT diskquota_test.wait('SELECT diskquota_test.check_cur_db_status(''UNREADY'');');
+
+-- logmessage count should be 1
+SELECT readiness_log_count(:'test_start') AS count;
+
+DROP EXTENSION diskquota;
+
 \c contrib_regression
 DROP DATABASE test_readiness_logged;

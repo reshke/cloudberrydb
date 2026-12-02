@@ -254,9 +254,13 @@ update_monitor_db(Oid dbid, FetchTableStatType action)
 		{
 			ereport(WARNING, (errmsg("can't alloc memory on dbid cache, there ary too many databases to monitor")));
 		}
-		entry->paused = false;
-		pg_atomic_init_u32(&(entry->epoch), 0);
-		pg_atomic_init_u32(&(entry->status), DB_INIT);
+		else
+		{
+			if (!found) entry->is_readiness_logged = false;
+			entry->paused = false;
+			pg_atomic_init_u32(&(entry->epoch), 0);
+			pg_atomic_init_u32(&(entry->status), DB_INIT);
+		}
 	}
 	else if (action == REMOVE_DB_FROM_BEING_MONITORED)
 	{
@@ -356,6 +360,7 @@ refresh_monitored_dbid_cache(void)
 	}
 	else if (!found)
 	{
+		entry->is_readiness_logged = false;
 		entry->paused = false;
 		pg_atomic_init_u32(&(entry->epoch), 0);
 		pg_atomic_init_u32(&(entry->status), DB_RUNNING);

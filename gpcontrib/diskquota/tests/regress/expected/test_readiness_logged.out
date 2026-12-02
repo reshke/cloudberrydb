@@ -67,5 +67,24 @@ SELECT readiness_log_count(:'test_start') AS count;
 (1 row)
 
 DROP EXTENSION diskquota;
+-- A reused monitoring slot must log the warning again for the new installation.
+SELECT clock_timestamp() AS test_start \gset
+CREATE EXTENSION diskquota;
+WARNING:  [diskquota] diskquota is not ready because current database is not empty
+HINT:  please run 'SELECT diskquota.init_table_size_table();' to initialize diskquota
+SELECT diskquota_test.wait('SELECT diskquota_test.check_cur_db_status(''UNREADY'');');
+ wait 
+------
+ t
+(1 row)
+
+-- logmessage count should be 1
+SELECT readiness_log_count(:'test_start') AS count;
+ count 
+-------
+     1
+(1 row)
+
+DROP EXTENSION diskquota;
 \c contrib_regression
 DROP DATABASE test_readiness_logged;
