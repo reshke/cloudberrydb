@@ -4400,3 +4400,17 @@ begin
   v_test := 0 || v_test;  -- fail
 end;
 $$;
+
+-- exprLocation() must guard its recursive walk while reporting parser errors.
+do $$
+declare
+  query text;
+begin
+  query := '(SELECT 1 ORDER BY 1) ORDER BY ' || repeat('1+', 999999) || '1';
+  begin
+    execute query;
+  exception when program_limit_exceeded then
+    raise notice 'exprLocation stack limit enforced';
+  end;
+end;
+$$;
