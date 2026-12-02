@@ -100,6 +100,10 @@ matrix_add(PG_FUNCTION_ARGS)
 		ereport(ERROR,
 				(errcode(ERRCODE_DATATYPE_MISMATCH),
 				 errmsg("matrix_add: unsupported datatype")));
+	if (ARR_HASNULL(n))
+		ereport(ERROR,
+				(errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
+				 errmsg("matrix_add: null array element not allowed in this context")));
 
 	/* count total number of elements */
 	for (len = 1, i = 0; i < ndim; i++)
@@ -176,7 +180,7 @@ matrix_add(PG_FUNCTION_ARGS)
 						(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
 						 errmsg("matrix_add: non-conformable arrays")));
 		}
-		if (ARR_HASNULL(m) || ARR_HASNULL(n))
+		if (ARR_HASNULL(m))
 			ereport(ERROR,
 					(errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
 					 errmsg("matrix_add: null array element not allowed in this context")));
