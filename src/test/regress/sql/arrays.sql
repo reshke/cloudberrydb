@@ -946,3 +946,9 @@ SELECT array_sample('{1,2,3,4,5,6}'::int[], 7); --fail
 SELECT array_add(ARRAY[1,2], ARRAY[3,4]);
 SELECT array_add(ARRAY[NULL::integer], ARRAY[1]);
 SELECT array_add(ARRAY[1], ARRAY[NULL::integer]);
+
+-- array_add must reject a result whose combined dimensions overflow.
+SELECT array_dims(array_add(
+    array_fill(1, ARRAY[65536, 1]),
+    array_fill(1, ARRAY[1, 65536])
+));

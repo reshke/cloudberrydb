@@ -1015,13 +1015,19 @@ array_int4_add(PG_FUNCTION_ARGS)
 			bigenuf2 = false;
 			dims[i] = dims1[i];
 		}
-		nelem *= dims[i];
 		lbs[i] = 1;
 	}
 
+	/* Check the combined dimensions before using them to size the result. */
+	nelem = ArrayGetNItems(ndims, dims);
+	if (pg_mul_s32_overflow(nelem, (int32) sizeof(int), &ndatabytes) ||
+		pg_add_s32_overflow(ndatabytes, ARR_OVERHEAD_NONULLS(ndims), &nbytes) ||
+		!AllocSizeIsValid(nbytes))
+		ereport(ERROR,
+				(errcode(ERRCODE_PROGRAM_LIMIT_EXCEEDED),
+				 errmsg("result array is too big")));
+
 	/* build the result array */
-	ndatabytes = nelem * sizeof(int);
-	nbytes = ndatabytes + ARR_OVERHEAD_NONULLS(ndims);
 	result = (ArrayType *) palloc(nbytes);
 
 	result->dataoffset = 0;
