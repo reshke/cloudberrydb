@@ -1567,6 +1567,19 @@ partition aa start ('2006') end ('2009'), partition bb start ('2007') end ('2008
 
 
 -- MPP-4892 SET SUBPARTITION TEMPLATE
+-- Setting a template must work when the first subpartitioned partition has no
+-- children yet.  Its partition descriptor has no is_leaf array in that case.
+CREATE TABLE sql_segfault_empty_subtemplate_root (a int, b int)
+DISTRIBUTED BY (a) PARTITION BY RANGE (a);
+CREATE TABLE sql_segfault_empty_subtemplate_mid
+PARTITION OF sql_segfault_empty_subtemplate_root
+FOR VALUES FROM (0) TO (10) PARTITION BY RANGE (b);
+ALTER TABLE sql_segfault_empty_subtemplate_root SET SUBPARTITION TEMPLATE
+  (START (0) END (10) EVERY (1));
+SELECT level FROM gp_partition_template
+WHERE relid = 'sql_segfault_empty_subtemplate_root'::regclass;
+DROP TABLE sql_segfault_empty_subtemplate_root;
+
 create table mpp4892 (a char, b int, d char)
 partition by range (b)
 subpartition by list (d)
