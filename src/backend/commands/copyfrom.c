@@ -910,6 +910,7 @@ CopyFromDirectoryTable(CopyFromState cstate)
 	char	   relaFileDir[MAXPGPATH] = {0};
 	char	   *orgiFileDir = NULL;
 	char	   *relaFileName;
+	size_t		relaFileDirLength;
 	TupleDesc	tupdesc;
 	unsigned int targetSeg;
 	DirectoryTable     *dirTable;
@@ -953,7 +954,13 @@ CopyFromDirectoryTable(CopyFromState cstate)
 	relaFileDirPointer = strrchr(relaFileName, '/');
 	if (relaFileDirPointer)
 	{
-		memcpy(relaFileDir, relaFileName, relaFileDirPointer - relaFileName);
+		relaFileDirLength = relaFileDirPointer - relaFileName;
+		if (relaFileDirLength >= sizeof(relaFileDir))
+			ereport(ERROR,
+					(errcode(ERRCODE_NAME_TOO_LONG),
+					 errmsg("directory table path is too long")));
+
+		memcpy(relaFileDir, relaFileName, relaFileDirLength);
 	}
 
 	dirTable = GetDirectoryTable(RelationGetRelid(cstate->rel));

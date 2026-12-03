@@ -336,6 +336,17 @@ COPY BINARY dir_table1 FROM :'nation_file' 'nation15';
 COPY BINARY dir_table1 FROM :'nation_file' 'nation16';
 COPY BINARY dir_table1 FROM :'nation_file' 'nation17';
 COPY BINARY dir_table1 FROM :'nation_file' 'nation18';
+
+-- Reject an overlong directory component before copying it into the
+-- fixed-size path buffer.
+GRANT INSERT ON dir_table1 TO test_dirtable1;
+SET ROLE test_dirtable1;
+SELECT repeat('x', 2048) || '/f' AS long_relative_path \gset
+COPY BINARY dir_table1 FROM '/dev/null' :'long_relative_path'; -- fail
+RESET ROLE;
+REVOKE INSERT ON dir_table1 FROM test_dirtable1;
+\unset long_relative_path
+
 SELECT relative_path, size, tag FROM dir_table1 ORDER BY 1;
 SELECT relative_path, content FROM directory_table('dir_table1') ORDER BY 1;
 

@@ -829,6 +829,18 @@ COPY BINARY dir_table1 FROM :'nation_file' 'nation17';
 NOTICE:  dir_table1 INSERT AFTER ROW  (seg1 127.0.1.1:7003 pid=900443)
 COPY BINARY dir_table1 FROM :'nation_file' 'nation18';
 NOTICE:  dir_table1 INSERT AFTER ROW  (seg0 127.0.1.1:7002 pid=900442)
+GRANT INSERT ON dir_table1 TO test_dirtable1;
+GRANT
+SET ROLE test_dirtable1;
+SET
+SELECT repeat('x', 2048) || '/f' AS long_relative_path \gset
+COPY BINARY dir_table1 FROM '/dev/null' :'long_relative_path'; -- fail
+ERROR:  directory table path is too long
+RESET ROLE;
+RESET
+REVOKE INSERT ON dir_table1 FROM test_dirtable1;
+REVOKE
+\unset long_relative_path
 SELECT relative_path, size, tag FROM dir_table1 ORDER BY 1;
  relative_path | size |  tag   
 ---------------+------+--------
