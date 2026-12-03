@@ -1341,6 +1341,7 @@ ATExecGPPartCmds(Relation origrel, AlterTableCmd *cmd)
 				Relation firstrel;
 				Oid firstchildoid;
 				PartitionDesc partdesc = RelationGetPartitionDesc(rel, false);
+				PartitionDesc subpartdesc;
 
 				if (partdesc->nparts == 0)
 					elog(ERROR, "GPDB SET SUBPARTITION TEMPLATE syntax needs at least one sibling to exist");
@@ -1352,7 +1353,8 @@ ATExecGPPartCmds(Relation origrel, AlterTableCmd *cmd)
 						 level);
 
 				/* if this is not leaf level partition then sub-partition must exist for next level */
-				if (!RelationGetPartitionDesc(firstrel, false)->is_leaf[0])
+				subpartdesc = RelationGetPartitionDesc(firstrel, false);
+				if (subpartdesc->nparts > 0 && !subpartdesc->is_leaf[0])
 				{
 					if (GetGpPartitionTemplate(topParentrelid, level + 1) == NULL)
 					{
