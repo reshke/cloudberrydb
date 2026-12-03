@@ -233,6 +233,9 @@ SELECT count(*) > 0 AS ok FROM pg_control_init();
 SELECT count(*) > 0 AS ok FROM pg_control_recovery();
 SELECT count(*) > 0 AS ok FROM pg_control_system();
 
+-- The legacy one-argument form must reject calls outside binary-upgrade mode.
+SELECT pg_catalog.binary_upgrade_set_next_pg_tablespace_oid(1663::oid);
+
 -- pg_split_walfile_name
 SELECT * FROM pg_split_walfile_name(NULL);
 SELECT * FROM pg_split_walfile_name('invalid');
