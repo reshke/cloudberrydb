@@ -4013,6 +4013,12 @@ plan_recursive_revoke(CatCList *memlist, RevokeRoleGrantAction *actions,
 	Form_pg_auth_members authmem_form;
 	int			i;
 
+	/*
+	 * Protect the recursive walk from deeply nested grant chains.
+	 * Without this check, a long chain can exhaust the backend stack.
+	 */
+	check_stack_depth();
+
 	/* If it's already been done, we can just return. */
 	if (actions[index] == RRG_DELETE_GRANT)
 		return;
