@@ -44,11 +44,24 @@ Datum
 binary_upgrade_set_next_pg_tablespace_oid(PG_FUNCTION_ARGS)
 {
 	Oid			tablespaceoid = PG_GETARG_OID(0);
-	char	   *tablespacename = GET_STR(PG_GETARG_TEXT_P(1));
 
 	CHECK_IS_BINARY_UPGRADE;
-	AddPreassignedOidFromBinaryUpgrade(tablespaceoid, TableSpaceRelationId, tablespacename,
-						InvalidOid, InvalidOid, InvalidOid);
+
+	/*
+	 * Keep the original one-argument entry point working for callers that
+	 * consume the OID through binary_upgrade_next_pg_tablespace_oid.  The
+	 * newer two-argument form also queues the name-keyed OID assignment for
+	 * dispatch to segments.
+	 */
+	if (PG_NARGS() == 1)
+		binary_upgrade_next_pg_tablespace_oid = tablespaceoid;
+	else
+	{
+		char *tablespacename = GET_STR(PG_GETARG_TEXT_P(1));
+
+		AddPreassignedOidFromBinaryUpgrade(tablespaceoid, TableSpaceRelationId, tablespacename,
+										InvalidOid, InvalidOid, InvalidOid);
+	}
 
 	PG_RETURN_VOID();
 }
