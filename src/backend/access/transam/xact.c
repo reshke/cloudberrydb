@@ -426,7 +426,7 @@ static void AtSubStart_ResourceOwner(void);
 
 static void EndLocalDistribXact(bool isCommit);
 static void ShowTransactionState(const char *str);
-static void ShowTransactionStateRec(const char *str, TransactionState s);
+static void ShowTransactionStateOne(const char *str, TransactionState s);
 static const char *BlockStateAsString(TBlockState blockState);
 static const char *TransStateAsString(TransState state);
 static void DispatchRollbackToSavepoint(char *name);
@@ -6740,17 +6740,33 @@ EndParallelWorkerTransaction(void)
 static void
 ShowTransactionState(const char *str)
 {
+	TransactionState s;
+	List	   *states = NIL;
+	ListCell   *lc;
+
 	/* skip work if message will definitely not be printed */
-	if (message_level_is_interesting(DEBUG5))
-		ShowTransactionStateRec(str, CurrentTransactionState);
+	if (!message_level_is_interesting(DEBUG5))
+		return;
+
+	/*
+	 * Collect the state chain so that it can be printed from the oldest state
+	 * to the current one without recursing through arbitrarily many savepoints.
+	 */
+	for (s = CurrentTransactionState; s != NULL; s = s->parent)
+		states = lcons(s, states);
+
+	foreach(lc, states)
+		ShowTransactionStateOne(str, (TransactionState) lfirst(lc));
+
+	list_free(states);
 }
 
 /*
- * ShowTransactionStateRec
- *		Recursive subroutine for ShowTransactionState
+ * ShowTransactionStateOne
+ *		Print one transaction state for ShowTransactionState
  */
 static void
-ShowTransactionStateRec(const char *str, TransactionState s)
+ShowTransactionStateOne(const char *str, TransactionState s)
 {
 	StringInfoData buf;
 
@@ -6764,9 +6780,6 @@ ShowTransactionStateRec(const char *str, TransactionState s)
 		for (i = 1; i < s->nChildXids; i++)
 			appendStringInfo(&buf, " %u", s->childXids[i]);
 	}
-
-	if (s->parent)
-		ShowTransactionStateRec(str, s->parent);
 
 	ereport(DEBUG5,
 			(errmsg_internal("%s(%d) name: %s; blockState: %s; state: %s, xid/subid/cid: %u/%u/%u%s%s",
