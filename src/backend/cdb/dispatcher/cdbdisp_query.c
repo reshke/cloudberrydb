@@ -132,7 +132,9 @@ static List *formIdleSegmentIdList(void);
 
 static bool param_walker(Node *node, ParamWalkerContext *context);
 static Oid	findParamType(List *params, int paramid);
-static Bitmapset *getExecParamsToDispatch(PlannedStmt *stmt, ParamExecData *intPrm);
+static Bitmapset *getExecParamsToDispatch(PlannedStmt *stmt,
+										 ParamExecData *intPrm,
+										 Plan *dispatchPlan);
 static SerializedParams *serializeParamsForDispatch(QueryDesc *queryDesc,
 													ParamListInfo externParams,
 													ParamExecData *execParams,
@@ -150,6 +152,7 @@ static List* process_epd_iud_internal(List* subtagdata);
  * 'sendParams' indicates which parameters are included and 'execParams'
  * contains their values. 'paramExecTypes' is a list indexed by paramid,
  * containing the datatype OID of each parameter.
+ * 'dispatchPlan' is the plan tree for the slice being dispatched.
  *
  * If cancelOnError is true, then any dispatching error, a cancellation
  * request from the client, or an error from any of the associated QEs,
@@ -183,6 +186,7 @@ static List* process_epd_iud_internal(List* subtagdata);
 void
 CdbDispatchPlan(struct QueryDesc *queryDesc,
 				ParamExecData *execParams,
+				Plan *dispatchPlan,
 				bool planRequiresTxn,
 				bool cancelOnError)
 {
@@ -247,7 +251,7 @@ CdbDispatchPlan(struct QueryDesc *queryDesc,
 	 * values that need to be included with the query. Then serialize them,
 	 * and also any PARAM_EXTERN parameters.
 	 */
-	sendParams = getExecParamsToDispatch(stmt, execParams);
+	sendParams = getExecParamsToDispatch(stmt, execParams, dispatchPlan);
 	queryDesc->ddesc->paramInfo =
 		serializeParamsForDispatch(queryDesc,
 								   queryDesc->params,
@@ -1580,11 +1584,13 @@ serializeParamsForDispatch(QueryDesc *queryDesc,
  * in the EState->es_param_exec_vals array.
  */
 static Bitmapset *
-getExecParamsToDispatch(PlannedStmt *stmt, ParamExecData *intPrm)
+getExecParamsToDispatch(PlannedStmt *stmt,
+						ParamExecData *intPrm,
+						Plan *dispatchPlan)
 {
 	ParamWalkerContext context;
 	int			i;
-	Plan	   *plan = stmt->planTree;
+	Plan	   *plan = dispatchPlan;
 	int			nIntPrm = list_length(stmt->paramExecTypes);
 	Bitmapset  *sendParams = NULL;
 
@@ -1599,27 +1605,15 @@ getExecParamsToDispatch(PlannedStmt *stmt, ParamExecData *intPrm)
 	 *
 	 * We need these for their paramtype field, which isn't available in
 	 * either the ParamExecData struct or the SubPlan struct.
+	 *
+	 * Do not walk every plan in stmt->subplans here. The dispatch may be for
+	 * one initplan, and parameters referenced only by another plan are not
+	 * valid inputs to this dispatch.
 	 */
 
 	exec_init_plan_tree_base(&context.base, stmt);
 	context.params = NIL;
 	param_walker((Node *) plan, &context);
-
-	/*
-	 * mpp-25490: subplanX may is within subplan Y, try to param_walker the
-	 * subplans list
-	 */
-	if (list_length(context.params) < nIntPrm)
-	{
-		ListCell   *sb;
-
-		foreach(sb, stmt->subplans)
-		{
-			Node	   *subplan = lfirst(sb);
-
-			param_walker((Node *) subplan, &context);
-		}
-	}
 
 	/*
 	 * Now set the bit corresponding to each init plan param. Use the datatype

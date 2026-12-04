@@ -696,6 +696,7 @@ standard_ExecutorStart(QueryDesc *queryDesc, int eflags)
 			{
 				CdbDispatchPlan(queryDesc,
 								estate->es_param_exec_vals,
+								queryDesc->plannedstmt->planTree,
 								needDtx, true);
 			}
 

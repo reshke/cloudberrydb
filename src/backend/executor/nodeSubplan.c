@@ -1188,6 +1188,7 @@ PG_TRY();
 		 */
 		CdbDispatchPlan(queryDesc,
 						estate->es_param_exec_vals,
+						planstate->plan,
 						needDtx, true);
 
 		/*
