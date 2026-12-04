@@ -981,6 +981,52 @@ test_prepared(PGconn *conn)
 	fprintf(stderr, "ok\n");
 }
 
+/* Describe a prepared FETCH after its cursor has been closed. */
+static void
+test_describe_fetch(PGconn *conn)
+{
+	PGresult   *res;
+
+	fprintf(stderr, "describe fetch... ");
+
+	res = PQexec(conn, "BEGIN");
+	if (PQresultStatus(res) != PGRES_COMMAND_OK)
+		pg_fatal("BEGIN failed: %s", PQerrorMessage(conn));
+	PQclear(res);
+
+	res = PQexec(conn, "DECLARE fetch_cursor CURSOR FOR SELECT 1");
+	if (PQresultStatus(res) != PGRES_COMMAND_OK)
+		pg_fatal("DECLARE failed: %s", PQerrorMessage(conn));
+	PQclear(res);
+
+	res = PQprepare(conn, "fetch_one", "FETCH 1 FROM fetch_cursor", 0, NULL);
+	if (PQresultStatus(res) != PGRES_COMMAND_OK)
+		pg_fatal("PQprepare failed: %s", PQerrorMessage(conn));
+	PQclear(res);
+
+	res = PQexec(conn, "CLOSE fetch_cursor");
+	if (PQresultStatus(res) != PGRES_COMMAND_OK)
+		pg_fatal("CLOSE failed: %s", PQerrorMessage(conn));
+	PQclear(res);
+
+	res = PQdescribePrepared(conn, "fetch_one");
+	if (PQresultStatus(res) != PGRES_FATAL_ERROR)
+		pg_fatal("expected missing cursor error, got %s",
+				 PQresStatus(PQresultStatus(res)));
+	if (strstr(PQresultErrorMessage(res),
+			   "cursor \"fetch_cursor\" does not exist") == NULL)
+		pg_fatal("unexpected error describing FETCH: %s",
+				 PQresultErrorMessage(res));
+	PQclear(res);
+
+	res = PQexec(conn, "ROLLBACK");
+	if (PQresultStatus(res) != PGRES_COMMAND_OK)
+		pg_fatal("ROLLBACK failed: %s", PQerrorMessage(conn));
+	PQclear(res);
+
+	fprintf(stderr, "ok\n");
+}
+
 /* Notice processor: print notices, and count how many we got */
 static void
 notice_processor(void *arg, const char *message)
@@ -1682,6 +1728,7 @@ static void
 print_test_list(void)
 {
 	printf("disallowed_in_pipeline\n");
+	printf("describe_fetch\n");
 	printf("multi_pipelines\n");
 	printf("nosync\n");
 	printf("pipeline_abort\n");
@@ -1784,6 +1831,8 @@ main(int argc, char **argv)
 
 	if (strcmp(testname, "disallowed_in_pipeline") == 0)
 		test_disallowed_in_pipeline(conn);
+	else if (strcmp(testname, "describe_fetch") == 0)
+		test_describe_fetch(conn);
 	else if (strcmp(testname, "multi_pipelines") == 0)
 		test_multi_pipelines(conn);
 	else if (strcmp(testname, "nosync") == 0)
