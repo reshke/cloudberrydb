@@ -35,6 +35,7 @@
 #define DF_WITH_SNAPSHOT  0x4
 
 struct QueryDesc;
+struct Plan;
 struct SerializedParams;
 struct CdbDispatcherState;
 struct CdbPgResults;
@@ -59,6 +60,7 @@ struct CdbCopy;
  */
 extern void CdbDispatchPlan(struct QueryDesc *queryDesc,
 							ParamExecData *execParams,
+							struct Plan *dispatchPlan,
 							bool planRequiresTxn,
 							bool cancelOnError);
 

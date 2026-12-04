@@ -291,6 +291,7 @@ test__CdbDispatchPlan_may_be_interrupted(void **state)
 		queryDesc->estate->es_sliceTable = InitSliceTable(queryDesc->estate, plannedstmt);
 
 		CdbDispatchPlan(queryDesc, queryDesc->estate->es_param_exec_vals,
+						plannedstmt->planTree,
 						false, false);
 		fail();
 	}
