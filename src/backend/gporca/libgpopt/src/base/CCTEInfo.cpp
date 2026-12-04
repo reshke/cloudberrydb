@@ -795,13 +795,39 @@ CCTEInfo::PhmulcrConsumerToProducer(
 		if (gpos::ulong_max != ulPos)
 		{
 			ULONG remapUlPos = ulPos;
-			if (pdrgpcrUnusedProducer) {
-				GPOS_ASSERT(ulPos < pdrgpcrUnusedProducer->Size());
-				remapUlPos = ulPos - *(*pdrgpcrUnusedProducer)[ulPos];
-				GPOS_ASSERT(remapUlPos < pdrgpcrProducer->Size());
+			if (pdrgpcrUnusedProducer)
+			{
+				if (ulPos >= pdrgpcrUnusedProducer->Size())
+				{
+					GPOS_RAISE(gpopt::ExmaGPOPT, gpopt::ExmiUnexpectedOp,
+							   GPOS_WSZ_LIT("CTE producer-consumer column mapping"));
+				}
+
+				ULONG *unusedProducerCols =
+					(*pdrgpcrUnusedProducer)[ulPos];
+				if (nullptr == unusedProducerCols ||
+					*unusedProducerCols > ulPos)
+				{
+					GPOS_RAISE(gpopt::ExmaGPOPT, gpopt::ExmiUnexpectedOp,
+							   GPOS_WSZ_LIT("CTE producer-consumer column mapping"));
+				}
+
+				remapUlPos = ulPos - *unusedProducerCols;
+			}
+
+			if (remapUlPos >= pdrgpcrProducer->Size())
+			{
+				GPOS_RAISE(gpopt::ExmaGPOPT, gpopt::ExmiUnexpectedOp,
+						   GPOS_WSZ_LIT("CTE producer-consumer column mapping"));
 			}
 
 			CColRef *pcrProducer = (*pdrgpcrProducer)[remapUlPos];
+			if (nullptr == pcrProducer)
+			{
+				GPOS_RAISE(gpopt::ExmaGPOPT, gpopt::ExmiUnexpectedOp,
+						   GPOS_WSZ_LIT("CTE producer-consumer column mapping"));
+			}
+
 			pcrProducer->MarkAsUsed();
 			BOOL fSuccess GPOS_ASSERTS_ONLY = colref_mapping->Insert(
 				GPOS_NEW(mp) ULONG(colref->Id()), pcrProducer);
