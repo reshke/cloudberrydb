@@ -414,6 +414,7 @@ static TupleTableSlot *project_aggregates(AggState *aggstate);
 static void find_cols(AggState *aggstate, Bitmapset **aggregated,
 					  Bitmapset **unaggregated);
 static bool find_cols_walker(Node *node, FindColsContext *context);
+static void agg_create_hash_metacxt(AggState *aggstate);
 static void build_hash_tables(AggState *aggstate);
 static void build_hash_table(AggState *aggstate, int setno, long nbuckets);
 static void hashagg_recompile_expressions(AggState *aggstate, bool minslot,
@@ -1518,9 +1519,22 @@ find_cols_walker(Node *node, FindColsContext *context)
  * they are all reset at the same time).
  */
 static void
+agg_create_hash_metacxt(AggState *aggstate)
+{
+	if (aggstate->hash_metacxt == NULL)
+		aggstate->hash_metacxt =
+			AllocSetContextCreate(aggstate->ss.ps.state->es_query_cxt,
+								  "HashAgg meta context",
+								  ALLOCSET_DEFAULT_SIZES);
+}
+
+static void
 build_hash_tables(AggState *aggstate)
 {
 	int			setno;
+
+	/* ExecEagerFreeAgg() may have deleted the context on an earlier scan. */
+	agg_create_hash_metacxt(aggstate);
 
 	for (setno = 0; setno < aggstate->num_hashes; ++setno)
 	{
@@ -3871,9 +3885,7 @@ ExecInitAgg(Agg *node, EState *estate, int eflags)
 		Plan	   *outerplan = outerPlan(node);
 		uint64		totalGroups = 0;
 
-		aggstate->hash_metacxt = AllocSetContextCreate(aggstate->ss.ps.state->es_query_cxt,
-													   "HashAgg meta context",
-													   ALLOCSET_DEFAULT_SIZES);
+		agg_create_hash_metacxt(aggstate);
 		aggstate->hash_spill_rslot = ExecInitExtraTupleSlot(estate, scanDesc,
 															&TTSOpsMinimalTuple);
 		aggstate->hash_spill_wslot = ExecInitExtraTupleSlot(estate, scanDesc,
@@ -5107,6 +5119,10 @@ ExecEagerFreeAgg(AggState *node)
 
 	if (node->hash_metacxt != NULL)
 	{
+		/* The tables point into hash_metacxt, which is about to be freed. */
+		for (setno = 0; setno < node->num_hashes; setno++)
+			node->perhash[setno].hashtable = NULL;
+
 		MemoryContextDelete(node->hash_metacxt);
 		node->hash_metacxt = NULL;
 	}
