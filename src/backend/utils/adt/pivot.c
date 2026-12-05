@@ -163,41 +163,49 @@ bool array_next(array_iter *iter, Datum *value, bool *isna)
  * order of 'labels'.
  *
  */
-static int pivot_find(ArrayType *labels, text *attr) 
+static int pivot_find(ArrayType *labels, text *attr)
 {
-	char    *labelsp;
-	int      i, nelem, asize;
-	int16    typlen;
-	bool     typbyval;
-	char     typalign;
-	
+	ArrayIterator iterator;
+	Datum		value;
+	bool		isnull;
+	int			i = 0;
+
 	if (ARR_ELEMTYPE(labels) != TEXTOID)
-		ereport(ERROR, 
+		ereport(ERROR,
 				(errcode(ERRCODE_DATATYPE_MISMATCH),
 				 errmsg("pivot_accum: labels are not type text")));
 
-	/* Text alignment properties */
-	get_typlenbyvalalign(TEXTOID, &typlen, &typbyval, &typalign);
-	
-	/* Get the size of the input attribute, we'll use this for fast compares */
-	asize = VARSIZE(attr);
-	
-	/* The labels array is an array of varying length text, scan it adding
-	   the length of the previous entry until we are done or we have found
-	   a match. */
-	labelsp = (char *) ARR_DATA_PTR(labels);
-	nelem = ARR_DIMS(labels)[0];
-	for (i = 0; i < nelem; i++)
+	/* An empty array has no dimension vector to index. */
+	if (ARR_NDIM(labels) == 0)
+		return -1;
+	if (ARR_NDIM(labels) != 1)
+		ereport(ERROR,
+				(errcode(ERRCODE_ARRAY_SUBSCRIPT_ERROR),
+				 errmsg("pivot_accum: labels must be one-dimensional")));
+
+	/* Iterate so NULL labels do not desynchronize the data pointer. */
+	iterator = array_create_iterator(labels, 0, NULL);
+	while (array_iterate(iterator, &value, &isnull))
 	{
-		int lsize = VARSIZE(labelsp);
-		if (asize == lsize && !memcmp(attr, labelsp, lsize))
-			return i;  /* Found */
-		labelsp  = labelsp + lsize;
-		labelsp  = (char*) att_align_nominal(labelsp, typalign);
+		if (!isnull)
+		{
+			text   *label = DatumGetTextP(value);
+			bool	match = (VARSIZE(attr) == VARSIZE(label) &&
+						  memcmp(attr, label, VARSIZE(attr)) == 0);
+
+			if (PointerGetDatum(label) != value)
+				pfree(label);
+			if (match)
+			{
+				array_free_iterator(iterator);
+				return i;  /* Found */
+			}
+		}
+		i++;
 	}
+	array_free_iterator(iterator);
 	return -1;  /* Not found */
 }
-
 
 /*
  * pivot_accum() - Pivot and accumulate
@@ -235,8 +243,22 @@ static Datum oid_pivot_accum(FunctionCallInfo fcinfo, Oid type)
 	/* Get the data array, or make it if null */
 	if (!PG_ARGISNULL(0))
 	{
+		Oid expected_type = (type == INT4OID) ? INT8OID : type;
+
 		data = PG_GETARG_ARRAYTYPE_P(0);
-		Assert(ARR_DIMS(labels)[0] == ARR_DIMS(data)[0]);
+		if (ARR_ELEMTYPE(data) != expected_type)
+			ereport(ERROR,
+					(errcode(ERRCODE_DATATYPE_MISMATCH),
+					 errmsg("pivot_accum: accumulator has the wrong element type")));
+		if (ARR_NDIM(data) != 1 ||
+			ARR_DIMS(labels)[0] != ARR_DIMS(data)[0])
+			ereport(ERROR,
+					(errcode(ERRCODE_ARRAY_SUBSCRIPT_ERROR),
+					 errmsg("pivot_accum: accumulator dimensions do not match labels")));
+		if (ARR_HASNULL(data))
+			ereport(ERROR,
+					(errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
+					 errmsg("pivot_accum: accumulator cannot contain null elements")));
 	}
 	else
 	{

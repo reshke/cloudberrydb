@@ -1797,3 +1797,10 @@ set optimizer_agg_pds_strategy to 0;
 explain (costs off) select v1,v2,v3 from pds_t1 group by v3,v2,v1;
 
 reset optimizer_agg_pds_strategy;
+
+-- pivot_accum must handle empty and NULL label arrays safely.
+SELECT int4_pivot_accum(NULL::int8[], ARRAY[]::text[], 'absent', 1) IS NULL;
+SELECT int4_pivot_accum(NULL::int8[], ARRAY[NULL::text, 'x'], 'x', 1);
+SELECT int4_pivot_accum(NULL::int8[], ARRAY[['x','y']], 'x', 1);
+SELECT int4_pivot_accum(ARRAY[0]::int8[], ARRAY['a','b']::text[], 'b', 1);
+SELECT int4_pivot_accum(ARRAY[NULL::bigint], ARRAY['a']::text[], 'a', 1);
