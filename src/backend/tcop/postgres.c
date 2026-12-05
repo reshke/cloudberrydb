@@ -2565,7 +2565,8 @@ exec_bind_message(StringInfo input_message)
 	 * dispatch query plan to writer gangs, that's why we reset is_extended_query
 	 * to false here.
 	 */
-	if (enableLockOptimization && IsA(psrc->raw_parse_tree->stmt, SelectStmt))
+	if (enableLockOptimization && psrc->raw_parse_tree &&
+		IsA(psrc->raw_parse_tree->stmt, SelectStmt))
 	{
 		SelectStmt *stmt = (SelectStmt *)psrc->raw_parse_tree->stmt;
 
@@ -3122,7 +3123,8 @@ exec_execute_message(const char *portal_name, int64 max_rows)
 						errmsg("unnamed prepared statement does not exist")));
 		}
 
-		if (IsA(psrc->raw_parse_tree->stmt, SelectStmt) &&
+		if (psrc->raw_parse_tree &&
+			IsA(psrc->raw_parse_tree->stmt, SelectStmt) &&
 			checkCanOptSelectLockingClause((SelectStmt *)psrc->raw_parse_tree->stmt) &&
 			max_rows != FETCH_ALL)
 		{
