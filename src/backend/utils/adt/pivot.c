@@ -163,49 +163,49 @@ bool array_next(array_iter *iter, Datum *value, bool *isna)
  * order of 'labels'.
  *
  */
-static int
-pivot_find(ArrayType *labels, text *attr)
+static int pivot_find(ArrayType *labels, text *attr)
 {
 	ArrayIterator iterator;
-	Datum    label_value;
-	int      i;
-	bool     isnull;
-	int      attr_len;
+	Datum		value;
+	bool		isnull;
+	int			i = 0;
 
 	if (ARR_ELEMTYPE(labels) != TEXTOID)
 		ereport(ERROR,
 				(errcode(ERRCODE_DATATYPE_MISMATCH),
 				 errmsg("pivot_accum: labels are not type text")));
 
-	/* An empty array contains no labels. */
+	/* An empty array has no dimension vector to index. */
 	if (ARR_NDIM(labels) == 0)
 		return -1;
 	if (ARR_NDIM(labels) != 1)
 		ereport(ERROR,
 				(errcode(ERRCODE_ARRAY_SUBSCRIPT_ERROR),
-				 errmsg("pivot_accum: labels must be a one-dimensional array")));
+				 errmsg("pivot_accum: labels must be one-dimensional")));
 
-	attr_len = VARSIZE_ANY_EXHDR(attr);
+	/* Iterate so NULL labels do not desynchronize the data pointer. */
 	iterator = array_create_iterator(labels, 0, NULL);
-	for (i = 0; array_iterate(iterator, &label_value, &isnull); i++)
+	while (array_iterate(iterator, &value, &isnull))
 	{
-		text *label;
-
-		if (isnull)
-			continue;
-
-		label = DatumGetTextPP(label_value);
-		if (attr_len == VARSIZE_ANY_EXHDR(label) &&
-			memcmp(VARDATA_ANY(attr), VARDATA_ANY(label), attr_len) == 0)
+		if (!isnull)
 		{
-			array_free_iterator(iterator);
-			return i;  /* Found */
+			text   *label = DatumGetTextP(value);
+			bool	match = (VARSIZE(attr) == VARSIZE(label) &&
+						  memcmp(attr, label, VARSIZE(attr)) == 0);
+
+			if (PointerGetDatum(label) != value)
+				pfree(label);
+			if (match)
+			{
+				array_free_iterator(iterator);
+				return i;  /* Found */
+			}
 		}
+		i++;
 	}
 	array_free_iterator(iterator);
 	return -1;  /* Not found */
 }
-
 
 /*
  * pivot_accum() - Pivot and accumulate
@@ -243,13 +243,22 @@ static Datum oid_pivot_accum(FunctionCallInfo fcinfo, Oid type)
 	/* Get the data array, or make it if null */
 	if (!PG_ARGISNULL(0))
 	{
+		Oid expected_type = (type == INT4OID) ? INT8OID : type;
+
 		data = PG_GETARG_ARRAYTYPE_P(0);
+		if (ARR_ELEMTYPE(data) != expected_type)
+			ereport(ERROR,
+					(errcode(ERRCODE_DATATYPE_MISMATCH),
+					 errmsg("pivot_accum: accumulator has the wrong element type")));
 		if (ARR_NDIM(data) != 1 ||
-			ARR_DIMS(labels)[0] != ARR_DIMS(data)[0] ||
-			ARR_HASNULL(data))
+			ARR_DIMS(labels)[0] != ARR_DIMS(data)[0])
 			ereport(ERROR,
 					(errcode(ERRCODE_ARRAY_SUBSCRIPT_ERROR),
-					 errmsg("pivot_accum: state and labels arrays must be one-dimensional, have matching lengths, and contain no NULLs")));
+					 errmsg("pivot_accum: accumulator dimensions do not match labels")));
+		if (ARR_HASNULL(data))
+			ereport(ERROR,
+					(errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
+					 errmsg("pivot_accum: accumulator cannot contain null elements")));
 	}
 	else
 	{
