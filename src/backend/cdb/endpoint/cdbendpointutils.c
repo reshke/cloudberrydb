@@ -113,6 +113,14 @@ gp_check_parallel_retrieve_cursor_error(void)
 		Portal portal = (Portal)lfirst(lc);
 
 		estate = portal->queryDesc->estate;
+		/*
+		 * gp_wait_parallel_retrieve_cursor() clears dispatcherState before
+		 * rethrowing a QE error. If the caller catches that error, the portal
+		 * remains open until the transaction ends, and can still be visited by
+		 * this timeout handler.
+		 */
+		if (estate->dispatcherState == NULL)
+			continue;
 
 		if (estate->dispatcherState->primaryResults->errcode)
 			has_error = true;

@@ -45,7 +45,29 @@ insert into t1 select generate_series(1,100);
 
 2: SELECT cursorname, state FROM gp_get_endpoints();
 
---------- Test2: test for wait for quit partially retrieving session will abort all endpoints in the transaction.
+--------- Test2: caught wait errors leave the timeout handler safe
+1: BEGIN;
+1: SET LOCAL optimizer=off;
+1: DECLARE c7 PARALLEL RETRIEVE CURSOR FOR SELECT * FROM t1;
+1: @post_run 'parse_endpoint_info 7 1 2 3 4' : SELECT endpointname,auth_token,hostname,port,state FROM gp_get_endpoints() WHERE cursorname='c7';
+
+-- Partially retrieve the endpoint, then quit the retrieve session. The QE
+-- reports an error to gp_wait_parallel_retrieve_cursor().
+1&: DO $$ DECLARE caught boolean := false; BEGIN BEGIN PERFORM gp_wait_parallel_retrieve_cursor('c7', -1); EXCEPTION WHEN OTHERS THEN caught := true; RAISE NOTICE 'caught expected parallel retrieve error'; END; IF NOT caught THEN RAISE EXCEPTION 'expected parallel retrieve error'; END IF; PERFORM set_config('test.prc_wait_caught', caught::text, true); END $$;
+0R: @pre_run 'set_endpoint_variable @ENDPOINT7' : RETRIEVE 1 FROM ENDPOINT "@ENDPOINT7";
+0Rq:
+
+-- Catching the error leaves the cursor portal alive but its dispatcher state
+-- has been cleared. The periodic timeout handler must tolerate that state.
+1<:
+
+-- Wait for the periodic PRC timeout check while session 1 is idle.
+2: SELECT pg_sleep(10.5);
+1: SELECT current_setting('test.prc_wait_caught') = 'true';
+1: SELECT 1;
+1: ROLLBACK;
+
+--------- Test3: test for wait for quit partially retrieving session will abort all endpoints in the transaction.
 
 1: BEGIN;
 1: DECLARE c4 PARALLEL RETRIEVE CURSOR FOR SELECT * FROM t1;
