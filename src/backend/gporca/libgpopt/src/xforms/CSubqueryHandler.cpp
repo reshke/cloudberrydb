@@ -2311,10 +2311,18 @@ CSubqueryHandler::FRemoveAllSubquery(CExpression *pexprOuter,
 		}
 	}
 
-	// generate a select with the inverse predicate as the selection predicate
-	// TODO: Handle the case where pexprInversePred == NULL
+	// Generate a select with the inverse predicate as the selection predicate.
 	CExpression *pexprInversePred =
 		CXformUtils::PexprInversePred(mp, pexprSubquery);
+	if (nullptr == pexprInversePred)
+	{
+		// Without an inverse operator, preserve the quantified comparison and
+		// let the correlated apply evaluate it using the original operator.
+		pexprInner->Release();
+		return FCreateCorrelatedApplyForExistOrQuant(
+			mp, pexprOuter, pexprSubquery, esqctxt, ppexprNewOuter,
+			ppexprResidualScalar);
+	}
 	pexprPredicate = pexprInversePred;
 
 	if (EsqctxtValue == esqctxt)

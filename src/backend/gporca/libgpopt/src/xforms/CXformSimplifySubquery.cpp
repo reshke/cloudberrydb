@@ -89,7 +89,11 @@ CXformSimplifySubquery::FSimplifyQuantified(CMemoryPool *mp,
 
 	CExpression *pexprNewSubquery = nullptr;
 	CExpression *pexprCmp = nullptr;
-	CXformUtils::QuantifiedToAgg(mp, pexprScalar, &pexprNewSubquery, &pexprCmp);
+	if (!CXformUtils::QuantifiedToAgg(mp, pexprScalar, &pexprNewSubquery,
+									  &pexprCmp))
+	{
+		return false;
+	}
 
 	// create a comparison predicate involving subquery expression
 	CExpressionArray *pdrgpexpr = GPOS_NEW(mp) CExpressionArray(mp);

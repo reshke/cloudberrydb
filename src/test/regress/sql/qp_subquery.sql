@@ -14,6 +14,21 @@ INSERT INTO SUBSELECT_TBL1 VALUES (6, 7, 8);
 INSERT INTO SUBSELECT_TBL1 VALUES (8, 9, NULL);
 commit;
 
+-- ALL unnesting must handle operators without a NEGATOR.
+CREATE OPERATOR === (
+   PROCEDURE = int4eq,
+   LEFTARG = int4,
+   RIGHTARG = int4
+);
+SELECT f1 FROM SUBSELECT_TBL1
+WHERE f1 OPERATOR(qp_subquery.===) ALL
+      (SELECT f2 FROM SUBSELECT_TBL1 WHERE f2 = 2)
+ORDER BY 1;
+SELECT count(*) FROM SUBSELECT_TBL1
+WHERE false = (f1 OPERATOR(qp_subquery.===) 2);
+DROP OPERATOR === (int4, int4);
+
+
 SELECT '' AS eight, * FROM SUBSELECT_TBL1 ORDER BY 2,3,4;
                         
 

@@ -771,7 +771,7 @@ CXformUtils::ExistentialToAgg(
 //
 //
 //---------------------------------------------------------------------------
-void
+BOOL
 CXformUtils::QuantifiedToAgg(
 	CMemoryPool *mp, CExpression *pexprSubquery,
 	CExpression **ppexprNewSubquery,  // output argument for new scalar subquery
@@ -788,8 +788,8 @@ CXformUtils::QuantifiedToAgg(
 								ppexprNewScalar);
 	}
 
-	return SubqueryAnyToAgg(mp, pexprSubquery, ppexprNewSubquery,
-							ppexprNewScalar);
+	SubqueryAnyToAgg(mp, pexprSubquery, ppexprNewSubquery, ppexprNewScalar);
+	return true;
 }
 
 
@@ -978,7 +978,7 @@ CXformUtils::SubqueryAnyToAgg(
 //
 //
 //---------------------------------------------------------------------------
-void
+BOOL
 CXformUtils::SubqueryAllToAgg(
 	CMemoryPool *mp, CExpression *pexprSubquery,
 	CExpression **ppexprNewSubquery,  // output argument for new scalar subquery
@@ -996,6 +996,10 @@ CXformUtils::SubqueryAllToAgg(
 	CExpression *pexprInner = (*pexprSubquery)[0];
 	CExpression *pexprScalarOuter = (*pexprSubquery)[1];
 	CExpression *pexprSubqPred = PexprInversePred(mp, pexprSubquery);
+	if (nullptr == pexprSubqPred)
+	{
+		return false;
+	}
 
 	// generate subquery test expression
 	const IMDTypeInt4 *pmdtypeint4 = md_accessor->PtMDType<IMDTypeInt4>();
@@ -1104,6 +1108,8 @@ CXformUtils::SubqueryAllToAgg(
 	*ppexprNewScalar = CUtils::PexprScalarCmp(
 		mp, CUtils::PexprScalarIdent(mp, pcrSubquery),
 		CUtils::PexprScalarConstBool(mp, true /*value*/), IMDType::EcmptEq);
+
+	return true;
 }
 
 
@@ -1238,6 +1244,10 @@ CXformUtils::PexprInversePred(CMemoryPool *mp, CExpression *pexprSubquery)
 	IMDId *mdid_op = popSqAll->MdIdOp();
 	IMDId *pmdidInverseOp =
 		md_accessor->RetrieveScOp(mdid_op)->GetInverseOpMdid();
+	if (nullptr == pmdidInverseOp)
+	{
+		return nullptr;
+	}
 	const CWStringConst *pstrFirst =
 		md_accessor->RetrieveScOp(pmdidInverseOp)->Mdname().GetMDName();
 

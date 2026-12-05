@@ -152,7 +152,7 @@ private:
 											  BOOL is_hash_join_null_aware);
 
 	// helper for transforming SubqueryAll into aggregate subquery
-	static void SubqueryAllToAgg(
+	static BOOL SubqueryAllToAgg(
 		CMemoryPool *mp, CExpression *pexprSubquery,
 		CExpression *
 			*ppexprNewSubquery,	 // output argument for new scalar subquery
@@ -344,7 +344,7 @@ public:
 		CColRefArray *pdrgpcrSource);
 
 	// helper for creating Agg expression equivalent to quantified subquery
-	static void QuantifiedToAgg(CMemoryPool *mp, CExpression *pexprSubquery,
+	static BOOL QuantifiedToAgg(CMemoryPool *mp, CExpression *pexprSubquery,
 								CExpression **ppexprNewSubquery,
 								CExpression **ppexprNewScalar);
 

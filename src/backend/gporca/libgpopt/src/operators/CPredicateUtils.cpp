@@ -2330,6 +2330,10 @@ CPredicateUtils::PexprInverseComparison(CMemoryPool *mp, CExpression *pexprCmp)
 	IMDId *mdid_op = CScalarCmp::PopConvert(pexprCmp->Pop())->MdIdOp();
 	IMDId *pmdidInverseOp =
 		md_accessor->RetrieveScOp(mdid_op)->GetInverseOpMdid();
+	if (nullptr == pmdidInverseOp)
+	{
+		return nullptr;
+	}
 	const CWStringConst *pstrFirst =
 		md_accessor->RetrieveScOp(pmdidInverseOp)->Mdname().GetMDName();
 
@@ -2379,6 +2383,11 @@ CPredicateUtils::PexprPruneSuperfluosEquality(CMemoryPool *mp,
 			{
 				CExpression *pexprInverse =
 					PexprInverseComparison(mp, (*pexpr)[1]);
+				if (nullptr == pexprInverse)
+				{
+					pexpr->AddRef();
+					return pexpr;
+				}
 				CExpression *pexprPruned =
 					PexprPruneSuperfluosEquality(mp, pexprInverse);
 				pexprInverse->Release();
@@ -2397,6 +2406,11 @@ CPredicateUtils::PexprPruneSuperfluosEquality(CMemoryPool *mp,
 			{
 				CExpression *pexprInverse =
 					PexprInverseComparison(mp, (*pexpr)[0]);
+				if (nullptr == pexprInverse)
+				{
+					pexpr->AddRef();
+					return pexpr;
+				}
 				CExpression *pexprPruned =
 					PexprPruneSuperfluosEquality(mp, pexprInverse);
 				pexprInverse->Release();
