@@ -263,7 +263,54 @@ ERROR:  canceling MPP operation: "Endpoint retrieve session is quitting. All unf
 ------------+-------
 (0 rows)
 
---------- Test2: test for wait for quit partially retrieving session will abort all endpoints in the transaction.
+--------- Test2: caught wait errors leave the timeout handler safe
+1: BEGIN;
+BEGIN
+1: SET LOCAL optimizer=off;
+SET
+1: DECLARE c7 PARALLEL RETRIEVE CURSOR FOR SELECT * FROM t1;
+DECLARE
+1: @post_run 'parse_endpoint_info 7 1 2 3 4' : SELECT endpointname,auth_token,hostname,port,state FROM gp_get_endpoints() WHERE cursorname='c7';
+ endpoint_id7 | token_id | host_id | port_id | READY
+ endpoint_id7 | token_id | host_id | port_id | READY
+ endpoint_id7 | token_id | host_id | port_id | READY
+(3 rows)
+
+-- Partially retrieve the endpoint, then quit the retrieve session. The QE
+-- reports an error to gp_wait_parallel_retrieve_cursor().
+1&: DO $$ DECLARE caught boolean := false; BEGIN BEGIN PERFORM gp_wait_parallel_retrieve_cursor('c7', -1); EXCEPTION WHEN OTHERS THEN caught := true; RAISE NOTICE 'caught expected parallel retrieve error'; END; IF NOT caught THEN RAISE EXCEPTION 'expected parallel retrieve error'; END IF; PERFORM set_config('test.prc_wait_caught', caught::text, true); END $$;  <waiting ...>
+0R: @pre_run 'set_endpoint_variable @ENDPOINT7' : RETRIEVE 1 FROM ENDPOINT "@ENDPOINT7";
+ a 
+---
+ 2 
+(1 row)
+0Rq: ... <quitting>
+
+-- Catching the error leaves the cursor portal alive but its dispatcher state
+-- has been cleared. The periodic timeout handler must tolerate that state.
+1<:  <... completed>
+DO
+
+-- Wait for the periodic PRC timeout check while session 1 is idle.
+2: SELECT pg_sleep(10.5);
+ pg_sleep 
+----------
+          
+(1 row)
+1: SELECT current_setting('test.prc_wait_caught') = 'true';
+ ?column? 
+----------
+ t        
+(1 row)
+1: SELECT 1;
+ ?column? 
+----------
+ 1        
+(1 row)
+1: ROLLBACK;
+ROLLBACK
+
+--------- Test3: test for wait for quit partially retrieving session will abort all endpoints in the transaction.
 
 1: BEGIN;
 BEGIN
