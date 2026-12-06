@@ -1,3 +1,10 @@
+-- start_matchsubs
+-- m/^ERROR:  ivm_immediate_before trigger requires at least 2 arguments/
+-- s/  \(seg\d+ slice\d+ [^ ]+ pid=\d+\)$//
+-- m/^ERROR:  ivm_immediate_maintenance trigger requires at least 1 argument/
+-- s/  \(seg\d+ slice\d+ [^ ]+ pid=\d+\)$//
+-- end_matchsubs
+
 
 DROP TABLE IF EXISTS t0 CASCADE;
 DROP TABLE IF EXISTS t1 CASCADE;
@@ -73,3 +80,28 @@ SELECT * FROM m2;
 
 -- cleanup
 DROP TABLE t0 CASCADE;
+
+-- Public IVM trigger callbacks must reject user-created triggers without args.
+CREATE ROLE ivm_trigger_test;
+GRANT CREATE ON SCHEMA public TO ivm_trigger_test;
+SET ROLE ivm_trigger_test;
+
+SELECT pg_catalog.ivm_immediate_before();
+SELECT pg_catalog.ivm_immediate_maintenance();
+
+CREATE TABLE ivm_bad_before (a int) DISTRIBUTED BY (a);
+CREATE TRIGGER ivm_bad_before_trg
+BEFORE INSERT ON ivm_bad_before
+FOR EACH ROW EXECUTE FUNCTION pg_catalog.ivm_immediate_before();
+INSERT INTO ivm_bad_before VALUES (1);
+
+CREATE TABLE ivm_bad_after (a int) DISTRIBUTED BY (a);
+CREATE TRIGGER ivm_bad_after_trg
+AFTER INSERT ON ivm_bad_after
+FOR EACH ROW EXECUTE FUNCTION pg_catalog.ivm_immediate_maintenance();
+INSERT INTO ivm_bad_after VALUES (1);
+
+RESET ROLE;
+DROP TABLE ivm_bad_before;
+DROP TABLE ivm_bad_after;
+DROP ROLE ivm_trigger_test;

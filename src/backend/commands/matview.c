@@ -41,6 +41,7 @@
 #include "commands/matview.h"
 #include "commands/tablecmds.h"
 #include "commands/tablespace.h"
+#include "commands/trigger.h"
 #include "common/hashfn.h"
 #include "executor/executor.h"
 #include "executor/nodeShareInputScan.h"
@@ -1582,16 +1583,37 @@ get_matview_query(Relation matviewRel)
 Datum
 ivm_immediate_before(PG_FUNCTION_ARGS)
 {
-	TriggerData *trigdata = (TriggerData *) fcinfo->context;
-	char	   *matviewOid_text = trigdata->tg_trigger->tgargs[0];
-	char	   *ex_lock_text = trigdata->tg_trigger->tgargs[1];
+	TriggerData *trigdata;
+	char	   *matviewOid_text;
+	char	   *ex_lock_text;
 	Oid			matviewOid;
 	MV_TriggerHashEntry *entry;
 	bool	found;
 	bool	ex_lock;
 	ResourceOwner oldowner;
 	MemoryContext oldctx;
-	Relation rel = trigdata->tg_relation;
+	Relation rel;
+
+	if (!CALLED_AS_TRIGGER(fcinfo))
+		ereport(ERROR,
+				(errcode(ERRCODE_E_R_I_E_TRIGGER_PROTOCOL_VIOLATED),
+				 errmsg("ivm_immediate_before: must be called as a trigger")));
+
+	trigdata = (TriggerData *) fcinfo->context;
+
+	/*
+	 * This callback is also SQL-visible as a trigger function.  Do not assume
+	 * that every trigger which calls it was installed by CREATE INCREMENTAL
+	 * MATERIALIZED VIEW.
+	 */
+	if (trigdata->tg_trigger->tgnargs < 2)
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+				 errmsg("ivm_immediate_before trigger requires at least 2 arguments")));
+
+	matviewOid_text = trigdata->tg_trigger->tgargs[0];
+	ex_lock_text = trigdata->tg_trigger->tgargs[1];
+	rel = trigdata->tg_relation;
 
 	matviewOid = DatumGetObjectId(DirectFunctionCall1(oidin, CStringGetDatum(matviewOid_text)));
 	ex_lock = DatumGetBool(DirectFunctionCall1(boolin, CStringGetDatum(ex_lock_text)));
@@ -1688,15 +1710,15 @@ ivm_immediate_before(PG_FUNCTION_ARGS)
 Datum
 ivm_immediate_maintenance(PG_FUNCTION_ARGS)
 {
-	TriggerData *trigdata = (TriggerData *) fcinfo->context;
+	TriggerData *trigdata;
 	Relation	rel;
 	Oid			relid;
 	Oid			matviewOid;
 	Query	   *query;
 	Query	   *rewritten = NULL;
-	char	   *matviewOid_text = trigdata->tg_trigger->tgargs[0];
+	char	   *matviewOid_text;
 	Relation	matviewRel;
-	int old_depth = matview_maintenance_depth;
+	int			old_depth;
 
 	Oid			relowner;
 	Tuplestorestate *old_tuplestore = NULL;
@@ -1716,7 +1738,24 @@ ivm_immediate_maintenance(PG_FUNCTION_ARGS)
 	int			i;
 	ResourceOwner oldowner;
 
-	QueryEnvironment *queryEnv = create_queryEnv();
+	QueryEnvironment *queryEnv;
+
+	if (!CALLED_AS_TRIGGER(fcinfo))
+		ereport(ERROR,
+				(errcode(ERRCODE_E_R_I_E_TRIGGER_PROTOCOL_VIOLATED),
+				 errmsg("ivm_immediate_maintenance: must be called as a trigger")));
+
+	trigdata = (TriggerData *) fcinfo->context;
+
+	/* See the corresponding check in ivm_immediate_before(). */
+	if (trigdata->tg_trigger->tgnargs < 1)
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+				 errmsg("ivm_immediate_maintenance trigger requires at least 1 argument")));
+
+	matviewOid_text = trigdata->tg_trigger->tgargs[0];
+	old_depth = matview_maintenance_depth;
+	queryEnv = create_queryEnv();
 
 	/* Create a ParseState for rewriting the view definition query */
 	pstate = make_parsestate(NULL);
