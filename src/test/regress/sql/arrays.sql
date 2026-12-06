@@ -289,6 +289,10 @@ SELECT array_cat(ARRAY[1,2], ARRAY[3,4]) AS "{1,2,3,4}";
 SELECT array_cat(ARRAY[1,2], ARRAY[[3,4],[5,6]]) AS "{{1,2},{3,4},{5,6}}";
 SELECT array_cat(ARRAY[[3,4],[5,6]], ARRAY[1,2]) AS "{{3,4},{5,6},{1,2}}";
 
+-- array_add must reject a result shape whose element count overflows.
+SELECT array_add(array_fill(1, ARRAY[65537,1]),
+                 array_fill(1, ARRAY[1,65537]));
+
 SELECT array_position(ARRAY[1,2,3,4,5], 4);
 SELECT array_position(ARRAY[5,3,4,2,1], 4);
 SELECT array_position(ARRAY[[1,2],[3,4]], 3);

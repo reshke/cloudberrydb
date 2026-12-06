@@ -991,8 +991,6 @@ array_int4_add(PG_FUNCTION_ARGS)
 	dims = (int *) palloc(ndims * sizeof(int));
 	lbs = (int *) palloc(ndims * sizeof(int));
 	bigenuf1 = bigenuf2 = true;
-	nelem = 1; /* Neither is empty. */
-
 	for (i = 0; i < ndims; i++)
 	{
 		if ( dims1[i] == dims2[i] )
@@ -1009,12 +1007,22 @@ array_int4_add(PG_FUNCTION_ARGS)
 			bigenuf2 = false;
 			dims[i] = dims1[i];
 		}
-		nelem *= dims[i];
 		lbs[i] = 1;
 	}
+	/*
+	 * The result dimensions can be much larger than either input's shape.
+	 * Check their product before using it as a buffer size or array index.
+	 */
+	nelem = ArrayGetNItems(ndims, dims);
+	ArrayCheckBounds(ndims, dims, lbs);
+	if ((Size) nelem >
+		(MaxAllocSize - ARR_OVERHEAD_NONULLS(ndims)) / sizeof(int32))
+		ereport(ERROR,
+				(errcode(ERRCODE_PROGRAM_LIMIT_EXCEEDED),
+				 errmsg("result array is too big")));
 
 	/* build the result array */
-	ndatabytes = nelem * sizeof(int);
+	ndatabytes = nelem * sizeof(int32);
 	nbytes = ndatabytes + ARR_OVERHEAD_NONULLS(ndims);
 	result = (ArrayType *) palloc(nbytes);
 

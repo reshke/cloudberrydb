@@ -618,6 +618,11 @@ SELECT array_cat(ARRAY[[3,4],[5,6]], ARRAY[1,2]) AS "{{3,4},{5,6},{1,2}}";
  {{3,4},{5,6},{1,2}}
 (1 row)
 
+-- array_add must reject a result shape whose element count overflows.
+SELECT array_add(array_fill(1, ARRAY[65537,1]),
+                 array_fill(1, ARRAY[1,65537]));
+ERROR:  array size exceeds the maximum allowed (134217727)
+
 SELECT array_position(ARRAY[1,2,3,4,5], 4);
  array_position 
 ----------------
