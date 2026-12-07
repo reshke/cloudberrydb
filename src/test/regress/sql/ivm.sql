@@ -71,5 +71,21 @@ INSERT INTO t0 SELECT * FROM generate_series(11, 100000);
 SELECT * FROM m1;
 SELECT * FROM m2;
 
+-- IVM trigger functions reject calls outside their expected trigger context.
+SELECT pg_catalog.ivm_immediate_before() IS NULL;
+SELECT pg_catalog.ivm_immediate_maintenance() IS NULL;
+
+-- A user-created trigger must not be able to call the internal IVM triggers
+-- with missing IVM arguments.
+CREATE TABLE ivm_trigger_guard_test (a int) DISTRIBUTED BY (a);
+CREATE TRIGGER ivm_bad_before BEFORE INSERT ON ivm_trigger_guard_test
+    FOR EACH ROW EXECUTE FUNCTION pg_catalog.ivm_immediate_before();
+INSERT INTO ivm_trigger_guard_test VALUES (1);
+DROP TRIGGER ivm_bad_before ON ivm_trigger_guard_test;
+CREATE TRIGGER ivm_bad_after AFTER INSERT ON ivm_trigger_guard_test
+    FOR EACH ROW EXECUTE FUNCTION pg_catalog.ivm_immediate_maintenance();
+INSERT INTO ivm_trigger_guard_test VALUES (2);
+DROP TABLE ivm_trigger_guard_test;
+
 -- cleanup
 DROP TABLE t0 CASCADE;
