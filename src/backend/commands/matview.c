@@ -41,6 +41,7 @@
 #include "commands/matview.h"
 #include "commands/tablecmds.h"
 #include "commands/tablespace.h"
+#include "commands/trigger.h"
 #include "common/hashfn.h"
 #include "executor/executor.h"
 #include "executor/nodeShareInputScan.h"
@@ -1582,16 +1583,31 @@ get_matview_query(Relation matviewRel)
 Datum
 ivm_immediate_before(PG_FUNCTION_ARGS)
 {
-	TriggerData *trigdata = (TriggerData *) fcinfo->context;
-	char	   *matviewOid_text = trigdata->tg_trigger->tgargs[0];
-	char	   *ex_lock_text = trigdata->tg_trigger->tgargs[1];
+	TriggerData *trigdata;
+	char	   *matviewOid_text;
+	char	   *ex_lock_text;
 	Oid			matviewOid;
 	MV_TriggerHashEntry *entry;
 	bool	found;
 	bool	ex_lock;
 	ResourceOwner oldowner;
 	MemoryContext oldctx;
-	Relation rel = trigdata->tg_relation;
+	Relation rel;
+
+	if (!CALLED_AS_TRIGGER(fcinfo))
+		ereport(ERROR,
+				(errcode(ERRCODE_E_R_I_E_TRIGGER_PROTOCOL_VIOLATED),
+				 errmsg("incremental materialized view maintenance function called outside trigger context")));
+
+	trigdata = (TriggerData *) fcinfo->context;
+	if (trigdata->tg_trigger == NULL || trigdata->tg_trigger->tgnargs != 2)
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_OBJECT_DEFINITION),
+				 errmsg("invalid incremental materialized view trigger definition")));
+
+	matviewOid_text = trigdata->tg_trigger->tgargs[0];
+	ex_lock_text = trigdata->tg_trigger->tgargs[1];
+	rel = trigdata->tg_relation;
 
 	matviewOid = DatumGetObjectId(DirectFunctionCall1(oidin, CStringGetDatum(matviewOid_text)));
 	ex_lock = DatumGetBool(DirectFunctionCall1(boolin, CStringGetDatum(ex_lock_text)));
@@ -1688,13 +1704,13 @@ ivm_immediate_before(PG_FUNCTION_ARGS)
 Datum
 ivm_immediate_maintenance(PG_FUNCTION_ARGS)
 {
-	TriggerData *trigdata = (TriggerData *) fcinfo->context;
+	TriggerData *trigdata;
 	Relation	rel;
 	Oid			relid;
 	Oid			matviewOid;
 	Query	   *query;
 	Query	   *rewritten = NULL;
-	char	   *matviewOid_text = trigdata->tg_trigger->tgargs[0];
+	char	   *matviewOid_text;
 	Relation	matviewRel;
 	int old_depth = matview_maintenance_depth;
 
@@ -1716,7 +1732,21 @@ ivm_immediate_maintenance(PG_FUNCTION_ARGS)
 	int			i;
 	ResourceOwner oldowner;
 
-	QueryEnvironment *queryEnv = create_queryEnv();
+	QueryEnvironment *queryEnv;
+
+	if (!CALLED_AS_TRIGGER(fcinfo))
+		ereport(ERROR,
+				(errcode(ERRCODE_E_R_I_E_TRIGGER_PROTOCOL_VIOLATED),
+				 errmsg("incremental materialized view maintenance function called outside trigger context")));
+
+	trigdata = (TriggerData *) fcinfo->context;
+	if (trigdata->tg_trigger == NULL || trigdata->tg_trigger->tgnargs != 2)
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_OBJECT_DEFINITION),
+				 errmsg("invalid incremental materialized view trigger definition")));
+
+	matviewOid_text = trigdata->tg_trigger->tgargs[0];
+	queryEnv = create_queryEnv();
 
 	/* Create a ParseState for rewriting the view definition query */
 	pstate = make_parsestate(NULL);
@@ -1732,7 +1762,10 @@ ivm_immediate_maintenance(PG_FUNCTION_ARGS)
 	entry = (MV_TriggerHashEntry *) hash_search(mv_trigger_info,
 											  (void *) &matviewOid,
 											  HASH_FIND, &found);
-	Assert (found && entry != NULL);
+	if (!found || entry == NULL)
+		ereport(ERROR,
+				(errcode(ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE),
+				 errmsg("incremental materialized view maintenance trigger called without a matching before trigger")));
 	entry->after_trig_count++;
 
 	elogif(Debug_print_ivm, INFO, "IVM ivm_immediate_maintenance ref %d, mvid:%d", entry->after_trig_count, matviewOid);
@@ -2241,16 +2274,23 @@ ivm_visible_in_prestate(PG_FUNCTION_ARGS)
 	entry = (MV_TriggerHashEntry *) hash_search(mv_trigger_info,
 											  (void *) &matviewOid,
 											  HASH_FIND, &found);
-	Assert (found && entry != NULL);
+	if (!found || entry == NULL)
+		ereport(ERROR,
+				(errcode(ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE),
+				 errmsg("IVM pre-state visibility lookup called without active maintenance state")));
 
 	foreach(lc, entry->tables)
 	{
 		table = (MV_TriggerTable *) lfirst(lc);
 		if (table->table_id == tableoid)
 			break;
+		table = NULL;
 	}
 
-	Assert (table != NULL);
+	if (table == NULL)
+		ereport(ERROR,
+				(errcode(ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE),
+				 errmsg("relation %u is not part of active IVM maintenance state", tableoid)));
 	if (table->rel == NULL && table->slot == NULL)
 	{
 		oldowner = CurrentResourceOwner;

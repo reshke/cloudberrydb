@@ -28,6 +28,51 @@ SELECT * FROM mv_ivm_1 ORDER BY 1,2,3;
  4 | 40 | 104
 (4 rows)
 
+-- IVM support functions reject calls without their internal maintenance state.
+DO $$
+BEGIN
+  PERFORM pg_catalog.ivm_visible_in_prestate(
+    0::oid, '(0,1)'::tid, 0::oid, 0);
+  RAISE EXCEPTION 'IVM visibility lookup unexpectedly succeeded';
+EXCEPTION
+  WHEN object_not_in_prerequisite_state THEN NULL;
+END
+$$;
+CREATE TABLE mv_ivm_unrelated (i int) DISTRIBUTED BY (i);
+CREATE TRIGGER mv_ivm_bad_before BEFORE INSERT ON mv_ivm_unrelated
+  FOR EACH ROW EXECUTE FUNCTION pg_catalog.ivm_immediate_before();
+DO $$
+BEGIN
+  INSERT INTO mv_ivm_unrelated VALUES (1);
+  RAISE EXCEPTION 'IVM before trigger unexpectedly accepted invalid arguments';
+EXCEPTION
+  WHEN invalid_object_definition THEN NULL;
+END
+$$;
+DROP TRIGGER mv_ivm_bad_before ON mv_ivm_unrelated;
+CREATE TRIGGER mv_ivm_bad_after AFTER INSERT ON mv_ivm_unrelated
+  FOR EACH ROW EXECUTE FUNCTION pg_catalog.ivm_immediate_maintenance();
+DO $$
+BEGIN
+  INSERT INTO mv_ivm_unrelated VALUES (1);
+  RAISE EXCEPTION 'IVM after trigger unexpectedly accepted invalid arguments';
+EXCEPTION
+  WHEN invalid_object_definition THEN NULL;
+END
+$$;
+DROP TRIGGER mv_ivm_bad_after ON mv_ivm_unrelated;
+CREATE TRIGGER mv_ivm_bad_after_state AFTER INSERT ON mv_ivm_unrelated
+  FOR EACH ROW EXECUTE FUNCTION pg_catalog.ivm_immediate_maintenance('0', 'false');
+DO $$
+BEGIN
+  INSERT INTO mv_ivm_unrelated VALUES (1);
+  RAISE EXCEPTION 'IVM after trigger unexpectedly succeeded without a matching before trigger';
+EXCEPTION
+  WHEN object_not_in_prerequisite_state THEN NULL;
+END
+$$;
+DROP TRIGGER mv_ivm_bad_after_state ON mv_ivm_unrelated;
+DROP TABLE mv_ivm_unrelated;
 -- REFRESH WITH NO DATA
 BEGIN;
 CREATE FUNCTION dummy_ivm_trigger_func() RETURNS TRIGGER AS $$
