@@ -134,6 +134,26 @@ SELECT * FROM m2;
  5000049996
 (1 row)
 
+-- IVM trigger functions reject calls outside their expected trigger context.
+SELECT pg_catalog.ivm_immediate_before() IS NULL;
+ERROR:  ivm_immediate_before: must be called as trigger
+SELECT pg_catalog.ivm_immediate_maintenance() IS NULL;
+ERROR:  ivm_immediate_maintenance: must be called as trigger
+
+-- A user-created trigger must not be able to call the internal IVM triggers
+-- with missing IVM arguments.
+CREATE TABLE ivm_trigger_guard_test (a int) DISTRIBUTED BY (a);
+CREATE TRIGGER ivm_bad_before BEFORE INSERT ON ivm_trigger_guard_test
+    FOR EACH ROW EXECUTE FUNCTION pg_catalog.ivm_immediate_before();
+INSERT INTO ivm_trigger_guard_test VALUES (1);
+ERROR:  ivm_immediate_before: must be called with at least 2 arguments
+DROP TRIGGER ivm_bad_before ON ivm_trigger_guard_test;
+CREATE TRIGGER ivm_bad_after AFTER INSERT ON ivm_trigger_guard_test
+    FOR EACH ROW EXECUTE FUNCTION pg_catalog.ivm_immediate_maintenance();
+INSERT INTO ivm_trigger_guard_test VALUES (2);
+ERROR:  ivm_immediate_maintenance: must be called with at least 1 argument
+DROP TABLE ivm_trigger_guard_test;
+
 -- cleanup
 DROP TABLE t0 CASCADE;
 NOTICE:  drop cascades to 2 other objects
