@@ -349,3 +349,34 @@ SELECT pg_partition_root('ptif_li_child');
 DROP VIEW ptif_test_view;
 DROP MATERIALIZED VIEW ptif_test_matview;
 DROP TABLE ptif_li_parent, ptif_li_child;
+-- Recursive partitioned-index validation must stop before exhausting stack.
+CREATE SCHEMA partition_index_stack;
+DO $$
+DECLARE
+	i int;
+BEGIN
+	PERFORM set_config('client_min_messages', 'warning', true);
+	EXECUTE 'CREATE TABLE partition_index_stack.t0 (a int) PARTITION BY RANGE (a)';
+	FOR i IN 1..1001 LOOP
+		IF i <= 1000 THEN
+			EXECUTE format('CREATE TABLE partition_index_stack.t%s PARTITION OF partition_index_stack.t%s FOR VALUES FROM (0) TO (1) PARTITION BY RANGE (a)', i, i - 1);
+		ELSE
+			EXECUTE format('CREATE TABLE partition_index_stack.t%s PARTITION OF partition_index_stack.t%s FOR VALUES FROM (0) TO (1)', i, i - 1);
+		END IF;
+	END LOOP;
+	FOR i IN 0..1000 LOOP
+		EXECUTE format('CREATE INDEX i%s ON ONLY partition_index_stack.t%s (a)', i, i);
+	END LOOP;
+	EXECUTE 'CREATE INDEX i1001 ON partition_index_stack.t1001 (a)';
+
+	PERFORM set_config('max_stack_depth', '100kB', true);
+	FOR i IN 0..1000 LOOP
+		EXECUTE format('ALTER INDEX partition_index_stack.i%s ATTACH PARTITION partition_index_stack.i%s', i, i + 1);
+	END LOOP;
+END
+$$;
+ERROR:  stack depth limit exceeded
+HINT:  Increase the configuration parameter "max_stack_depth" (currently 100kB), after ensuring the platform's stack depth limit is adequate.
+CONTEXT:  SQL statement "ALTER INDEX partition_index_stack.i1000 ATTACH PARTITION partition_index_stack.i1001"
+PL/pgSQL function inline_code_block line 21 at EXECUTE
+DROP SCHEMA partition_index_stack;

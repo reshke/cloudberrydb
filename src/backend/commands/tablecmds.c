@@ -24986,6 +24986,8 @@ validatePartitionedIndex(Relation partedIdx, Relation partedTbl)
 	HeapTuple	inhTup;
 	bool		updated = false;
 
+	check_stack_depth();
+
 	Assert(partedIdx->rd_rel->relkind == RELKIND_PARTITIONED_INDEX);
 
 	/*
