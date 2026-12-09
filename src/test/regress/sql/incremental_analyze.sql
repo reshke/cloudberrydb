@@ -858,6 +858,15 @@ ANALYZE (verbose, fullscan on) foo;
 ANALYZE (verbose, fullscan off) foo;
 reset optimizer_analyze_root_partition;
 
+-- Reject an HLL state that marks compressed data as unpacked.
+WITH bad_state AS (
+  SELECT replace(encode(set_byte(set_byte(set_byte(set_byte(
+           decode(repeat('00', 168), 'hex'), 0, 252), 1, 4), 2, 2), 3, 2),
+           'base64'), E'\n', '') AS state
+)
+SELECT gp_hyperloglog_get_estimate(state::gp_hyperloglog_estimator)
+FROM bad_state;
+
 -- Test merging of stats after the last partition is analyzed. Merging should
 -- be done for root without taking a sample from root if one of the column
 -- statistics collection is turned off

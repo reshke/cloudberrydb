@@ -1162,6 +1162,16 @@ pg_check_hll_state(GpHLLCounter hloglog)
 				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
 				 errmsg("invalid gp_hyperloglog format %u", hloglog->format)));
 
+	/* A negative b marks compressed data. Unpacked formats are never compressed,
+	 * and gp_hll_unpack() would otherwise return such a state without restoring
+	 * b to a positive register count. */
+	if (hloglog->b < 0 &&
+		(hloglog->format == UNPACKED ||
+		 hloglog->format == UNPACKED_UNPACKED))
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+				 errmsg("invalid unpacked gp_hyperloglog counter with negative index width")));
+
 	nregisters = ((Size) 1) << b;
 	if (hloglog->b < 0)
 	{
