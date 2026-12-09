@@ -76,6 +76,23 @@ PREPARE q7(unknown) AS
 PREPARE q8 AS
     UPDATE tenk1 SET stringu1 = $2 WHERE unique1 = $1;
 
+-- A NULL composite external parameter must not be dereferenced by the
+-- tuple remapper when another parameter carries a transient RECORD type.
+SET optimizer = off;
+SET plan_cache_mode = force_generic_plan;
+CREATE TYPE null_remap_pair AS (a int);
+CREATE TABLE null_remap_table(i int) DISTRIBUTED BY (i);
+INSERT INTO null_remap_table VALUES (1);
+PREPARE null_remap_q(null_remap_pair) AS
+    SELECT i FROM null_remap_table
+    WHERE row_to_json((SELECT ROW(1))) IS NOT NULL AND $1 IS NULL;
+EXECUTE null_remap_q(NULL::null_remap_pair);
+DEALLOCATE null_remap_q;
+DROP TABLE null_remap_table;
+DROP TYPE null_remap_pair;
+RESET plan_cache_mode;
+RESET optimizer;
+
 SELECT name, statement, parameter_types, result_types FROM pg_prepared_statements
     ORDER BY name;
 

@@ -1318,8 +1318,8 @@ deserializeExternParams(SerializedParams *sparams)
 		prm->isnull = sprm->isnull;
 		prm->pflags = sprm->pflags;
 
-		/* If remapping record types is needed, do it. */
-		if (remapper && prm->ptype != InvalidOid)
+		/* A NULL parameter has no tuple datum to remap. */
+		if (remapper && prm->ptype != InvalidOid && !prm->isnull)
 			prm->value = TRRemapDatum(remapper, sprm->ptype, sprm->value);
 		else
 			prm->value = sprm->value;
