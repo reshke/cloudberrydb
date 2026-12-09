@@ -2027,6 +2027,19 @@ SELECT gp_hyperloglog_merge(large::gp_hyperloglog_estimator,
 FROM states;
 ERROR:  cannot merge gp_hyperloglog counters with different parameters
 DETAIL:  The counters use index/register widths 14/6 and 4/4.
+
+-- Estimation supports the maximum HLL index width.
+WITH state AS (
+  SELECT replace(encode(set_byte(set_byte(set_byte(set_byte(
+           decode(repeat('00', 131224), 'hex'), 0, 17), 1, 4), 2, 2), 3, 0),
+           'base64'), E'\n', '') AS counter
+)
+SELECT gp_hyperloglog_get_estimate(counter::gp_hyperloglog_estimator)
+FROM state;
+ gp_hyperloglog_get_estimate 
+-----------------------------
+                           0
+(1 row)
 -- Test merging of stats after the last partition is analyzed. Merging should
 -- be done for root without taking a sample from root if one of the column
 -- statistics collection is turned off

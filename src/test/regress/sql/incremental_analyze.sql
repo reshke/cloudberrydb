@@ -881,6 +881,15 @@ SELECT gp_hyperloglog_merge(large::gp_hyperloglog_estimator,
                             small::gp_hyperloglog_estimator)
 FROM states;
 
+-- Estimation supports the maximum HLL index width.
+WITH state AS (
+  SELECT replace(encode(set_byte(set_byte(set_byte(set_byte(
+           decode(repeat('00', 131224), 'hex'), 0, 17), 1, 4), 2, 2), 3, 0),
+           'base64'), E'\n', '') AS counter
+)
+SELECT gp_hyperloglog_get_estimate(counter::gp_hyperloglog_estimator)
+FROM state;
+
 -- Test merging of stats after the last partition is analyzed. Merging should
 -- be done for root without taking a sample from root if one of the column
 -- statistics collection is turned off
