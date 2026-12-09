@@ -406,7 +406,9 @@ static void CallSubXactCallbacks(SubXactEvent event,
 static void CleanupTransaction(void);
 static void CheckTransactionBlock(bool isTopLevel, bool throwError,
 								  const char *stmtType);
+static void AbortCurrentTransactionInternal(void);
 static void CommitTransaction(void);
+static void CommitTransactionCommandInternal(void);
 static TransactionId RecordTransactionAbort(bool isSubXact);
 static void StartTransaction(void);
 
@@ -4010,6 +4012,26 @@ RestoreTransactionCharacteristics(const SavedTransactionCharacteristics *s)
 void
 CommitTransactionCommand(void)
 {
+	/*
+	 * Drain aborted subtransactions iteratively.  A user can create an
+	 * arbitrarily deep savepoint tree, so recursively walking it here can
+	 * exhaust the backend stack while processing ROLLBACK or ROLLBACK TO.
+	 */
+	while (CurrentTransactionState->blockState == TBLOCK_SUBABORT_END ||
+		   CurrentTransactionState->blockState == TBLOCK_SUBABORT_PENDING)
+	{
+		if (CurrentTransactionState->blockState == TBLOCK_SUBABORT_PENDING)
+			AbortSubTransaction();
+
+		CleanupSubTransaction();
+	}
+
+	CommitTransactionCommandInternal();
+}
+
+static void
+CommitTransactionCommandInternal(void)
+{
 	TransactionState s = CurrentTransactionState;
 	SavedTransactionCharacteristics savetc;
 
@@ -4213,25 +4235,6 @@ CommitTransactionCommand(void)
 			break;
 
 			/*
-			 * The current already-failed subtransaction is ending due to a
-			 * ROLLBACK or ROLLBACK TO command, so pop it and recursively
-			 * examine the parent (which could be in any of several states).
-			 */
-		case TBLOCK_SUBABORT_END:
-			CleanupSubTransaction();
-			CommitTransactionCommand();
-			break;
-
-			/*
-			 * As above, but it's not dead yet, so abort first.
-			 */
-		case TBLOCK_SUBABORT_PENDING:
-			AbortSubTransaction();
-			CleanupSubTransaction();
-			CommitTransactionCommand();
-			break;
-
-			/*
 			 * The current subtransaction is the target of a ROLLBACK TO
 			 * command.  Abort and pop it, then start a new subtransaction
 			 * with the same name.
@@ -4301,6 +4304,9 @@ CommitTransactionCommand(void)
 				s->blockState = TBLOCK_SUBINPROGRESS;
 			}
 			break;
+		default:
+			/* These aborted states are handled by the wrapper above. */
+			break;
 	}
 }
 
@@ -4309,6 +4315,41 @@ CommitTransactionCommand(void)
  */
 void
 AbortCurrentTransaction(void)
+{
+	/*
+	 * Abort and remove failed nested subtransactions iteratively.  The
+	 * transaction state can be as deep as the client-created savepoint tree,
+	 * so recursive unwinding can exhaust the backend stack.
+	 */
+	while (true)
+	{
+		switch (CurrentTransactionState->blockState)
+		{
+			case TBLOCK_SUBBEGIN:
+			case TBLOCK_SUBRELEASE:
+			case TBLOCK_SUBCOMMIT:
+			case TBLOCK_SUBABORT_PENDING:
+			case TBLOCK_SUBRESTART:
+				AbortSubTransaction();
+				CleanupSubTransaction();
+				continue;
+
+			case TBLOCK_SUBABORT_END:
+			case TBLOCK_SUBABORT_RESTART:
+				CleanupSubTransaction();
+				continue;
+
+			default:
+				break;
+		}
+		break;
+	}
+
+	AbortCurrentTransactionInternal();
+}
+
+static void
+AbortCurrentTransactionInternal(void)
 {
 	TransactionState s = CurrentTransactionState;
 
@@ -4443,28 +4484,8 @@ AbortCurrentTransaction(void)
 			s->blockState = TBLOCK_SUBABORT;
 			break;
 
-			/*
-			 * If we failed while trying to create a subtransaction, clean up
-			 * the broken subtransaction and abort the parent.  The same
-			 * applies if we get a failure while ending a subtransaction.
-			 */
-		case TBLOCK_SUBBEGIN:
-		case TBLOCK_SUBRELEASE:
-		case TBLOCK_SUBCOMMIT:
-		case TBLOCK_SUBABORT_PENDING:
-		case TBLOCK_SUBRESTART:
-			AbortSubTransaction();
-			CleanupSubTransaction();
-			AbortCurrentTransaction();
-			break;
-
-			/*
-			 * Same as above, except the Abort() was already done.
-			 */
-		case TBLOCK_SUBABORT_END:
-		case TBLOCK_SUBABORT_RESTART:
-			CleanupSubTransaction();
-			AbortCurrentTransaction();
+		default:
+			/* These subtransaction states are handled by the wrapper above. */
 			break;
 	}
 }
