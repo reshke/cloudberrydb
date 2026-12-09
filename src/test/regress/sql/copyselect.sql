@@ -30,6 +30,12 @@ copy v_copyselect_test1 to stdout;
 -- Test COPY (select) TO
 --
 copy (select t from copyselect_test1 where id=1) to stdout;
+-- COPY (SELECT ...) has no relation, but still requires server-file privileges.
+create role copyselect_unprivileged;
+set role copyselect_unprivileged;
+copy (select 1) to '/dev/null';
+reset role;
+drop role copyselect_unprivileged;
 --
 -- Test COPY (select for update) TO
 --

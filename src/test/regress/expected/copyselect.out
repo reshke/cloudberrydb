@@ -39,6 +39,19 @@ HINT:  Try the COPY (SELECT ...) TO variant.
 --
 copy (select t from copyselect_test1 where id=1) to stdout;
 a
+-- COPY (SELECT ...) has no relation, but still requires server-file privileges.
+create role copyselect_unprivileged;
+CREATE ROLE
+set role copyselect_unprivileged;
+SET
+copy (select 1) to '/dev/null';
+ERROR:  permission denied to COPY to a file
+DETAIL:  Only roles with privileges of the "pg_write_server_files" role may COPY to a file.
+HINT:  Anyone can COPY to stdout or from stdin. psql's \copy command also works for anyone.
+reset role;
+RESET
+drop role copyselect_unprivileged;
+DROP ROLE
 --
 -- Test COPY (select for update) TO
 --
