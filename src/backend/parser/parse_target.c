@@ -1532,6 +1532,9 @@ expandRecordVariable(ParseState *pstate, Var *var, int levelsup)
 	AttrNumber	attnum;
 	Node	   *expr;
 
+	/* Guard against deep CTE and subquery chains of anonymous records. */
+	check_stack_depth();
+
 	/* Check my caller didn't mess up */
 	Assert(IsA(var, Var));
 	Assert(var->vartype == RECORDOID);

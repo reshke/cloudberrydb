@@ -535,6 +535,39 @@ where (select * from (select c as c1) s
 select pg_get_viewdef('composite_v', true);
 drop view composite_v;
 
+-- expandRecordVariable must stop deep anonymous-record CTE chains safely.
+
+-- Keep the generated CTE statement out of the expected output.
+\set ECHO none
+SET max_stack_depth = '100kB';
+DO $$
+DECLARE
+	cte_query text := 'WITH c0 AS (SELECT ROW(1,2) AS r)';
+	i integer;
+	rejected boolean := false;
+BEGIN
+	FOR i IN 1..1000 LOOP
+		cte_query := cte_query || format(', c%s AS (SELECT r FROM c%s)',
+									  i, i - 1);
+	END LOOP;
+
+	BEGIN
+		EXECUTE cte_query || ' SELECT (r).f1 FROM c1000';
+	EXCEPTION
+		WHEN stack_depth_limit_exceeded THEN
+			rejected := true;
+	END;
+
+	IF NOT rejected THEN
+		RAISE EXCEPTION 'deep anonymous-record CTE chain was not rejected';
+	END IF;
+
+	RAISE NOTICE 'deep anonymous-record CTE chain stopped at stack-depth limit';
+END;
+$$;
+RESET max_stack_depth;
+\set ECHO all
+
 --
 -- Check cases where the composite comes from a proven-dummy rel (bug #18576)
 --

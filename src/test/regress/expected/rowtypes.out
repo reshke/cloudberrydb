@@ -1328,6 +1328,10 @@ select pg_get_viewdef('composite_v', true);
 (1 row)
 
 drop view composite_v;
+-- expandRecordVariable must stop deep anonymous-record CTE chains safely.
+-- Keep the generated CTE statement out of the expected output.
+\set ECHO none
+NOTICE:  deep anonymous-record CTE chain stopped at stack-depth limit
 --
 -- Check cases where the composite comes from a proven-dummy rel (bug #18576)
 --
