@@ -700,6 +700,9 @@ transformAssignmentIndirection(ParseState *pstate,
 	List	   *subscripts = NIL;
 	ListCell   *i;
 
+	/* This function recurses once for each field in a composite assignment. */
+	check_stack_depth();
+
 	if (indirection_cell && !basenode)
 	{
 		/*
