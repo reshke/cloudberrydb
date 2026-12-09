@@ -147,7 +147,8 @@ get_partition_ancestors(Oid relid)
 
 /*
  * get_partition_ancestors_worker
- *		recursive worker for get_partition_ancestors
+ *	Iterative worker for get_partition_ancestors.  Partition depth is
+ *	user-controlled, so do not recurse on the backend stack.
  */
 static void
 get_partition_ancestors_worker(Relation inhRel, Oid relid, List **ancestors)
@@ -155,16 +156,18 @@ get_partition_ancestors_worker(Relation inhRel, Oid relid, List **ancestors)
 	Oid			parentOid;
 	bool		detach_pending;
 
-	/*
-	 * Recursion ends at the topmost level, ie., when there's no parent; also
-	 * when the partition is being detached.
-	 */
-	parentOid = get_partition_parent_worker(inhRel, relid, &detach_pending);
-	if (parentOid == InvalidOid || detach_pending)
-		return;
+	for (;;)
+	{
+		parentOid = get_partition_parent_worker(inhRel, relid,
+											   &detach_pending);
 
-	*ancestors = lappend_oid(*ancestors, parentOid);
-	get_partition_ancestors_worker(inhRel, parentOid, ancestors);
+		/* Stop at the topmost level or if the partition is being detached. */
+		if (parentOid == InvalidOid || detach_pending)
+			return;
+
+		*ancestors = lappend_oid(*ancestors, parentOid);
+		relid = parentOid;
+	}
 }
 
 /*
