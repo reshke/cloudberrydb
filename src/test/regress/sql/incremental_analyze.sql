@@ -867,6 +867,20 @@ WITH bad_state AS (
 SELECT gp_hyperloglog_get_estimate(state::gp_hyperloglog_estimator)
 FROM bad_state;
 
+-- Reject merging individually valid HLL counters with different dimensions.
+WITH states AS (
+  SELECT
+    replace(encode(set_byte(set_byte(set_byte(set_byte(
+             decode(repeat('00', 168), 'hex'), 0, 4), 1, 4), 2, 2), 3, 0),
+             'base64'), E'\n', '') AS small,
+    replace(encode(set_byte(set_byte(set_byte(set_byte(
+             decode(repeat('00', 24728), 'hex'), 0, 14), 1, 6), 2, 2), 3, 0),
+             'base64'), E'\n', '') AS large
+)
+SELECT gp_hyperloglog_merge(large::gp_hyperloglog_estimator,
+                            small::gp_hyperloglog_estimator)
+FROM states;
+
 -- Test merging of stats after the last partition is analyzed. Merging should
 -- be done for root without taking a sample from root if one of the column
 -- statistics collection is turned off

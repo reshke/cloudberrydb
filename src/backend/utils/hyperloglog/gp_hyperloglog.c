@@ -273,13 +273,20 @@ gp_hll_merge(GpHLLCounter counter1, GpHLLCounter counter2)
 
 	int i;
 	GpHLLCounter result = counter1;
-	int upper_bound = POW2(result->b);
+	int upper_bound;
 
-	/* check compatibility first */
-	//if (counter1->b != counter2->b && -1*counter1->b != counter2->b)
-	//elog(ERROR, "index size of estimators differs (%d != %d)", counter1->b, counter2->b);
-	//else if (counter1->binbits != counter2->binbits)
-	//elog(ERROR, "bin size of estimators differs (%d != %d)", counter1->binbits, counter2->binbits);
+	/* Each counter is unpacked before this function is called.  Reading the
+	 * second counter with the first counter's register count is only safe when
+	 * both counters have the same dimensions. */
+	if (counter1->b != counter2->b || counter1->binbits != counter2->binbits)
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+				 errmsg("cannot merge gp_hyperloglog counters with different parameters"),
+				 errdetail("The counters use index/register widths %d/%u and %d/%u.",
+						   counter1->b, counter1->binbits,
+						   counter2->b, counter2->binbits)));
+
+	upper_bound = POW2(result->b);
 
 
 	/* Keep the maximum register value for each bin */
