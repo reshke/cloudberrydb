@@ -523,3 +523,23 @@ SELECT * FROM brin_interval_test WHERE a = '30 years'::interval;
 DROP TABLE brin_interval_test;
 RESET enable_seqscan;
 RESET datestyle;
+
+-- Test unaligned varlena headers in minmax-multi serialized summaries.
+CREATE TABLE brin_minmax_multi_unaligned (x numeric, pad text)
+	DISTRIBUTED BY (x);
+CREATE INDEX brin_minmax_multi_unaligned_idx
+	ON brin_minmax_multi_unaligned USING brin
+	(x numeric_minmax_multi_ops (values_per_range = 8))
+	WITH (pages_per_range = 1);
+INSERT INTO brin_minmax_multi_unaligned
+SELECT 1.001::numeric, repeat('z', 6000) FROM generate_series(1, 20);
+INSERT INTO brin_minmax_multi_unaligned
+SELECT 1.002::numeric, repeat('z', 6000) FROM generate_series(1, 20);
+VACUUM brin_minmax_multi_unaligned;
+SET enable_seqscan = off;
+SET optimizer = off;
+EXPLAIN (ANALYZE, TIMING OFF, COSTS OFF, SUMMARY OFF)
+SELECT count(*) FROM brin_minmax_multi_unaligned WHERE x < 2::numeric;
+DROP TABLE brin_minmax_multi_unaligned;
+RESET enable_seqscan;
+RESET optimizer;

@@ -225,6 +225,25 @@ static SerializedRanges *brin_range_serialize(Ranges *range);
 static Ranges *brin_range_deserialize(int maxvalues,
 									  SerializedRanges *serialized);
 
+/*
+ * Serialized minmax-multi values are packed without alignment padding, so a
+ * 4-byte varlena header can start at an unaligned address.  VARSIZE_ANY()
+ * dereferences 4-byte headers as varattrib_4b, which requires alignment.
+ */
+static inline Size
+brin_varlena_size_unaligned(const char *ptr)
+{
+	if (VARATT_IS_1B(ptr))
+		return VARSIZE_1B(ptr);
+	else
+	{
+		varattrib_4b aligned_header;
+
+		memcpy(&aligned_header, ptr, VARHDRSZ);
+		return VARSIZE_4B(&aligned_header);
+	}
+}
+
 
 /*
  * Used to represent ranges expanded to make merging and combining easier.
@@ -775,8 +794,10 @@ brin_range_deserialize(int maxvalues, SerializedRanges *serialized)
 			datalen += MAXALIGN(typlen);
 		else if (typlen == -1)	/* varlena */
 		{
-			datalen += MAXALIGN(VARSIZE_ANY(ptr));
-			ptr += VARSIZE_ANY(ptr);
+			Size		value_size = brin_varlena_size_unaligned(ptr);
+
+			datalen += MAXALIGN(value_size);
+			ptr += value_size;
 		}
 		else if (typlen == -2)	/* cstring */
 		{
@@ -818,11 +839,13 @@ brin_range_deserialize(int maxvalues, SerializedRanges *serialized)
 		}
 		else if (typlen == -1)	/* varlena */
 		{
+			Size		value_size = brin_varlena_size_unaligned(ptr);
+
 			range->values[i] = PointerGetDatum(dataptr);
 
-			memcpy(dataptr, ptr, VARSIZE_ANY(ptr));
-			dataptr += MAXALIGN(VARSIZE_ANY(ptr));
-			ptr += VARSIZE_ANY(ptr);
+			memcpy(dataptr, ptr, value_size);
+			dataptr += MAXALIGN(value_size);
+			ptr += value_size;
 		}
 		else if (typlen == -2)	/* cstring */
 		{
