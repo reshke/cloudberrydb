@@ -61,3 +61,26 @@ CREATE TABLE testxmlschema.test3
 
 SELECT xmlforest(c1, c2, c3, c4) FROM testxmlschema.test3;
 SELECT table_to_xml('testxmlschema.test3', true, true, '');
+
+-- test that deeply nested array domains are stopped by check_stack_depth()
+CREATE TABLE testxmlschema.array_domain_depth (v int);
+INSERT INTO testxmlschema.array_domain_depth VALUES (1);
+DO $$
+DECLARE
+    i int;
+    element_type text := 'int';
+BEGIN
+    FOR i IN 1..512 LOOP
+        EXECUTE format('CREATE DOMAIN testxmlschema.array_domain_depth_%s AS %s[]',
+                       i, element_type);
+        EXECUTE format('ALTER TABLE testxmlschema.array_domain_depth ALTER COLUMN v '
+                       'TYPE testxmlschema.array_domain_depth_%s '
+                       'USING ARRAY[v]::testxmlschema.array_domain_depth_%s',
+                       i, i);
+        element_type := format('testxmlschema.array_domain_depth_%s', i);
+    END LOOP;
+END
+$$;
+SET max_stack_depth = '100kB';
+SELECT table_to_xml('testxmlschema.array_domain_depth', true, false, '');
+RESET max_stack_depth;

@@ -2480,6 +2480,8 @@ map_sql_value_to_xml_value(Datum value, Oid type, bool xml_escape_strings)
 		StringInfoData buf;
 		int			i;
 
+		check_stack_depth();
+
 		array = DatumGetArrayTypeP(value);
 		elmtype = ARR_ELEMTYPE(array);
 		get_typlenbyvalalign(elmtype, &elmlen, &elmbyval, &elmalign);
