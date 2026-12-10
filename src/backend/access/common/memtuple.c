@@ -18,11 +18,21 @@
 #include "access/transam.h"
 #include "access/heaptoast.h"
 #include "catalog/pg_type.h"
+#include "common/int.h"
 #include "utils/expandeddatum.h"
+#include "utils/memutils.h"
 
 #include "cdb/cdbvars.h"
 
 #define MAX_ATTR_COUNT_STATIC_ALLOC 20
+
+static void
+memtuple_size_error(void)
+{
+	ereport(ERROR,
+			(errcode(ERRCODE_PROGRAM_LIMIT_EXCEEDED),
+			 errmsg("row is too big")));
+}
 
 /* Memory tuple format:
  * 4 byte _mt_len,
@@ -460,7 +470,7 @@ MemTupleBinding *create_memtuple_binding(TupleDesc tupdesc, int expected_natts)
 	return pbind;
 }
 
-static uint32
+static Size
 compute_memtuple_size_using_bind(Datum *values,
 								 bool *isnull,
 								 int nullbit_extra,
@@ -469,7 +479,7 @@ compute_memtuple_size_using_bind(Datum *values,
 								 MemTupleBindingCols *colbind,
 								 TupleDesc tupdesc)
 {
-	uint32 data_length = colbind->var_start; 
+	Size data_length = colbind->var_start;
 	int i;
 
 	*nullsaves = 0;
@@ -518,26 +528,44 @@ compute_memtuple_size_using_bind(Datum *values,
 			(VARATT_IS_SHORT(DatumGetPointer(values[i])) ||
 			VARATT_CAN_MAKE_SHORT(DatumGetPointer(values[i]))))
 		{
-			data_length += VARSIZE_ANY_EXHDR(DatumGetPointer(values[i])) + VARHDRSZ_SHORT;
+			Size		add_length = VARSIZE_ANY_EXHDR(DatumGetPointer(values[i])) + VARHDRSZ_SHORT;
+
+			if (pg_add_size_overflow(data_length, add_length, &data_length) ||
+				!AllocSizeIsValid(data_length))
+				memtuple_size_error();
 		}
 		else if (bind->flag == MTB_ByRef &&
 				 VARATT_IS_EXTERNAL_EXPANDED(DatumGetPointer(values[i])))
 		{
+			Size		flat_size;
+
 			/*
 			 * we want to flatten the expanded value so that the constructed
 			 * tuple doesn't depend on it
 			 */	
 			data_length = att_align_nominal(data_length, attr->attalign);
-			data_length += EOH_get_flat_size(DatumGetEOHP(values[i]));
+			flat_size = EOH_get_flat_size(DatumGetEOHP(values[i]));
+			if (pg_add_size_overflow(data_length, flat_size, &data_length) ||
+				!AllocSizeIsValid(data_length))
+				memtuple_size_error();
 		}
 		else
 		{
-			data_length = att_align_nominal(data_length, attr->attalign); 
-			data_length = att_addlength_datum(data_length, attr->attlen, values[i]);
+			bool		overflow;
+
+			data_length = att_align_nominal(data_length, attr->attalign);
+			data_length = att_addlength_datum_overflow(data_length, attr->attlen,
+														  values[i], &overflow);
+			if (overflow || !AllocSizeIsValid(data_length))
+				memtuple_size_error();
 		}
 	}
 
-	return MEMTUP_ALIGN(data_length);
+	data_length = MEMTUP_ALIGN(data_length);
+	if (!AllocSizeIsValid(data_length))
+		memtuple_size_error();
+
+	return data_length;
 }
 
 /*
@@ -554,7 +582,7 @@ compute_memtuple_size(MemTupleBinding *pbind, Datum *values, bool *isnull,
 					  uint32 *nullsaves, bool *has_nulls)
 {
 	int			first_null_idx;
-	uint32		ret_len;
+	Size		ret_len;
 	int			i;
 
 	/*
@@ -579,8 +607,8 @@ compute_memtuple_size(MemTupleBinding *pbind, Datum *values, bool *isnull,
 											   first_null_idx, nullsaves,
 											   &pbind->bind, pbind->tupdesc);
 
-	if(ret_len <= MEMTUPLE_LEN_FITSHORT) 
-		return ret_len;
+	if(ret_len <= MEMTUPLE_LEN_FITSHORT)
+		return (uint32) ret_len;
 
 	ret_len = compute_memtuple_size_using_bind(values, isnull,
 											   pbind->null_bitmap_extra_size,
@@ -588,7 +616,7 @@ compute_memtuple_size(MemTupleBinding *pbind, Datum *values, bool *isnull,
 											   &pbind->large_bind, pbind->tupdesc);
 	Assert(ret_len > MEMTUPLE_LEN_FITSHORT);
 
-	return ret_len;
+	return (uint32) ret_len;
 }
 
 
