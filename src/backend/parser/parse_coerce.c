@@ -3221,6 +3221,9 @@ find_coercion_pathway(Oid targetTypeId, Oid sourceTypeId,
 	CoercionPathType result = COERCION_PATH_NONE;
 	HeapTuple	tuple;
 
+	/* Array coercion can recurse through user-defined nested domain types. */
+	check_stack_depth();
+
 	*funcid = InvalidOid;
 
 	/* Perhaps the types are domains; if so, look at their base types */

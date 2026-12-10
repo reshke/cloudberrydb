@@ -887,3 +887,36 @@ end
 $$;
 
 select * from test_func_bpchar('test');
+
+-- Nested domain-over-array coercions must stop at the stack depth limit.
+CREATE SCHEMA domain_coerce_stack;
+DO $setup$
+DECLARE
+	i int;
+BEGIN
+	EXECUTE 'CREATE DOMAIN domain_coerce_stack.a1 AS int4[]';
+	EXECUTE 'CREATE DOMAIN domain_coerce_stack.b1 AS int8[]';
+	FOR i IN 2..400 LOOP
+		EXECUTE format('CREATE DOMAIN domain_coerce_stack.%I AS domain_coerce_stack.%I[]',
+					   'a' || i, 'a' || (i - 1));
+		EXECUTE format('CREATE DOMAIN domain_coerce_stack.%I AS domain_coerce_stack.%I[]',
+					   'b' || i, 'b' || (i - 1));
+	END LOOP;
+END
+$setup$;
+SET max_stack_depth = '100kB';
+DO $test$
+BEGIN
+	BEGIN
+		EXECUTE 'SELECT NULL::domain_coerce_stack.a400::domain_coerce_stack.b400';
+		RAISE EXCEPTION 'expected a stack depth error during nested domain coercion';
+	EXCEPTION
+		WHEN statement_too_complex THEN
+			RAISE NOTICE 'nested domain coercion stopped at the stack depth limit';
+	END;
+END
+$test$;
+RESET max_stack_depth;
+SET client_min_messages = warning;
+DROP SCHEMA domain_coerce_stack CASCADE;
+RESET client_min_messages;
