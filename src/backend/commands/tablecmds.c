@@ -12994,6 +12994,9 @@ addFkRecurseReferenced(Constraint *fkconstraint, Relation rel,
 	Oid			deleteTriggerOid,
 				updateTriggerOid;
 
+	/* Recurse once for each referenced partition. */
+	check_stack_depth();
+
 	Assert(CheckRelationLockedByMe(pkrel, ShareRowExclusiveLock, true));
 	Assert(CheckRelationLockedByMe(rel, ShareRowExclusiveLock, true));
 
@@ -13124,6 +13127,9 @@ addFkRecurseReferencing(List **wqueue, Constraint *fkconstraint, Relation rel,
 {
 	Oid			insertTriggerOid,
 				updateTriggerOid;
+
+	/* Recurse once for each referencing partition. */
+	check_stack_depth();
 
 	Assert(OidIsValid(parentConstr));
 	Assert(CheckRelationLockedByMe(rel, ShareRowExclusiveLock, true));

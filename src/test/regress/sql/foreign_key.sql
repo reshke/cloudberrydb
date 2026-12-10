@@ -2208,3 +2208,66 @@ SET client_min_messages TO warning;
 DROP SCHEMA fkpart12 CASCADE;
 RESET client_min_messages;
 RESET search_path;
+
+-- Deep partition trees must stop foreign-key propagation at max_stack_depth.
+CREATE SCHEMA fk_partition_stack;
+CREATE TABLE fk_partition_stack.pk0 (a int PRIMARY KEY) PARTITION BY RANGE (a);
+DO $setup_pk$
+DECLARE
+	i int;
+BEGIN
+	FOR i IN 1..1000 LOOP
+		IF i < 1000 THEN
+			EXECUTE format('CREATE TABLE fk_partition_stack.pk%s PARTITION OF fk_partition_stack.pk%s FOR VALUES FROM (0) TO (10000) PARTITION BY RANGE (a)',
+						   i, i - 1);
+		ELSE
+			EXECUTE format('CREATE TABLE fk_partition_stack.pk%s PARTITION OF fk_partition_stack.pk%s FOR VALUES FROM (0) TO (10000)',
+						   i, i - 1);
+		END IF;
+	END LOOP;
+END
+$setup_pk$;
+CREATE TABLE fk_partition_stack.plain_pk (a int PRIMARY KEY);
+CREATE TABLE fk_partition_stack.fk0 (a int) PARTITION BY RANGE (a);
+DO $setup_fk$
+DECLARE
+	i int;
+BEGIN
+	FOR i IN 1..1000 LOOP
+		IF i < 1000 THEN
+			EXECUTE format('CREATE TABLE fk_partition_stack.fk%s PARTITION OF fk_partition_stack.fk%s FOR VALUES FROM (0) TO (10000) PARTITION BY RANGE (a)',
+						   i, i - 1);
+		ELSE
+			EXECUTE format('CREATE TABLE fk_partition_stack.fk%s PARTITION OF fk_partition_stack.fk%s FOR VALUES FROM (0) TO (10000)',
+						   i, i - 1);
+		END IF;
+	END LOOP;
+END
+$setup_fk$;
+SET client_min_messages = error;
+SET max_stack_depth = '100kB';
+DO $test_referenced$
+BEGIN
+	BEGIN
+		EXECUTE 'CREATE TABLE fk_partition_stack.ref (a int REFERENCES fk_partition_stack.pk0(a))';
+		RAISE EXCEPTION 'expected stack depth error while propagating a referenced-side foreign key';
+	EXCEPTION
+		WHEN statement_too_complex THEN
+			NULL;
+	END;
+END
+$test_referenced$;
+DO $test_referencing$
+BEGIN
+	BEGIN
+		EXECUTE 'ALTER TABLE fk_partition_stack.fk0 ADD FOREIGN KEY (a) REFERENCES fk_partition_stack.plain_pk(a)';
+		RAISE EXCEPTION 'expected stack depth error while propagating a referencing-side foreign key';
+	EXCEPTION
+		WHEN statement_too_complex THEN
+			NULL;
+	END;
+END
+$test_referencing$;
+RESET max_stack_depth;
+DROP SCHEMA fk_partition_stack CASCADE;
+RESET client_min_messages;
