@@ -1120,3 +1120,34 @@ UPDATE errtst_parent SET partid = 0, data = data + 10 WHERE partid = 20;
 UPDATE errtst_parent SET partid = 30, data = data + 10 WHERE partid = 20;
 
 DROP TABLE errtst_parent;
+
+-- Adding a CHECK constraint to a deeply inherited table must stop at the
+-- configured stack depth limit instead of exhausting the backend stack.
+CREATE SCHEMA inherit_check_stack;
+DO $setup$
+DECLARE
+	i int;
+BEGIN
+	EXECUTE 'CREATE TABLE inherit_check_stack.t0 (a int)';
+	FOR i IN 1..1000 LOOP
+		EXECUTE format('CREATE TABLE inherit_check_stack.t%s () INHERITS (inherit_check_stack.t%s)',
+					   i, i - 1);
+	END LOOP;
+END
+$setup$;
+SET max_stack_depth = '100kB';
+DO $test$
+BEGIN
+	BEGIN
+		EXECUTE 'ALTER TABLE inherit_check_stack.t0 ADD CHECK (a > 0)';
+		RAISE EXCEPTION 'expected a stack depth error during inherited CHECK propagation';
+	EXCEPTION
+		WHEN statement_too_complex THEN
+			RAISE NOTICE 'inherited CHECK propagation stopped at the stack depth limit';
+	END;
+END
+$test$;
+RESET max_stack_depth;
+SET client_min_messages = warning;
+DROP SCHEMA inherit_check_stack CASCADE;
+RESET client_min_messages;
