@@ -989,6 +989,13 @@ SELECT to_char(val, 'FM9999999999990999.990999999999999') 	FROM num_data;
 SELECT to_char(val, 'FM0999999999999999.999909999999999') 	FROM num_data;
 SELECT to_char(val, 'FM9999999990999999.099999999999999') 	FROM num_data;
 SELECT to_char(val, 'L9999999999999999.099999999999999')	FROM num_data;
+
+SET lc_monetary = 'C';
+SET lc_numeric = 'C';
+SELECT '[' || to_char(12, 'LL9GG9') || ']';
+RESET lc_monetary;
+RESET lc_numeric;
+
 SELECT to_char(val, 'FM9999999999999999.99999999999999')	FROM num_data;
 SELECT to_char(val, 'S 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 . 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9') FROM num_data;
 SELECT to_char(val, 'FMS 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 . 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9') FROM num_data;

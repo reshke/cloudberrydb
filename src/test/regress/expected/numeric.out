@@ -1886,6 +1886,21 @@ SELECT to_char(val, 'L9999999999999999.099999999999999')	FROM num_data;
           -24926804.045047420000000
 (10 rows)
 
+SET lc_monetary = 'C';
+SET
+SET lc_numeric = 'C';
+SET
+SELECT '[' || to_char(12, 'LL9GG9') || ']';
+ ?column?  
+-----------
+ [   1,,2]
+(1 row)
+
+RESET lc_monetary;
+RESET
+RESET lc_numeric;
+RESET
+
 SELECT to_char(val, 'FM9999999999999999.99999999999999')	FROM num_data;
        to_char       
 ---------------------

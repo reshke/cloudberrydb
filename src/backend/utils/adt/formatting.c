@@ -1062,6 +1062,7 @@ static bool do_to_timestamp(text *date_txt, text *fmt, Oid collid, bool std,
 							uint32 *flags, Node *escontext);
 static char *fill_str(char *str, int c, int max);
 static FormatNode *NUM_cache(int len, NUMDesc *Num, text *pars_str, bool *shouldFree);
+static Size NUM_to_char_result_size(int format_len, const NUMDesc *Num);
 static char *int_to_roman(int number);
 static void NUM_prepare_locale(NUMProc *Np);
 static char *get_last_relevant_decnum(char *num);
@@ -5163,6 +5164,54 @@ NUM_prepare_locale(NUMProc *Np)
 	}
 }
 
+/*
+ * Return a safe allocation size for the output buffer used by NUM to_char.
+ * Most format nodes emit at most NUM_MAX_ITEM_SIZ bytes per byte of format,
+ * but locale strings (currency symbol, decimal point, thousands separator,
+ * and signs) can be longer.  Count those strings too; multiplying by the
+ * format length also accounts for repeated locale tokens.
+ */
+static Size
+NUM_to_char_result_size(int format_len, const NUMDesc *Num)
+{
+	Size		max_item_size = NUM_MAX_ITEM_SIZ;
+
+	if (Num->need_locale)
+	{
+		struct lconv *lconv = PGLC_localeconv();
+		const char *decimal;
+		const char *thousands_sep;
+		const char *currency_symbol;
+		const char *positive_sign;
+		const char *negative_sign;
+
+		/* Keep these defaults in sync with NUM_prepare_locale(). */
+		decimal = (IS_LDECIMAL(Num) && lconv->decimal_point &&
+				   *lconv->decimal_point) ? lconv->decimal_point : ".";
+		if (lconv->thousands_sep && *lconv->thousands_sep)
+			thousands_sep = lconv->thousands_sep;
+		else if (strcmp(decimal, ",") != 0)
+			thousands_sep = ",";
+		else
+			thousands_sep = ".";
+		currency_symbol = (lconv->currency_symbol && *lconv->currency_symbol) ?
+			lconv->currency_symbol : " ";
+		positive_sign = (lconv->positive_sign && *lconv->positive_sign) ?
+			lconv->positive_sign : "+";
+		negative_sign = (lconv->negative_sign && *lconv->negative_sign) ?
+			lconv->negative_sign : "-";
+
+		max_item_size = Max(max_item_size, strlen(currency_symbol));
+		max_item_size = Max(max_item_size, strlen(decimal));
+		max_item_size = Max(max_item_size, strlen(thousands_sep));
+		max_item_size = Max(max_item_size, strlen(positive_sign));
+		max_item_size = Max(max_item_size, strlen(negative_sign));
+	}
+
+	return add_size(mul_size((Size) format_len, max_item_size),
+					 VARHDRSZ + 1);
+}
+
 /* ----------
  * Return pointer of last relevant number after decimal point
  *	12.0500 --> last relevant is '5'
@@ -6117,8 +6166,8 @@ do { \
 	int len = VARSIZE_ANY_EXHDR(fmt); \
 	if (len <= 0 || len >= (INT_MAX-VARHDRSZ)/NUM_MAX_ITEM_SIZ)		\
 		PG_RETURN_TEXT_P(cstring_to_text("")); \
-	result	= (text *) palloc0((len * NUM_MAX_ITEM_SIZ) + 1 + VARHDRSZ);	\
 	format	= NUM_cache(len, &Num, fmt, &shouldFree);		\
+	result	= (text *) palloc0(NUM_to_char_result_size(len, &Num)); \
 } while (0)
 
 /* ----------
