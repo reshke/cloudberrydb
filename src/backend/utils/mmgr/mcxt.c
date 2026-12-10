@@ -932,6 +932,9 @@ MemoryContextStatsInternal(MemoryContext context, int level,
 	MemoryContext child;
 	int			ichild;
 
+	/* Transaction nesting can make this recursive walk arbitrarily deep. */
+	check_stack_depth();
+
 	Assert(MemoryContextIsValid(context));
 
 	/* Examine the context itself */
