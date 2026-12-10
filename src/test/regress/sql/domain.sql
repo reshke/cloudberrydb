@@ -896,11 +896,16 @@ DECLARE
 BEGIN
 	EXECUTE 'CREATE DOMAIN domain_coerce_stack.a1 AS int4[]';
 	EXECUTE 'CREATE DOMAIN domain_coerce_stack.b1 AS int8[]';
+	EXECUTE 'CREATE DOMAIN domain_coerce_stack.e1 AS int4[]';
 	FOR i IN 2..400 LOOP
 		EXECUTE format('CREATE DOMAIN domain_coerce_stack.%I AS domain_coerce_stack.%I[]',
 					   'a' || i, 'a' || (i - 1));
 		EXECUTE format('CREATE DOMAIN domain_coerce_stack.%I AS domain_coerce_stack.%I[]',
 					   'b' || i, 'b' || (i - 1));
+	END LOOP;
+	FOR i IN 2..500 LOOP
+		EXECUTE format('CREATE DOMAIN domain_coerce_stack.%I AS domain_coerce_stack.%I[]',
+					   'e' || i, 'e' || (i - 1));
 	END LOOP;
 END
 $setup$;
@@ -915,11 +920,11 @@ BEGIN
 			RAISE NOTICE 'nested domain coercion stopped at the stack depth limit';
 	END;
 	BEGIN
-		EXECUTE 'SELECT ''{}''::domain_coerce_stack.a400 = ''{}''::domain_coerce_stack.a400';
+		EXECUTE 'SELECT ''{}''::domain_coerce_stack.e500 = ''{}''::domain_coerce_stack.e500';
 		RAISE EXCEPTION 'expected a stack depth error during nested domain equality';
 	EXCEPTION
 		WHEN statement_too_complex THEN
-			RAISE NOTICE 'nested domain equality stopped at the stack depth limit';
+			RAISE NOTICE 'fresh nested domain equality stopped at the stack depth limit';
 	END;
 END
 $test$;
