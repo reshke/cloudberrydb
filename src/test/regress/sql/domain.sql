@@ -888,7 +888,7 @@ $$;
 
 select * from test_func_bpchar('test');
 
--- Nested domain-over-array coercions must stop at the stack depth limit.
+-- Nested domain-over-array operations must stop at the stack depth limit.
 CREATE SCHEMA domain_coerce_stack;
 DO $setup$
 DECLARE
@@ -913,6 +913,13 @@ BEGIN
 	EXCEPTION
 		WHEN statement_too_complex THEN
 			RAISE NOTICE 'nested domain coercion stopped at the stack depth limit';
+	END;
+	BEGIN
+		EXECUTE 'SELECT ''{}''::domain_coerce_stack.a400 = ''{}''::domain_coerce_stack.a400';
+		RAISE EXCEPTION 'expected a stack depth error during nested domain equality';
+	EXCEPTION
+		WHEN statement_too_complex THEN
+			RAISE NOTICE 'nested domain equality stopped at the stack depth limit';
 	END;
 END
 $test$;

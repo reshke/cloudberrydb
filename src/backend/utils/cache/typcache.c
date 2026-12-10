@@ -59,6 +59,7 @@
 #include "commands/defrem.h"
 #include "executor/executor.h"
 #include "lib/dshash.h"
+#include "miscadmin.h"
 #include "optimizer/optimizer.h"
 #include "port/pg_bitutils.h"
 #include "storage/lwlock.h"
@@ -1450,6 +1451,9 @@ array_element_has_extended_hashing(TypeCacheEntry *typentry)
 static void
 cache_array_element_properties(TypeCacheEntry *typentry)
 {
+	/* Nested domains over arrays can make this recursively re-enter typcache. */
+	check_stack_depth();
+
 	Oid			elem_type = get_base_element_type(typentry->type_id);
 
 	if (OidIsValid(elem_type))
@@ -1512,6 +1516,9 @@ record_fields_have_extended_hashing(TypeCacheEntry *typentry)
 static void
 cache_record_field_properties(TypeCacheEntry *typentry)
 {
+	/* Composite fields can recursively request more type cache properties. */
+	check_stack_depth();
+
 	/*
 	 * For type RECORD, we can't really tell what will work, since we don't
 	 * have access here to the specific anonymous type.  Just assume that
