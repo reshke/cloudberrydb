@@ -993,7 +993,11 @@ appendonly_multi_insert(Relation relation, TupleTableSlot **slots, int ntuples,
 					Assert(insertDesc->nonCompressedData == NULL);
 					Assert(!AppendOnlyStorageWrite_IsBufferAllocated(&insertDesc->storageWrite));
 					setupNextWriteBlock(insertDesc);
-					itemPtr = VarBlockMakerGetNextItemPtr(&insertDesc->varBlockMaker, itemLen);
+					/*
+					 * Let the next outer-loop iteration insert this tuple through
+					 * appendonly_insert().  Reserving space here advances the
+					 * VarBlock maker without copying the tuple into that space.
+					 */
 					break;
 				}
 				else

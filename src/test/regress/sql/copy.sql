@@ -322,3 +322,12 @@ COPY parted_si(id, data) FROM :'filename';
 SELECT tableoid::regclass, id % 2 = 0 is_even, count(*) from parted_si GROUP BY 1, 2 ORDER BY 1;
 
 DROP TABLE parted_si;
+
+-- COPY into an AO row table must not reserve an unwritten row when a VarBlock
+-- reaches AOSmallContentHeader_MaxRowCount.
+CREATE TEMP TABLE ao_copy_rowcount_boundary(v varchar(20))
+  WITH (appendoptimized=true, orientation=row, blocksize=2097152, compresstype=none)
+  DISTRIBUTED RANDOMLY;
+COPY ao_copy_rowcount_boundary FROM PROGRAM 'seq 1 16384';
+SELECT count(*), count(DISTINCT v) FROM ao_copy_rowcount_boundary;
+DROP TABLE ao_copy_rowcount_boundary;
