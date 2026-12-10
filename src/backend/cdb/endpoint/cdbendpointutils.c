@@ -173,6 +173,17 @@ gp_wait_parallel_retrieve_cursor(PG_FUNCTION_ARGS)
 	}
 
 	estate = portal->queryDesc->estate;
+	/*
+	 * A previous wait may have reported a QE error and cleared the dispatcher
+	 * state before rethrowing it.  The caller can catch that error while the
+	 * portal remains open; do not pass the cleared state to the dispatcher.
+	 */
+	if (estate->dispatcherState == NULL)
+		ereport(ERROR,
+				(errcode(ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE),
+				 errmsg("parallel retrieve cursor \"%s\" has already failed",
+						cursorName)));
+
 	retVal = cdbdisp_checkDispatchAckMessage(estate->dispatcherState, ENDPOINT_FINISHED_ACK_MSG, timeout_sec);
 	SIMPLE_FAULT_INJECTOR("gp_wait_parallel_retrieve_cursor_after_udf");
 	check_parallel_retrieve_cursor_errors(estate);

@@ -53,12 +53,40 @@ insert into t1 select generate_series(1,100);
 
 -- Partially retrieve the endpoint, then quit the retrieve session. The QE
 -- reports an error to gp_wait_parallel_retrieve_cursor().
-1&: DO $$ DECLARE caught boolean := false; BEGIN BEGIN PERFORM gp_wait_parallel_retrieve_cursor('c7', -1); EXCEPTION WHEN OTHERS THEN caught := true; RAISE NOTICE 'caught expected parallel retrieve error'; END; IF NOT caught THEN RAISE EXCEPTION 'expected parallel retrieve error'; END IF; PERFORM set_config('test.prc_wait_caught', caught::text, true); END $$;
+1&: DO $$
+DECLARE
+  caught boolean := false;
+  repeat_wait_caught boolean := false;
+BEGIN
+  BEGIN
+    PERFORM gp_wait_parallel_retrieve_cursor('c7', -1);
+  EXCEPTION WHEN OTHERS THEN
+    caught := true;
+    RAISE NOTICE 'caught expected parallel retrieve error';
+  END;
+  IF NOT caught THEN
+    RAISE EXCEPTION 'expected parallel retrieve error';
+  END IF;
+
+  BEGIN
+    PERFORM gp_wait_parallel_retrieve_cursor('c7', 0);
+  EXCEPTION WHEN SQLSTATE '55000' THEN
+    repeat_wait_caught := true;
+    RAISE NOTICE 'caught expected repeated wait error';
+  END;
+  IF NOT repeat_wait_caught THEN
+    RAISE EXCEPTION 'expected repeated wait error';
+  END IF;
+
+  PERFORM set_config('test.prc_wait_caught', caught::text, true);
+END
+$$;
 0R: @pre_run 'set_endpoint_variable @ENDPOINT7' : RETRIEVE 1 FROM ENDPOINT "@ENDPOINT7";
 0Rq:
 
 -- Catching the error leaves the cursor portal alive but its dispatcher state
--- has been cleared. The periodic timeout handler must tolerate that state.
+-- has been cleared. A repeated wait should report an error, and the periodic
+-- timeout handler must tolerate the cleared state.
 1<:
 
 -- Wait for the periodic PRC timeout check while session 1 is idle.
