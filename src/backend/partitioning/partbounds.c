@@ -408,12 +408,13 @@ create_hash_bounds(PartitionBoundSpec **boundspecs, int nparts,
 	for (i = 0; i < nparts; i++)
 	{
 		int			modulus = hbounds[i].modulus;
-		int			remainder = hbounds[i].remainder;
+		int64		remainder = hbounds[i].remainder;
 
 		boundinfo->datums[i] = &boundDatums[i * 2];
 		boundinfo->datums[i][0] = Int32GetDatum(modulus);
 		boundinfo->datums[i][1] = Int32GetDatum(remainder);
 
+		/* Keep the repeated addition wide to avoid signed integer overflow. */
 		while (remainder < greatest_modulus)
 		{
 			/* overlap? */
