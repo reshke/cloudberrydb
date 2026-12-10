@@ -2215,3 +2215,55 @@ RESET SESSION AUTHORIZATION;
 REVOKE EXECUTE ON FUNCTION gp_add_master_standby(text, text, text) FROM regress_standby_user;
 REVOKE EXECUTE ON FUNCTION gp_add_master_standby(text, text, text, integer) FROM regress_standby_user;
 DROP ROLE regress_standby_user;
+
+-- Cascading grant-option revokes must stop on excessively deep ACL chains.
+-- Keep the setup SQL out of the expected output.
+\set ECHO none
+DO $setup_roles$
+DECLARE
+	i int;
+BEGIN
+	FOR i IN 0..1000 LOOP
+		EXECUTE format('CREATE ROLE acl_revoke_stack_%s', i);
+	END LOOP;
+END
+$setup_roles$;
+CREATE TABLE acl_revoke_stack_test (a int);
+GRANT SELECT ON acl_revoke_stack_test TO acl_revoke_stack_0 WITH GRANT OPTION;
+DO $setup_acl$
+DECLARE
+	i int;
+BEGIN
+	FOR i IN 0..999 LOOP
+		EXECUTE format('SET ROLE acl_revoke_stack_%s', i);
+		EXECUTE format('GRANT SELECT ON acl_revoke_stack_test TO acl_revoke_stack_%s WITH GRANT OPTION', i + 1);
+		EXECUTE 'RESET ROLE';
+	END LOOP;
+END
+$setup_acl$;
+SET max_stack_depth = '100kB';
+SET client_min_messages = notice;
+DO $test$
+BEGIN
+	BEGIN
+		EXECUTE 'REVOKE GRANT OPTION FOR SELECT ON acl_revoke_stack_test FROM acl_revoke_stack_0 CASCADE';
+		RAISE EXCEPTION 'expected a stack depth error during recursive ACL revocation';
+	EXCEPTION
+		WHEN statement_too_complex THEN
+			RAISE NOTICE 'recursive ACL revocation stopped at the stack depth limit';
+	END;
+END
+$test$;
+RESET client_min_messages;
+RESET max_stack_depth;
+DROP TABLE acl_revoke_stack_test;
+DO $cleanup_roles$
+DECLARE
+	i int;
+BEGIN
+	FOR i IN 0..1000 LOOP
+		EXECUTE format('DROP ROLE acl_revoke_stack_%s', i);
+	END LOOP;
+END
+$cleanup_roles$;
+\set ECHO all

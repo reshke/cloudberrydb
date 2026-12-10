@@ -3422,3 +3422,4 @@ RESET SESSION AUTHORIZATION;
 REVOKE EXECUTE ON FUNCTION gp_add_master_standby(text, text, text) FROM regress_standby_user;
 REVOKE EXECUTE ON FUNCTION gp_add_master_standby(text, text, text, integer) FROM regress_standby_user;
 DROP ROLE regress_standby_user;
+NOTICE:  recursive ACL revocation stopped at the stack depth limit

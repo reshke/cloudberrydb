@@ -1296,6 +1296,9 @@ recursive_revoke(Acl *acl,
 	int			i,
 				num;
 
+	/* Cascading grant-option revokes can recurse through long ACL chains. */
+	check_stack_depth();
+
 	check_acl(acl);
 
 	/* The owner can never truly lose grant options, so short-circuit */
