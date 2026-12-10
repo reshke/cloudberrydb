@@ -2932,7 +2932,7 @@ check_new_partition_bound(char *relname, Relation parent,
 				if (partdesc->nparts > 0)
 				{
 					int			greatest_modulus;
-					int			remainder;
+					int64		remainder;
 					int			offset;
 
 					/*
@@ -3039,6 +3039,11 @@ check_new_partition_bound(char *relname, Relation parent,
 							with = boundinfo->indexes[remainder];
 							break;
 						}
+						/*
+						 * The next remainder may exceed INT_MAX even though both
+						 * inputs are valid int values.  Keep it wide to avoid
+						 * wrapping back into the indexes array.
+						 */
 						remainder += spec->modulus;
 					} while (remainder < greatest_modulus);
 				}

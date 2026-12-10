@@ -501,6 +501,14 @@ CREATE TABLE fail_part PARTITION OF hash_parted2 FOR VALUES WITH (MODULUS 0, REM
 -- remainder must be greater than or equal to zero and less than modulus
 CREATE TABLE fail_part PARTITION OF hash_parted2 FOR VALUES WITH (MODULUS 8, REMAINDER 8);
 
+-- large hash partition moduli must not overflow while checking overlaps
+CREATE TABLE hash_parted_overflow (a int) PARTITION BY HASH (a);
+CREATE TABLE hash_parted_overflow_1 PARTITION OF hash_parted_overflow
+	FOR VALUES WITH (MODULUS 1000000, REMAINDER 0);
+CREATE TABLE hash_parted_overflow_2 PARTITION OF hash_parted_overflow
+	FOR VALUES WITH (MODULUS 2147000000, REMAINDER 1000999999);
+DROP TABLE hash_parted_overflow;
+
 -- check schema propagation from parent
 
 CREATE TABLE parted (
