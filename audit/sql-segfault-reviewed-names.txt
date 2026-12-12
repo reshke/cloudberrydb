@@ -344,3 +344,6 @@ server-core-aoco-multi-column-add-after-dropped-column-with-index-20000-rows-no-
 server-core-binary-copy-receive-fuzz-24-core-types-1165-inputs-single-segment-no-crash
 server-core-binary-copy-record-recv-dropped-attribute-111-inputs-no-crash
 server-core-copy-text-csv-parser-fuzz-480-inputs-no-crash
+server-core-sqlancer-aggregate-seed-202612122500-11764-queries-2threads-single-segment-no-crash
+server-core-aorow-dropped-columns-add-default-update-delete-vacuum-21000-rows-no-crash
+server-core-arrayexpr-nested-null-empty-dimension-lbound-cases-no-crash
