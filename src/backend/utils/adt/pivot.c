@@ -280,6 +280,11 @@ static Datum oid_pivot_accum(FunctionCallInfo fcinfo, Oid type)
 				Assert(false);
 		}
 		nelem = ARR_DIMS(labels)[0];
+		if ((Size) nelem >
+			(MaxAllocSize - ARR_OVERHEAD_NONULLS(1)) / (Size) elsize)
+			ereport(ERROR,
+					(errcode(ERRCODE_PROGRAM_LIMIT_EXCEEDED),
+					 errmsg("pivot_accum: state array is too large")));
 		size = nelem * elsize + ARR_OVERHEAD_NONULLS(1);
 		data = (ArrayType *) palloc(size);
 		SET_VARSIZE(data, size);
