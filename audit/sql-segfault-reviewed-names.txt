@@ -350,3 +350,5 @@ server-core-arrayexpr-nested-null-empty-dimension-lbound-cases-no-crash
 server-core-sqlancer-where-seed-202612122600-18537-queries-2threads-single-segment-no-crash
 server-core-array-recv-ReadArrayBinary-207-structured-malformed-binary-inputs-no-crash
 server-core-cached-plans-table-composite-and-partition-ddl-invalidation-no-crash
+server-core-sqlancer-having-seed-202612122610-1754-queries-2threads-single-segment-no-crash
+server-core-array-in-text-copy-parser-320-inputs-int4-text-no-crash
