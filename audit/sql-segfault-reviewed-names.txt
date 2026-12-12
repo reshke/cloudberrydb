@@ -338,3 +338,6 @@ server-core-aoco-expression-partial-index-second-index-after-dropped-leading-col
 server-core-sqlancer-query-partitioning-seed-202612122200-17077-queries-4threads-single-segment-no-crash
 server-core-sqlancer-pqs-seed-202612122220-22233-queries-4threads-single-segment-no-crash
 server-core-sqlancer-dqp-seed-202612122235-7981-queries-4threads-single-segment-no-crash
+server-core-sqlancer-fuzzer-seed-202612122250-256543-queries-4threads-single-segment-no-crash
+server-core-aoco-drop-column-index-add-defaults-and-rewrite-type-20000-rows-no-crash
+server-core-aoco-multi-column-add-after-dropped-column-with-index-20000-rows-no-crash
