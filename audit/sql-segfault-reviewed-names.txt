@@ -322,3 +322,7 @@ server-core-cdb-300-values-leftdeep-join-no-crash
 server-core-cdb-1000-values-join-planner-sigkill-not-segfault
 server-core-materialized-cte-chain-1500-utility-no-crash
 server-core-cdb-pathlocus-system-attribute-reachability-refuted
+server-core-cdb-ctid-subquery-cte-one-segment-no-crash
+server-core-cdb-insert-after-dropped-leading-column-one-segment-no-crash
+server-core-cdb-zero-column-distributed-table-default-insert-one-segment-no-crash
+server-core-cdb-50-qe-errors-caught-in-plpgsql-subtransactions-no-crash
