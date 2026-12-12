@@ -355,3 +355,4 @@ server-core-array-in-text-copy-parser-320-inputs-int4-text-no-crash
 server-core-sqlancer-norec-seed-202612122930-29341-queries-2threads-single-segment-no-crash
 server-core-multirange-text-input-quoted-escaped-10000-deterministic-casts-no-crash
 server-core-multirange-binary-copy-recv-459-int4multirange-records-no-crash
+server-core-sqlancer-query-partitioning-seed-202612123100-18864-queries-2threads-three-segment-mpp-no-crash
