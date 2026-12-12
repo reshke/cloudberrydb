@@ -315,3 +315,9 @@ server-core-jsonpath-2000-nested-predicate-operators-no-crash
 server-core-empty-nested-array-3000-stack-error-7000-parser-memory-error-no-sigsegv
 server-core-partial-index-1250-alternating-predicate-terms-bounded-no-sigsegv
 server-core-plpgsql-nested-empty-blocks-7000-execute-10000-parser-memory-error-no-sigsegv
+server-core-cdb-deep-limit-plan-1200-two-segment-no-crash-plan-depth-1204
+server-core-cdb-deep-limit-plan-1800-parser-memory-error-before-planning
+server-core-cdb-deep-offset-chain-1200-collapsed-plan-depth-4
+server-core-cdb-300-values-leftdeep-join-no-crash
+server-core-cdb-1000-values-join-planner-sigkill-not-segfault
+server-core-materialized-cte-chain-1500-utility-no-crash
