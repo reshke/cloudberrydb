@@ -284,3 +284,4 @@ server-core-xmltable-libxml-lifetime-review
 server-core-regexp-replace-empty-match-index-review
 server-core-cdb-grouping-sets-multi-dqa-repro-check
 server-core-ao-bufferedread-index-fetch-two-segment-sql-repro
+server-core-cdb-setop-zero-column-motion-repro
