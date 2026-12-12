@@ -329,3 +329,7 @@ server-core-cdb-50-qe-errors-caught-in-plpgsql-subtransactions-no-crash
 server-core-recursive-composite-array-self-reference-rejected-record-io-stack-guarded
 server-core-formatting-to-number-typmod-shift-overflow-large-format-checked-no-segfault
 server-core-formatting-datetime-extreme-julian-century-isoweek-no-segfault
+server-core-cdb-runtime-filter-dropped-leading-columns-distributed-join-mpp-no-crash
+server-core-cdbpathlocus-distributed-count-dropped-leading-columns-real-mpp-no-crash
+server-core-cdb-grouping-sets-reordered-duplicates-multi-dqa-mpp-no-crash
+server-core-partitioned-nested-row-movement-update-merge-mpp-no-crash
