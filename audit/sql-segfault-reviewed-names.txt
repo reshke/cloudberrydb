@@ -297,3 +297,9 @@ server-core-aoco-all-columns-dropped-count-analyze-no-segfault
 server-core-sql-visible-nonstrict-pg-catalog-c-functions-all-extension-backed
 server-core-deep-partitioned-create-trigger-4000-stack-error-no-crash
 server-core-complex-power-int-min-negative-exponent-underflow-no-crash
+server-core-tsquery-cleanup-calcstrlen-prior-stack-checked-walk-review
+server-core-ts-stat-degenerate-tree-output-tailcall-optimized-review
+server-core-cdb-800-cross-join-planner-sigkill-not-segfault
+server-core-cdb-400-nested-subquery-plan-health-no-crash
+server-core-cdb-400-partition-chain-flattened-append-health-no-crash
+server-core-cdb-600-lateral-nested-loop-plan-health-no-crash
