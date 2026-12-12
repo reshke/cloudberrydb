@@ -303,3 +303,10 @@ server-core-cdb-800-cross-join-planner-sigkill-not-segfault
 server-core-cdb-400-nested-subquery-plan-health-no-crash
 server-core-cdb-400-partition-chain-flattened-append-health-no-crash
 server-core-cdb-600-lateral-nested-loop-plan-health-no-crash
+server-core-deep-nested-grouping-sets-6000-parser-memory-error-no-segfault
+server-core-create-matview-1400-nested-joins-success-1800-stack-error-no-segfault
+server-core-regex-3000-nested-captures-success-no-segfault
+server-core-binary-copy-714-builtin-types-9996-malformed-payloads-no-crash
+server-core-partprune-3000-deep-same-op-disjunction-no-crash
+server-core-partprune-2000-alternating-and-or-stack-error-no-crash
+server-core-1325-immutable-builtin-c-functions-edge-arguments-no-crash
