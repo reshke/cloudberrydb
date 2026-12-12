@@ -286,3 +286,5 @@ server-core-cdb-grouping-sets-multi-dqa-repro-check
 server-core-ao-bufferedread-index-fetch-two-segment-sql-repro
 server-core-cdb-setop-zero-column-motion-repro
 server-core-cdb-shareinput-cross-slice-cte-repro
+server-core-cdb-grouping-sets-multi-dqa-two-segment-no-crash
+server-core-cdb-motion-record-and-record-array-remap-two-segment-no-crash
