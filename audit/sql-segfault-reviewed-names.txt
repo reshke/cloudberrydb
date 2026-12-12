@@ -328,3 +328,4 @@ server-core-cdb-zero-column-distributed-table-default-insert-one-segment-no-cras
 server-core-cdb-50-qe-errors-caught-in-plpgsql-subtransactions-no-crash
 server-core-recursive-composite-array-self-reference-rejected-record-io-stack-guarded
 server-core-formatting-to-number-typmod-shift-overflow-large-format-checked-no-segfault
+server-core-formatting-datetime-extreme-julian-century-isoweek-no-segfault
