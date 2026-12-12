@@ -333,3 +333,5 @@ server-core-cdb-runtime-filter-dropped-leading-columns-distributed-join-mpp-no-c
 server-core-cdbpathlocus-distributed-count-dropped-leading-columns-real-mpp-no-crash
 server-core-cdb-grouping-sets-reordered-duplicates-multi-dqa-mpp-no-crash
 server-core-partitioned-nested-row-movement-update-merge-mpp-no-crash
+server-core-cdb-runtime-filter-nested-hashjoin-sparse-dropped-columns-explain-analyze-no-crash
+server-core-aoco-expression-partial-index-second-index-after-dropped-leading-column-no-crash
