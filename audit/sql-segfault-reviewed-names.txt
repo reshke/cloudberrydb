@@ -363,3 +363,8 @@ server-core-geo-point-lseg-path-box-polygon-circle-text-input-fuzz-2040-cases-no
 server-core-tsquery-binary-copy-random-operator-tree-1000-cases-no-crash
 server-core-tsvector-binary-copy-recv-and-concat-1000-cases-no-crash
 server-core-jsonb-nested-pretty-stripnulls-set-depth-1800-no-crash
+server-core-sqlancer-pqs-seed-202612130400-18252-queries-4threads-three-segment-mpp-no-crash
+server-core-tsquery-tsvector-binary-copy-1000-rows-three-segment-distributed-scan-rank-no-crash
+server-core-jsonpath-input-and-evaluation-fuzz-1244-paths-249-valid-three-segment-mpp-no-crash
+server-core-spgist-point-extreme-floats-2008-rows-three-segment-index-and-knn-no-crash
+server-core-tsquery-deep-not-and-phrase-depth-4000-controlled-stack-error-no-crash
