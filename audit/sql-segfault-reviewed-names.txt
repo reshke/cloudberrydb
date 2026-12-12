@@ -368,3 +368,5 @@ server-core-tsquery-tsvector-binary-copy-1000-rows-three-segment-distributed-sca
 server-core-jsonpath-input-and-evaluation-fuzz-1244-paths-249-valid-three-segment-mpp-no-crash
 server-core-spgist-point-extreme-floats-2008-rows-three-segment-index-and-knn-no-crash
 server-core-tsquery-deep-not-and-phrase-depth-4000-controlled-stack-error-no-crash
+server-core-numeric-binary-recv-1002-extreme-weight-scale-sign-max-digits-three-segment-controlled-errors-no-crash
+server-core-array-agg-and-string-agg-partial-aggregate-20000-rows-three-segment-no-crash
