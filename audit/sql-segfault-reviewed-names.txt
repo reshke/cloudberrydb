@@ -321,3 +321,4 @@ server-core-cdb-deep-offset-chain-1200-collapsed-plan-depth-4
 server-core-cdb-300-values-leftdeep-join-no-crash
 server-core-cdb-1000-values-join-planner-sigkill-not-segfault
 server-core-materialized-cte-chain-1500-utility-no-crash
+server-core-cdb-pathlocus-system-attribute-reachability-refuted
