@@ -310,3 +310,7 @@ server-core-binary-copy-714-builtin-types-9996-malformed-payloads-no-crash
 server-core-partprune-3000-deep-same-op-disjunction-no-crash
 server-core-partprune-2000-alternating-and-or-stack-error-no-crash
 server-core-1325-immutable-builtin-c-functions-edge-arguments-no-crash
+server-core-jsonb-4000-level-nesting-xml-libxml-depth-rejection-no-crash
+server-core-jsonpath-2000-nested-predicate-operators-no-crash
+server-core-empty-nested-array-3000-stack-error-7000-parser-memory-error-no-sigsegv
+server-core-partial-index-1250-alternating-predicate-terms-bounded-no-sigsegv
