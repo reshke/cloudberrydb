@@ -292,3 +292,5 @@ server-core-cdb-motion-chunked-wide-varlena-record-array-two-segment-no-crash
 server-core-cdb-ao-varblock-2byte-to-3byte-offset-6000-row-sql-no-crash
 server-core-cdb-3000-nested-view-chain-vmem-abort-not-segfault
 server-core-cdb-binary-node-serializer-nested-abs-depth-4096-success-6144-parser-memory-error-no-segfault
+server-core-aoco-zero-attribute-table-insert-count-error-no-segfault
+server-core-aoco-all-columns-dropped-count-analyze-no-segfault
