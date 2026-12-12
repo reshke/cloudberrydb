@@ -1187,6 +1187,27 @@ DROP TABLE plt1_adv;
 DROP TABLE plt2_adv;
 DROP TABLE plt3_adv;
 
+-- Re-merging list partitions in a FULL JOIN must leave dense indexes for a
+-- subsequent partitionwise join.
+CREATE TABLE pw_remerge_a (k int) PARTITION BY LIST (k);
+CREATE TABLE pw_remerge_a_13 PARTITION OF pw_remerge_a FOR VALUES IN (1, 3);
+CREATE TABLE pw_remerge_a_4 PARTITION OF pw_remerge_a FOR VALUES IN (4);
+
+CREATE TABLE pw_remerge_b (k int) PARTITION BY LIST (k);
+CREATE TABLE pw_remerge_b_23 PARTITION OF pw_remerge_b FOR VALUES IN (2, 3);
+CREATE TABLE pw_remerge_b_4 PARTITION OF pw_remerge_b FOR VALUES IN (4);
+
+CREATE TABLE pw_remerge_c (k int) PARTITION BY LIST (k);
+CREATE TABLE pw_remerge_c_123 PARTITION OF pw_remerge_c FOR VALUES IN (1, 2, 3);
+CREATE TABLE pw_remerge_c_4 PARTITION OF pw_remerge_c FOR VALUES IN (4);
+
+SELECT count(*) FROM pw_remerge_a FULL JOIN pw_remerge_b USING (k)
+JOIN pw_remerge_c USING (k);
+
+DROP TABLE pw_remerge_a;
+DROP TABLE pw_remerge_b;
+DROP TABLE pw_remerge_c;
+
 
 -- Tests for multi-level partitioned tables
 CREATE TABLE alpha (a double precision, b int, c text) PARTITION BY RANGE (a);

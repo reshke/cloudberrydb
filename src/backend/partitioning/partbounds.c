@@ -164,9 +164,10 @@ static void merge_default_partitions(PartitionMap *outer_map,
 									 int *default_index);
 static int	merge_partition_with_dummy(PartitionMap *map, int index,
 									   int *next_index);
-static void fix_merged_indexes(PartitionMap *outer_map,
-							   PartitionMap *inner_map,
-							   int nmerged, List *merged_indexes);
+static int	fix_merged_indexes(PartitionMap *outer_map,
+							  PartitionMap *inner_map,
+							  int nmerged, List *merged_indexes,
+							  int *null_index, int *default_index);
 static void generate_matching_part_pairs(RelOptInfo *outer_rel,
 										 RelOptInfo *inner_rel,
 										 PartitionMap *outer_map,
@@ -1451,8 +1452,9 @@ merge_list_bounds(FmgrInfo *partsupfunc, Oid *partcollation,
 		if (outer_map.did_remapping || inner_map.did_remapping)
 		{
 			Assert(jointype == JOIN_FULL);
-			fix_merged_indexes(&outer_map, &inner_map,
-							   next_index, merged_indexes);
+			next_index = fix_merged_indexes(&outer_map, &inner_map,
+										 next_index, merged_indexes,
+										 &null_index, &default_index);
 		}
 
 		/* Use maps to match partitions from inputs. */
@@ -2380,15 +2382,17 @@ merge_partition_with_dummy(PartitionMap *map, int index, int *next_index)
 
 /*
  * fix_merged_indexes
- *		Adjust merged indexes of re-merged partitions
+ *		Adjust and compact merged indexes after re-merging partitions
  */
-static void
+static int
 fix_merged_indexes(PartitionMap *outer_map, PartitionMap *inner_map,
-				   int nmerged, List *merged_indexes)
+				   int nmerged, List *merged_indexes,
+				   int *null_index, int *default_index)
 {
 	int		   *new_indexes;
 	int			merged_index;
 	int			i;
+	int			next_index = 0;
 	ListCell   *lc;
 
 	Assert(nmerged > 0);
@@ -2426,7 +2430,59 @@ fix_merged_indexes(PartitionMap *outer_map, PartitionMap *inner_map,
 			lfirst_int(lc) = new_indexes[merged_index];
 	}
 
+	/*
+	 * Re-merging two partitions can leave an unused index behind.  Compact
+	 * the remaining indexes so they fit the partition-pair arrays and the
+	 * number of partitions in the join relation.
+	 */
+	for (i = 0; i < nmerged; i++)
+		new_indexes[i] = -1;
+	foreach(lc, merged_indexes)
+		new_indexes[lfirst_int(lc)] = 0;
+	for (i = 0; i < outer_map->nparts; i++)
+	{
+		merged_index = outer_map->merged_indexes[i];
+		if (merged_index >= 0)
+			new_indexes[merged_index] = 0;
+	}
+	for (i = 0; i < inner_map->nparts; i++)
+	{
+		merged_index = inner_map->merged_indexes[i];
+		if (merged_index >= 0)
+			new_indexes[merged_index] = 0;
+	}
+	if (*null_index >= 0)
+		new_indexes[*null_index] = 0;
+	if (*default_index >= 0)
+		new_indexes[*default_index] = 0;
+	for (i = 0; i < nmerged; i++)
+		if (new_indexes[i] >= 0)
+			new_indexes[i] = next_index++;
+
+	foreach(lc, merged_indexes)
+	{
+		merged_index = lfirst_int(lc);
+		lfirst_int(lc) = new_indexes[merged_index];
+	}
+	for (i = 0; i < outer_map->nparts; i++)
+	{
+		merged_index = outer_map->merged_indexes[i];
+		if (merged_index >= 0)
+			outer_map->merged_indexes[i] = new_indexes[merged_index];
+	}
+	for (i = 0; i < inner_map->nparts; i++)
+	{
+		merged_index = inner_map->merged_indexes[i];
+		if (merged_index >= 0)
+			inner_map->merged_indexes[i] = new_indexes[merged_index];
+	}
+	if (*null_index >= 0)
+		*null_index = new_indexes[*null_index];
+	if (*default_index >= 0)
+		*default_index = new_indexes[*default_index];
+
 	pfree(new_indexes);
+	return next_index;
 }
 
 /*
