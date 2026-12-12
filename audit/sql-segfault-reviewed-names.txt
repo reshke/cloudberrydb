@@ -281,3 +281,5 @@ server-core-xlogreader-reset-callback-lifetime
 server-core-xlogutils-and-md-segment-bounds-review
 server-core-xmlserialize-libxml-cleanup-review
 server-core-xmltable-libxml-lifetime-review
+server-core-regexp-replace-empty-match-index-review
+server-core-cdb-grouping-sets-multi-dqa-repro-check
