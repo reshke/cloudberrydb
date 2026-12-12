@@ -342,3 +342,4 @@ server-core-sqlancer-fuzzer-seed-202612122250-256543-queries-4threads-single-seg
 server-core-aoco-drop-column-index-add-defaults-and-rewrite-type-20000-rows-no-crash
 server-core-aoco-multi-column-add-after-dropped-column-with-index-20000-rows-no-crash
 server-core-binary-copy-receive-fuzz-24-core-types-1165-inputs-single-segment-no-crash
+server-core-binary-copy-record-recv-dropped-attribute-111-inputs-no-crash
