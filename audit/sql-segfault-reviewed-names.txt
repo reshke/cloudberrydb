@@ -336,3 +336,4 @@ server-core-partitioned-nested-row-movement-update-merge-mpp-no-crash
 server-core-cdb-runtime-filter-nested-hashjoin-sparse-dropped-columns-explain-analyze-no-crash
 server-core-aoco-expression-partial-index-second-index-after-dropped-leading-column-no-crash
 server-core-sqlancer-query-partitioning-seed-202612122200-17077-queries-4threads-single-segment-no-crash
+server-core-sqlancer-pqs-seed-202612122220-22233-queries-4threads-single-segment-no-crash
