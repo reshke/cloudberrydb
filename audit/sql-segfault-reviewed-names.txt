@@ -294,3 +294,6 @@ server-core-cdb-3000-nested-view-chain-vmem-abort-not-segfault
 server-core-cdb-binary-node-serializer-nested-abs-depth-4096-success-6144-parser-memory-error-no-segfault
 server-core-aoco-zero-attribute-table-insert-count-error-no-segfault
 server-core-aoco-all-columns-dropped-count-analyze-no-segfault
+server-core-sql-visible-nonstrict-pg-catalog-c-functions-all-extension-backed
+server-core-deep-partitioned-create-trigger-4000-stack-error-no-crash
+server-core-complex-power-int-min-negative-exponent-underflow-no-crash
