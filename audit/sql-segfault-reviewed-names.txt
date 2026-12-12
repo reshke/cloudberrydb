@@ -370,3 +370,6 @@ server-core-spgist-point-extreme-floats-2008-rows-three-segment-index-and-knn-no
 server-core-tsquery-deep-not-and-phrase-depth-4000-controlled-stack-error-no-crash
 server-core-numeric-binary-recv-1002-extreme-weight-scale-sign-max-digits-three-segment-controlled-errors-no-crash
 server-core-array-agg-and-string-agg-partial-aggregate-20000-rows-three-segment-no-crash
+server-core-sqlancer-norec-seed-202612130600-37315-queries-4threads-three-segment-mpp-expression-depth6-strings100-no-crash
+server-core-ts-stat-sorted-6000-lexeme-trees-ascending-descending-no-crash
+server-core-array-intmin-lower-bound-index-search-mutation-sampling-no-crash
