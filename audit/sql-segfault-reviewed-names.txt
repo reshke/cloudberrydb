@@ -382,3 +382,6 @@ server-core-network-type-text-input-1200-strings-five-types-three-segment-no-cra
 server-core-json-jsonb-text-input-2200-documents-two-types-three-segment-no-crash
 server-core-sqlancer-cloudberry-groupby-deep-partial-47611-queries-no-crash
 server-core-sqlancer-cloudberry-groupby-qpg-incompatible-oracle-harness-invalid
+server-core-formatting-to_number-to_char-2200-input-format-pairs-three-segment-no-crash
+server-core-regex-seven-api-1200-string-pattern-cases-three-segment-no-crash
+server-core-tsquery-text-seven-api-1500-strings-three-segment-no-crash
