@@ -1,0 +1,17 @@
+2026-12-13 18:51:46.995478 MSK,,,p5,th1037478272,,,,0,,,seg-1,,,,,"LOG","00000","database system was interrupted; last known up at 2026-12-13 18:50:37 MSK",,,,,,,,"StartupXLOG","xlog.c",5396,
+2026-12-13 18:51:46.995648 MSK,,,p5,th1037478272,,,,0,,,seg-1,,,,,"LOG","00000","Synchronization of the wal directory starts.",,,,,,,,"SyncAllXLogFiles","fd.c",3677,
+2026-12-13 18:51:46.997201 MSK,,,p5,th1037478272,,,,0,,,seg-1,,,,,"LOG","00000","synchronization of the wal directory finishes.",,,,,,,,"SyncAllXLogFiles","fd.c",3679,
+2026-12-13 18:51:46.997357 MSK,,,p5,th1037478272,,,,0,,,seg-1,,,,,"LOG","00000","database system was not properly shut down; automatic recovery in progress",,,,,,,,"InitWalRecovery","xlogrecovery.c",943,
+2026-12-13 18:51:46.998478 MSK,,,p5,th1037478272,,,,0,,,seg-1,,,,,"LOG","00000","redo starts at 0/4949A750",,,,,,,,"PerformWalRecovery","xlogrecovery.c",1760,
+2026-12-13 18:51:47.006647 MSK,,,p5,th1037478272,,,,0,,,seg-1,,,,,"LOG","00000","invalid record length at 0/496E8BE0: expected at least 24, got 0",,,,,,,,"ReadRecord","xlogrecovery.c",3249,
+2026-12-13 18:51:47.006769 MSK,,,p5,th1037478272,,,,0,,,seg-1,,,,,"LOG","00000","redo done at 0/496E8BB0 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s",,,,,,,,"PerformWalRecovery","xlogrecovery.c",1906,
+2026-12-13 18:51:47.008909 MSK,,,p5,th1037478272,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint starting: end-of-recovery immediate wait",,,,,,,,"LogCheckpointStart","xlog.c",6678,
+2026-12-13 18:51:47.014613 MSK,,,p5,th1037478272,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 24 buffers (0.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.002 s, total=0.007 s; sync files=19, longest=0.001 s, average=0.001 s; distance=2361 kB, estimate=2361 kB; lsn=0/496E8BE0, redo lsn=0/496E8BE0",,,,,,,,"LogCheckpointEnd","xlog.c",6767,
+
+PostgreSQL stand-alone backend 16.9
+backend> 2026-12-13 18:51:47.021662 MSK,,,p5,th1037478272,,,,0,,cmd1,seg-1,,,,sx1,"ERROR","42P07","relation ""n_attach"" already exists",,,,,,"CREATE TABLE n_attach (k int);
+",,"heap_create_with_catalog","heap.c",1534,
+2026-12-13 18:51:47.021784 MSK,,,p5,th1037478272,,,,0,,cmd1,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: CREATE TABLE n_attach (k int);
+",,,,,,"CREATE TABLE n_attach (k int);
+",,"elog_exception_statement","elog.c",2331,
+backend>

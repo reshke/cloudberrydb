@@ -1,0 +1,34 @@
+
+PostgreSQL stand-alone backend 16.9
+backend> backend> 2026-12-13 18:50:37.934681 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV depth=1 relation=n_attach kind=r sp=0x7ffe9662da40",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23302,
+2026-12-13 18:50:37.934923 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV root implication=0",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23311,
+2026-12-13 18:50:37.935185 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV depth=1 relation=n1 kind=p sp=0x7ffe9662da40",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23302,
+2026-12-13 18:50:37.935376 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV root implication=0",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23311,
+2026-12-13 18:50:37.935646 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV depth=2 relation=n2 kind=p sp=0x7ffe9662d9f0",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23302,
+2026-12-13 18:50:37.935939 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV depth=3 relation=n3 kind=p sp=0x7ffe9662d9a0",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23302,
+2026-12-13 18:50:38.913911 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV depth=10000 relation=k4997 kind=p sp=0x7ffe9656a590",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23302,
+2026-12-13 18:50:39.897424 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV depth=20000 relation=k14997 kind=p sp=0x7ffe964a7090",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23302,
+2026-12-13 18:50:40.894480 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV depth=30000 relation=k24997 kind=p sp=0x7ffe963e3b90",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23302,
+2026-12-13 18:50:41.896041 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV depth=40000 relation=k34997 kind=p sp=0x7ffe96320690",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23302,
+2026-12-13 18:50:42.877331 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV depth=50000 relation=k44997 kind=p sp=0x7ffe9625d190",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23302,
+2026-12-13 18:50:43.837380 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV depth=60000 relation=k54997 kind=p sp=0x7ffe96199c90",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23302,
+2026-12-13 18:50:44.839036 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV depth=70000 relation=k64997 kind=p sp=0x7ffe960d6790",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23302,
+2026-12-13 18:50:45.828555 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV depth=80000 relation=k74997 kind=p sp=0x7ffe96013290",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23302,
+2026-12-13 18:50:46.801407 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV depth=90000 relation=k84997 kind=p sp=0x7ffe95f4fd90",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23302,
+2026-12-13 18:50:47.779124 MSK,,,p5,th1491659136,,,,1027,,cmd2,seg-1,,,x1027,sx1,"LOG","00000","QPCV depth=100000 relation=k94997 kind=p sp=0x7ffe95e8c890",,,,,,"ALTER TABLE n0 ATTACH PARTITION n_attach FOR VALUES FROM (3000) TO (3001);
+",,"QueuePartitionConstraintValidation","tablecmds.c",23302,
