@@ -436,3 +436,4 @@ server-core-parser-markRelsAsNulledBy-1000-deep-right-nested-left-join-explain-c
 server-core-cdb-correlated-subplan-motion-chain-100-levels-executes-no-crash-1000-levels-vmem-error-or-timeout-runaway-cleaner-cassert-sigabrt-not-sigsegv
 server-core-partition-trigger-rename-recursion-5000-utility-mode-no-crash-44000-stack-depth-limit-exceeded-no-sigsegv-50000-hit-max-locks-before-rename
 server-core-partition-prune-steps-deep-alternating-and-or-1000-no-crash-5000-parser-memory-exhausted-before-planner
+server-core-execsettuplebound-nested-union-limit-1000-optimizer-off-backend-sigkill-during-planning-no-sigsegv
