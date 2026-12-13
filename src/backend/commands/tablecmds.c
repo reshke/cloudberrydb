@@ -23292,6 +23292,9 @@ QueuePartitionConstraintValidation(List **wqueue, Relation scanrel,
 								   List *partConstraint,
 								   bool validate_default)
 {
+	/* This function recurses once for each partitioned descendant. */
+	check_stack_depth();
+
 	/*
 	 * Based on the table's existing constraints, determine whether or not we
 	 * may skip scanning the table.

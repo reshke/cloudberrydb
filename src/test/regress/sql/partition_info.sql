@@ -155,3 +155,45 @@ BEGIN
 END
 $$;
 DROP SCHEMA partition_index_stack;
+
+-- Recursive default-partition constraint validation must stop before
+-- exhausting the backend stack.
+CREATE SCHEMA partition_attach_stack;
+CREATE TABLE partition_attach_stack.t0 (a int) PARTITION BY RANGE (a);
+CREATE TABLE partition_attach_stack.existing PARTITION OF partition_attach_stack.t0
+  FOR VALUES FROM (10) TO (11);
+DO $setup$
+DECLARE
+	i int;
+BEGIN
+	FOR i IN 1..2000 LOOP
+		IF i < 2000 THEN
+			EXECUTE format(
+				'CREATE TABLE partition_attach_stack.t%s '
+				'PARTITION OF partition_attach_stack.t%s DEFAULT '
+				'PARTITION BY RANGE (a)', i, i - 1);
+		ELSE
+			EXECUTE format(
+				'CREATE TABLE partition_attach_stack.t%s '
+				'PARTITION OF partition_attach_stack.t%s DEFAULT', i, i - 1);
+		END IF;
+	END LOOP;
+END
+$setup$;
+CREATE TABLE partition_attach_stack.to_attach (a int);
+SET client_min_messages = error;
+SET max_stack_depth = '100kB';
+DO $test$
+BEGIN
+	BEGIN
+		EXECUTE 'ALTER TABLE partition_attach_stack.t0 ATTACH PARTITION partition_attach_stack.to_attach FOR VALUES FROM (3000) TO (3001)';
+		RAISE EXCEPTION 'expected stack depth error while validating a default partition';
+	EXCEPTION
+		WHEN statement_too_complex THEN
+			NULL;
+	END;
+END
+$test$;
+RESET max_stack_depth;
+DROP SCHEMA partition_attach_stack CASCADE;
+RESET client_min_messages;

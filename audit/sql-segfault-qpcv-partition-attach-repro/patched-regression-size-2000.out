@@ -1,0 +1,14 @@
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+DO
+CREATE TABLE
+SET
+ERROR:  stack depth limit exceeded
+HINT:  Increase the configuration parameter "max_stack_depth" (currently 100kB), after ensuring the platform's stack depth limit is adequate.
+RESET
+NOTICE:  drop cascades to 2 other objects
+DETAIL:  drop cascades to table qpcv_attach_stack.t0
+drop cascades to table qpcv_attach_stack.to_attach
+DROP SCHEMA
+psql_exit=0
