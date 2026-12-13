@@ -447,3 +447,6 @@ server-core-jsonb-path-ops-execute-jsp-gin-node-30000-left-deep-and-query-gin-in
 server-core-isAssignmentIndirectionExpr-array-of-100-nested-domain-element-update-no-crash
 server-core-geo-ops-text-input-point-line-lseg-box-path-polygon-circle-198-values-per-type-1386-input-checks-no-crash
 server-core-executils-flatten_logic_exprs-mpp-prefetch-subplan-2000-deep-bool-tree-no-crash-2500-parser-memory-error
+server-core-geo-binary-copy-recv-245-cases-point-line-lseg-box-circle-path-polygon-no-crash
+server-core-complex-power-intmin-negative-exponent-controlled-underflow-error-rechecked-no-crash
+server-core-resourceowner-nested-savepoint-commit-80000-success-140000-cancelled-after-10m-no-sigsegv-observed
