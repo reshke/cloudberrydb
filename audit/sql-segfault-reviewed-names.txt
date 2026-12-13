@@ -439,3 +439,5 @@ server-core-partition-prune-steps-deep-alternating-and-or-1000-no-crash-5000-par
 server-core-execsettuplebound-nested-union-limit-1000-optimizer-off-backend-sigkill-during-planning-no-sigsegv
 server-core-bitmap-index-read-words-100k-alternating-values-multipage-single-and-or-scans-two-segment-no-crash
 server-core-ts-stat-sorted-100000-lexeme-degenerate-tree-no-crash-25s
+server-core-rewrite-firerirrules-8000-view-chain-select-vmem-cancel-7.4gb-no-sigsegv
+server-core-partition-trigger-disable-15000-chain-inconclusive-trigger-create-dtxrecovery-timeout
