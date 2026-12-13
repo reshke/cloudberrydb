@@ -1,0 +1,63 @@
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+2026-12-13 19:36:45.395465 MSK,,,p1613437,th-197604992,,,,0,,,seg-1,,,,,"LOG","00000","database system was interrupted; last known up at 2026-12-13 19:34:09 MSK",,,,,,,,"StartupXLOG","xlog.c",5396,
+2026-12-13 19:36:45.396024 MSK,,,p1613437,th-197604992,,,,0,,,seg-1,,,,,"LOG","00000","Synchronization of the wal directory starts.",,,,,,,,"SyncAllXLogFiles","fd.c",3677,
+2026-12-13 19:36:45.397465 MSK,,,p1613437,th-197604992,,,,0,,,seg-1,,,,,"LOG","00000","synchronization of the wal directory finishes.",,,,,,,,"SyncAllXLogFiles","fd.c",3679,
+2026-12-13 19:36:45.398200 MSK,,,p1613437,th-197604992,,,,0,,,seg-1,,,,,"LOG","00000","database system was not properly shut down; automatic recovery in progress",,,,,,,,"InitWalRecovery","xlogrecovery.c",943,
+2026-12-13 19:36:45.404649 MSK,,,p1613437,th-197604992,,,,0,,,seg-1,,,,,"LOG","00000","redo starts at 0/52A26E68",,,,,,,,"PerformWalRecovery","xlogrecovery.c",1760,
+2026-12-13 19:36:45.835840 MSK,,,p1613437,th-197604992,,,,0,,,seg-1,,,,,"LOG","00000","unexpected pageaddr 0/2D0E8000 in WAL segment 000000010000000000000015, LSN 0/550E8000, offset 17727488",,,,,,,,"ReadRecord","xlogrecovery.c",3249,
+2026-12-13 19:36:45.836014 MSK,,,p1613437,th-197604992,,,,0,,,seg-1,,,,,"LOG","00000","redo done at 0/550E7F28 system usage: CPU: user: 0.17 s, system: 0.02 s, elapsed: 0.43 s",,,,,,,,"PerformWalRecovery","xlogrecovery.c",1906,
+2026-12-13 19:36:45.839600 MSK,,,p1613437,th-197604992,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint starting: end-of-recovery immediate wait",,,,,,,,"LogCheckpointStart","xlog.c",6678,
+2026-12-13 19:36:45.858756 MSK,,,p1613437,th-197604992,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 1103 buffers (26.9%); 0 WAL file(s) added, 1 removed, 0 recycled; write=0.014 s, sync=0.002 s, total=0.021 s; sync files=28, longest=0.001 s, average=0.001 s; distance=39684 kB, estimate=39684 kB; lsn=0/550E8048, redo lsn=0/550E8048",,,,,,,,"LogCheckpointEnd","xlog.c",6767,
+
+PostgreSQL stand-alone backend 16.9
+backend> 
+Program received signal SIGSEGV, Segmentation fault.
+dopr (target=target@entry=0x7fffff7ff510, format=0x5555567be659 "base/%u/%u_%s", args=0x7fffff7ff590) at snprintf.c:375
+375		int			save_errno = errno;
+#0  dopr (target=target@entry=0x7fffff7ff510, format=0x5555567be659 "base/%u/%u_%s", args=0x7fffff7ff590) at snprintf.c:375
+#1  0x000055555676f3eb in pg_vsnprintf (str=<optimized out>, count=<optimized out>, count@entry=128, fmt=fmt@entry=0x5555567be659 "base/%u/%u_%s", args=<optimized out>) at snprintf.c:195
+#2  0x0000555556760635 in pvsnprintf (buf=<optimized out>, len=128, fmt=0x5555567be659 "base/%u/%u_%s", args=<optimized out>) at psprintf.c:107
+#3  0x0000555556760754 in psprintf (fmt=0x5555567be659 "base/%u/%u_%s") at psprintf.c:63
+#4  0x0000555555ff12b4 in mdopenfork (reln=reln@entry=0x55555c9d9e90, forknum=forknum@entry=FSM_FORKNUM, behavior=behavior@entry=2) at md.c:697
+#5  0x0000555555ff1f3f in mdopenfork (behavior=2, forknum=FSM_FORKNUM, reln=0x55555c9d9e90) at md.c:192
+#6  mdexists (reln=0x55555c9d9e90, forknum=FSM_FORKNUM) at md.c:191
+#7  0x0000555555fbaea4 in fsm_readbuf (rel=rel@entry=0x7ffcce5581e8, addr=..., addr@entry=..., extend=false) at freespace.c:580
+#8  0x0000555555fbb160 in fsm_search (rel=0x7ffcce5581e8, min_cat=1 '\001') at freespace.c:699
+#9  0x0000555555fbbf1a in GetPageWithFreeSpace (rel=rel@entry=0x7ffcce5581e8, spaceNeeded=spaceNeeded@entry=56) at freespace.c:143
+#10 0x0000555555b036a7 in RelationGetBufferForTuple (relation=relation@entry=0x7ffcce5581e8, len=56, otherBuffer=otherBuffer@entry=0, options=options@entry=0, bistate=bistate@entry=0x0, vmbuffer=vmbuffer@entry=0x7fffff7ff8ec, vmbuffer_other=0x0, num_pages=1) at hio.c:585
+#11 0x0000555555aeb440 in heap_multi_insert (relation=relation@entry=0x7ffcce5581e8, slots=slots@entry=0x5555691bbdd8, ntuples=ntuples@entry=1, cid=<optimized out>, options=options@entry=0, bistate=bistate@entry=0x0) at heapam.c:2298
+#12 0x0000555555be0fb3 in CatalogTuplesMultiInsertWithInfo (heapRel=heapRel@entry=0x7ffcce5581e8, slot=slot@entry=0x5555691bbdd8, ntuples=ntuples@entry=1, indstate=indstate@entry=0x55555ca6b118) at indexing.c:281
+#13 0x0000555555bf507f in recordMultipleDependencies (behavior=<optimized out>, nreferenced=<optimized out>, referenced=0x55555ca6b6d8, depender=0x7fffff807ac8) at pg_depend.c:156
+#14 recordMultipleDependencies (depender=0x7fffff807ac8, referenced=<optimized out>, nreferenced=<optimized out>, behavior=<optimized out>) at pg_depend.c:62
+#15 0x0000555555bd4807 in record_object_address_dependencies (depender=<optimized out>, referenced=<optimized out>, behavior=<optimized out>) at dependency.c:3128
+#16 0x0000555555bde9d9 in index_create_internal (heapRelation=<optimized out>, indexRelationName=<optimized out>, indexRelationId=591440, parentIndexRelid=<optimized out>, parentConstraintId=<optimized out>, relFileNumber=<optimized out>, indexInfo=<optimized out>, indexColNames=<optimized out>, accessMethodObjectId=<optimized out>, tableSpaceId=<optimized out>, collationObjectId=<optimized out>, classObjectId=<optimized out>, coloptions=<optimized out>, reloptions=<optimized out>, flags=<optimized out>, constr_flags=<optimized out>, allow_system_table_mods=<optimized out>, is_internal=<optimized out>, constraintId=<optimized out>) at index.c:1274
+#17 0x0000555555cb3810 in DefineIndex (relationId=231015, stmt=<optimized out>, indexRelationId=0, parentIndexId=591439, parentConstraintId=0, total_parts=-1, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1611
+#18 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591439, parentIndexId=591438, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#19 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591438, parentIndexId=591437, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#20 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591437, parentIndexId=591436, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#21 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591436, parentIndexId=591435, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#22 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591435, parentIndexId=591434, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#23 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591434, parentIndexId=591433, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#24 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591433, parentIndexId=591432, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#25 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591432, parentIndexId=591431, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#26 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591431, parentIndexId=591430, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#27 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591430, parentIndexId=591429, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#28 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591429, parentIndexId=591428, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#29 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591428, parentIndexId=591427, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#30 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591427, parentIndexId=591426, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#31 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591426, parentIndexId=591425, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#32 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591425, parentIndexId=591424, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#33 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591424, parentIndexId=591423, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#34 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591423, parentIndexId=591422, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#35 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591422, parentIndexId=591421, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#36 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591421, parentIndexId=591420, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#37 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591420, parentIndexId=591419, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#38 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591419, parentIndexId=591418, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
+#39 0x0000555555cb4a10 in DefineIndex (relationId=<optimized out>, stmt=<optimized out>, indexRelationId=591418, parentIndexId=591417, parentConstraintId=0, total_parts=<optimized out>, is_alter_table=false, check_rights=true, check_not_in_use=true, skip_build=false, quiet=false) at indexcmds.c:1945
