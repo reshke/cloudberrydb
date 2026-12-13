@@ -444,3 +444,5 @@ server-core-partition-trigger-disable-15000-chain-inconclusive-trigger-create-dt
 server-core-execute-deallocate-cachedplan-self-release-controlled-error-no-sigsegv
 server-core-regoperator-concurrent-drop-to_regoperator-5000-reads-200-drop-create-cycles-no-crash
 server-core-jsonb-path-ops-execute-jsp-gin-node-30000-left-deep-and-query-gin-index-no-crash-100000-stack-depth-error-6mb
+server-core-isAssignmentIndirectionExpr-array-of-100-nested-domain-element-update-no-crash
+server-core-geo-ops-text-input-point-line-lseg-box-path-polygon-circle-198-values-per-type-1386-input-checks-no-crash
