@@ -420,3 +420,4 @@ server-core-ivm-GetViewBaseRelids-leftdeep-1000-self-join-materialized-view-plan
 server-core-ivm-500-self-join-with-constant-false-hits-cassert-costsize-assert-signal6-not-sigsegv-no-candidate-isolation
 server-core-explain-1500-nested-limit-plan-tree-no-crash-2000-and-3000-parser-memory-exhausted
 server-core-partition-trigger-create-rename-disable-1200-nested-partition-levels-no-crash-drop-cascade-completed-after-60s
+server-core-binary-copy-recv-fuzz-752-malformed-cases-43-builtin-composite-domain-enum-range-vector-jsonpath-types-two-segment-no-crash
