@@ -415,3 +415,5 @@ server-core-defineindex-zz0-1500-nested-partition-index-create-success-no-crash
 server-core-extended-statistics-combination-generators-max-depth-8-bounded
 server-core-planner-left-deep-1001-outer-joins-with-phv-no-crash
 server-core-cdb-motion-sanity-walker-left-deep-501-join-no-crash-1501-join-planning-stopped-insufficient-memory-reserved
+server-core-cdb-correlated-aggregate-subquery-leftdeep-500-join-transformed-to-groupaggregate-no-crash-1500-join-planning-over-45s-killed
+server-core-ivm-GetViewBaseRelids-leftdeep-1000-self-join-materialized-view-planning-over-30s-killed-no-sigsegv
