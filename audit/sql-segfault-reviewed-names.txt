@@ -425,3 +425,4 @@ server-core-cdbpath-match-preds-to-distkey-tail-maximum-1600-column-distribution
 server-core-execCurrent-search-plan-tree-100-nested-limit-subquery-current-of-rejected-not-simply-updatable-no-crash
 server-core-executor-1000-nested-limit-nodes-query-exec-success-1500-vmem-limit-error-no-segfault
 server-core-domain-in-30000-deep-domain-cast-no-crash-getBaseTypeAndTypmod-flattens-input-base-and-domain-constraints-walk-iterative
+server-core-ruleutils-pg-get-viewdef-2500-deep-left-join-tree-no-crash-5000-view-definition-expansion-controlled-1gb-string-buffer-oom
