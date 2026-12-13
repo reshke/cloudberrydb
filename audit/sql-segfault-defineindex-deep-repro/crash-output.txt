@@ -1,0 +1,3 @@
+
+PostgreSQL stand-alone backend 16.9
+backend> exit=139

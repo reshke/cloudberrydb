@@ -127,3 +127,41 @@ SELECT pg_partition_root('ptif_li_child');
 DROP VIEW ptif_test_view;
 DROP MATERIALIZED VIEW ptif_test_matview;
 DROP TABLE ptif_li_parent, ptif_li_child;
+
+-- Recursive index creation must stop before exhausting the backend stack.
+CREATE SCHEMA define_index_stack;
+CREATE TABLE define_index_stack.t0 (a int) PARTITION BY RANGE (a);
+DO $setup$
+DECLARE
+	i int;
+BEGIN
+	FOR i IN 1..2000 LOOP
+		IF i < 2000 THEN
+			EXECUTE format(
+				'CREATE TABLE define_index_stack.t%s '
+				'PARTITION OF define_index_stack.t%s DEFAULT '
+				'PARTITION BY RANGE (a)', i, i - 1);
+		ELSE
+			EXECUTE format(
+				'CREATE TABLE define_index_stack.t%s '
+				'PARTITION OF define_index_stack.t%s DEFAULT', i, i - 1);
+		END IF;
+	END LOOP;
+END
+$setup$;
+SET client_min_messages = error;
+SET max_stack_depth = '100kB';
+DO $test$
+BEGIN
+	BEGIN
+		EXECUTE 'CREATE INDEX ON define_index_stack.t0 (a)';
+		RAISE EXCEPTION 'expected stack depth error while creating an index on a deep partition tree';
+	EXCEPTION
+		WHEN statement_too_complex THEN
+			NULL;
+	END;
+END
+$test$;
+RESET max_stack_depth;
+DROP SCHEMA define_index_stack CASCADE;
+RESET client_min_messages;
