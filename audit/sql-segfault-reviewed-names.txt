@@ -441,3 +441,4 @@ server-core-bitmap-index-read-words-100k-alternating-values-multipage-single-and
 server-core-ts-stat-sorted-100000-lexeme-degenerate-tree-no-crash-25s
 server-core-rewrite-firerirrules-8000-view-chain-select-vmem-cancel-7.4gb-no-sigsegv
 server-core-partition-trigger-disable-15000-chain-inconclusive-trigger-create-dtxrecovery-timeout
+server-core-execute-deallocate-cachedplan-self-release-controlled-error-no-sigsegv
