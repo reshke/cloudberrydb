@@ -373,3 +373,12 @@ server-core-array-agg-and-string-agg-partial-aggregate-20000-rows-three-segment-
 server-core-sqlancer-norec-seed-202612130600-37315-queries-4threads-three-segment-mpp-expression-depth6-strings100-no-crash
 server-core-ts-stat-sorted-6000-lexeme-trees-ascending-descending-no-crash
 server-core-array-intmin-lower-bound-index-search-mutation-sampling-no-crash
+server-core-formatting-to_timestamp-to_date-2000-paired-input-template-fuzz-no-crash
+server-core-xml-xpath-xpath_exists-xmltable-1200-document-path-pairs-no-crash
+server-core-rowtypes-record-in-text-nested-six-level-7200-casts-no-crash
+server-core-encoding-convert_from-pg_convert-1680-payloads-42-encodings-no-crash
+server-core-windowagg-12-frame-shapes-20-window-expressions-3000-rows-no-crash
+server-core-network-type-text-input-1200-strings-five-types-three-segment-no-crash
+server-core-json-jsonb-text-input-2200-documents-two-types-three-segment-no-crash
+server-core-sqlancer-cloudberry-groupby-deep-partial-47611-queries-no-crash
+server-core-sqlancer-cloudberry-groupby-qpg-incompatible-oracle-harness-invalid
