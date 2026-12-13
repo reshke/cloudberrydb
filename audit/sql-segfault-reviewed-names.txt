@@ -414,3 +414,4 @@ server-core-defineindex-k0-100k-nested-partition-index-create-sigsegv-confirmed
 server-core-defineindex-zz0-1500-nested-partition-index-create-success-no-crash
 server-core-extended-statistics-combination-generators-max-depth-8-bounded
 server-core-planner-left-deep-1001-outer-joins-with-phv-no-crash
+server-core-cdb-motion-sanity-walker-left-deep-501-join-no-crash-1501-join-planning-stopped-insufficient-memory-reserved
