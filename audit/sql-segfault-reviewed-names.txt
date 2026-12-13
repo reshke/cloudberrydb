@@ -437,3 +437,4 @@ server-core-cdb-correlated-subplan-motion-chain-100-levels-executes-no-crash-100
 server-core-partition-trigger-rename-recursion-5000-utility-mode-no-crash-44000-stack-depth-limit-exceeded-no-sigsegv-50000-hit-max-locks-before-rename
 server-core-partition-prune-steps-deep-alternating-and-or-1000-no-crash-5000-parser-memory-exhausted-before-planner
 server-core-execsettuplebound-nested-union-limit-1000-optimizer-off-backend-sigkill-during-planning-no-sigsegv
+server-core-bitmap-index-read-words-100k-alternating-values-multipage-single-and-or-scans-two-segment-no-crash
