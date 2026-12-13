@@ -385,3 +385,12 @@ server-core-sqlancer-cloudberry-groupby-qpg-incompatible-oracle-harness-invalid
 server-core-formatting-to_number-to_char-2200-input-format-pairs-three-segment-no-crash
 server-core-regex-seven-api-1200-string-pattern-cases-three-segment-no-crash
 server-core-tsquery-text-seven-api-1500-strings-three-segment-no-crash
+server-core-system-type-text-input-fuzz-tid-xid-xid8-cid-oid-int2vector-oidvector-pg_lsn-pg_snapshot-aclitem-interval-about-12k-cases-single-user-backend-no-crash
+server-core-range-text-input-fuzz-six-builtins-with-range-merge-no-crash
+server-core-bytea-bit-varbit-text-input-fuzz-four-thousand-generated-cases-single-user-backend-no-crash
+server-core-array-text-input-ops-fuzz-1613-cases-array-sample-shuffle-position-add-no-crash
+server-core-array-add-random-valid-shapes-2500-pairs-through-five-dimensions-no-crash
+server-core-datetime-direct-input-fuzz-date-time-timetz-timestamp-timestamptz-five-types-no-crash
+server-core-tsvector-tsquery-direct-text-input-fuzz-1180-and-1183-cases-no-crash
+server-core-reg-type-text-input-fuzz-6921-cases-eleven-types-error-caught-no-crash
+server-core-deep-nested-abs-expression-fuzz-100-statements-depth-50-to-5000-controlled-memory-error-no-crash
