@@ -422,3 +422,4 @@ server-core-explain-1500-nested-limit-plan-tree-no-crash-2000-and-3000-parser-me
 server-core-partition-trigger-create-rename-disable-1200-nested-partition-levels-no-crash-drop-cascade-completed-after-60s
 server-core-binary-copy-recv-fuzz-752-malformed-cases-43-builtin-composite-domain-enum-range-vector-jsonpath-types-two-segment-no-crash
 server-core-cdbpath-match-preds-to-distkey-tail-maximum-1600-column-distribution-merge-join-no-crash
+server-core-execCurrent-search-plan-tree-100-nested-limit-subquery-current-of-rejected-not-simply-updatable-no-crash
