@@ -428,3 +428,7 @@ server-core-domain-in-30000-deep-domain-cast-no-crash-getBaseTypeAndTypmod-flatt
 server-core-ruleutils-pg-get-viewdef-2500-deep-left-join-tree-no-crash-5000-view-definition-expansion-controlled-1gb-string-buffer-oom
 server-core-SPI-cursor-ExecSupportsBackwardScan-1000-nested-limits-open-close-success-1500-controlled-vmem-error-no-segfault
 server-core-guc-define-custom-variable-reapply-stacked-values-60000-alternating-plpgsql-variable-conflict-savepoints-do-registration-survives-no-sigsegv
+server-core-optimizer-allpaths-recurse-pushdown-safe-and-recurse-push-qual-2000-deep-setop-explain-success-10000-parser-memory-exhausted-before-planner-no-sigsegv
+server-core-optimizer-is-query-contain-limit-groupby-2000-correlated-lateral-nested-union-explain-success-5000-parser-memory-exhausted-no-sigsegv
+server-core-optimizer-make-rel-from-joinlist-500-deep-lateral-join-tree-explain-success-2000-statement-vmem-error-no-sigsegv
+server-core-regex-zaptreesubs-5000-nested-capture-groups-regexp-match-cardinality-5002-success-no-sigsegv
