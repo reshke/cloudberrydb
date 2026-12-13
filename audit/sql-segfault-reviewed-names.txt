@@ -446,3 +446,4 @@ server-core-regoperator-concurrent-drop-to_regoperator-5000-reads-200-drop-creat
 server-core-jsonb-path-ops-execute-jsp-gin-node-30000-left-deep-and-query-gin-index-no-crash-100000-stack-depth-error-6mb
 server-core-isAssignmentIndirectionExpr-array-of-100-nested-domain-element-update-no-crash
 server-core-geo-ops-text-input-point-line-lseg-box-path-polygon-circle-198-values-per-type-1386-input-checks-no-crash
+server-core-executils-flatten_logic_exprs-mpp-prefetch-subplan-2000-deep-bool-tree-no-crash-2500-parser-memory-error
