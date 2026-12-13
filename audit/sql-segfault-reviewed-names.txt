@@ -433,3 +433,5 @@ server-core-optimizer-is-query-contain-limit-groupby-2000-correlated-lateral-nes
 server-core-optimizer-make-rel-from-joinlist-500-deep-lateral-join-tree-explain-success-2000-statement-vmem-error-no-sigsegv
 server-core-regex-zaptreesubs-5000-nested-capture-groups-regexp-match-cardinality-5002-success-no-sigsegv
 server-core-parser-markRelsAsNulledBy-1000-deep-right-nested-left-join-explain-completes-no-sigsegv
+server-core-cdb-correlated-subplan-motion-chain-100-levels-executes-no-crash-1000-levels-vmem-error-or-timeout-runaway-cleaner-cassert-sigabrt-not-sigsegv
+server-core-partition-trigger-rename-recursion-5000-depth-probe-build-timeout-at-3199-before-rename-no-result
