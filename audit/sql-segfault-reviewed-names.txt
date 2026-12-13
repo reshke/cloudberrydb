@@ -413,3 +413,4 @@ server-core-copy-binary-partitioned-table-dropped-physical-column-generated-colu
 server-core-defineindex-k0-100k-nested-partition-index-create-sigsegv-confirmed
 server-core-defineindex-zz0-1500-nested-partition-index-create-success-no-crash
 server-core-extended-statistics-combination-generators-max-depth-8-bounded
+server-core-planner-left-deep-1001-outer-joins-with-phv-no-crash
