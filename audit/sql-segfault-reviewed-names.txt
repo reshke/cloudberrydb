@@ -423,3 +423,5 @@ server-core-partition-trigger-create-rename-disable-1200-nested-partition-levels
 server-core-binary-copy-recv-fuzz-752-malformed-cases-43-builtin-composite-domain-enum-range-vector-jsonpath-types-two-segment-no-crash
 server-core-cdbpath-match-preds-to-distkey-tail-maximum-1600-column-distribution-merge-join-no-crash
 server-core-execCurrent-search-plan-tree-100-nested-limit-subquery-current-of-rejected-not-simply-updatable-no-crash
+server-core-executor-1000-nested-limit-nodes-query-exec-success-1500-vmem-limit-error-no-segfault
+server-core-domain-in-30000-deep-domain-cast-no-crash-getBaseTypeAndTypmod-flattens-input-base-and-domain-constraints-walk-iterative
