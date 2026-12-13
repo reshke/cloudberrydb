@@ -194,6 +194,17 @@ BEGIN
 	END;
 END
 $test$;
+DO $test$
+BEGIN
+	BEGIN
+		EXECUTE 'CREATE INDEX ON partition_attach_stack.t0 (a)';
+		RAISE EXCEPTION 'expected stack depth error while creating an index on a deep partition tree';
+	EXCEPTION
+		WHEN statement_too_complex THEN
+			NULL;
+	END;
+END
+$test$;
 RESET max_stack_depth;
 DROP SCHEMA partition_attach_stack CASCADE;
 RESET client_min_messages;

@@ -763,6 +763,9 @@ DefineIndex(Oid relationId,
 	bool		shouldDispatch;
 	Oid			blkdirrelid = InvalidOid;
 
+	/* This function recurses once for each partitioned descendant. */
+	check_stack_depth();
+
 	shouldDispatch = (Gp_role == GP_ROLE_DISPATCH &&
 					  ENABLE_DISPATCH() &&
 					  !IsBootstrapProcessingMode());
