@@ -432,3 +432,4 @@ server-core-optimizer-allpaths-recurse-pushdown-safe-and-recurse-push-qual-2000-
 server-core-optimizer-is-query-contain-limit-groupby-2000-correlated-lateral-nested-union-explain-success-5000-parser-memory-exhausted-no-sigsegv
 server-core-optimizer-make-rel-from-joinlist-500-deep-lateral-join-tree-explain-success-2000-statement-vmem-error-no-sigsegv
 server-core-regex-zaptreesubs-5000-nested-capture-groups-regexp-match-cardinality-5002-success-no-sigsegv
+server-core-parser-markRelsAsNulledBy-1000-deep-right-nested-left-join-explain-completes-no-sigsegv
