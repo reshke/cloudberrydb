@@ -450,3 +450,4 @@ server-core-executils-flatten_logic_exprs-mpp-prefetch-subplan-2000-deep-bool-tr
 server-core-geo-binary-copy-recv-245-cases-point-line-lseg-box-circle-path-polygon-no-crash
 server-core-complex-power-intmin-negative-exponent-controlled-underflow-error-rechecked-no-crash
 server-core-resourceowner-nested-savepoint-commit-80000-success-140000-cancelled-after-10m-no-sigsegv-observed
+server-core-lsyscache-has-update-triggers-6500-multilevel-partition-update-postgres-planner-fallback-stack-depth-error-at-150kB-and-450kB-on-512kB-stack-no-sigsegv
