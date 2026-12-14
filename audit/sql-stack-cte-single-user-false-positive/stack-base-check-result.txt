@@ -1,0 +1,7 @@
+Standalone backend harness with set_stack_base() established immediately after InitProcess():
+
+current_user = vulntest
+current_setting('is_superuser') = off
+ERROR 54001: stack depth limit exceeded
+
+The 8,000-CTE statement stopped with a SQL error rather than SIGSEGV. The source change used only to establish the harness stack base was reverted after this check.

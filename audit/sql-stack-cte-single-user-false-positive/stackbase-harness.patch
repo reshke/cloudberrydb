@@ -1,0 +1,8 @@
+--- a/src/backend/tcop/postgres.c
++++ b/src/backend/tcop/postgres.c
+@@
+ 	InitProcess();
++	(void) set_stack_base();
+ 
+ 	/*
+ 	 * Now that sufficient infrastructure has been initialized, PostgresMain()

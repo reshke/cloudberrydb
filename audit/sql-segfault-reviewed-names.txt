@@ -513,3 +513,5 @@ server-core-spgist-inet-ops-20k-ipv4-and-10k-ipv6-networks-varying-prefix-length
 server-core-spgist-range-int4range-30k-mixed-inclusive-exclusive-empty-unbounded-and-degenerate-bounds-index-predicates-delete-vacuum-reindex-no-sigsegv
 server-core-spgist-range-numrange-20k-mixed-bounds-empty-unbounded-infinity-and-nan-index-scan-delete-vacuum-reindex-no-sigsegv
 server-core-spgist-box-20k-values-plus-infinity-and-nan-and-poly-21k-rectangles-index-scans-delete-vacuum-reindex-no-sigsegv
+
+server-core-optimizer-cte-chain-single-user-sigsegv-refuted-stack-base-not-initialized
