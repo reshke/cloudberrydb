@@ -549,3 +549,17 @@ One session made 50,000 calls to `pg_stat_get_numscans` and
 `pg_stat_get_tuples_returned` for a saved relation OID while another dropped
 and recreated the same distributed table 250 times. Both sessions completed
 without errors or a backend crash.
+
+## Parallel B-tree ScalarArrayOpExpr candidate
+
+On the three-segment debug postmaster, enabled `enable_parallel`, set
+`max_parallel_workers_per_gather = 4`, `min_parallel_index_scan_size = 0`,
+zeroed the parallel setup and tuple costs, enabled `debug_parallel_query`, and
+disabled sequential and bitmap scans. A distributed 1,000,000-row table had a
+B-tree index on `k`. For
+`SELECT sum(id) FROM cb_parallel_btree_probe WHERE k = ANY (ARRAY[1,2,3])`,
+`EXPLAIN ANALYZE` showed an ordinary QE `Index Scan` below the MPP `Gather
+Motion`; each QE scanned 10,035 rows and completed successfully. It did not
+show a PostgreSQL `Gather` or `Parallel Index Scan`, so this run did not reach
+the parallel B-tree array-scan state under review and is not evidence that the
+parallel-worker path is safe.
