@@ -501,3 +501,4 @@ server-core-nodeMemoize-oversized-192kB-entry-64kB-workmem-500-cache-overflows-n
 server-core-nodeHashjoin-100k-unique-rows-1MB-statement-mem-workfile-spill-16-batches-no-crash-two-segment
 server-core-hash-full-join-51k-skewed-and-null-keys-1MB-statement-mem-spill-8-batches-chain-max-1003-no-crash-two-segment
 server-core-cdb-shareinput-cross-slice-cte-early-limit-and-25-caught-consumer-errors-followed-by-read-no-crash-two-segment
+server-core-cdb-600-lateral-join-explain-backend-sigkill-during-planning-no-sigsegv-or-core; postmaster-recovered-two-segment-read-ok-not-counted
