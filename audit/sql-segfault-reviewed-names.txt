@@ -480,3 +480,4 @@ server-core-aorow-copy-no-toast-fast-path-50000-fixed-width-rows-null-bitmap-var
 server-core-aorow-tablesample-system-bernoulli-empty-and-20000-rows-all-zero-one-fractions-no-sigsegv-utility-mode
 server-core-aorow-vacuum-full-30000-rows-fast-added-column-delete-update-index-no-sigsegv-utility-mode
 server-core-aorow-cluster-5000-rows-no-sigsegv-but-bitmap-index-scan-misses-k-100-110-after-cluster-seqscan-finds-11-nonseg-correctness
+server-core-aorow-dropped-middle-column-1000-row-values-and-select-insert-varlena-no-sigsegv-utility-mode
