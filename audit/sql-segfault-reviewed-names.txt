@@ -478,3 +478,5 @@ server-core-aorow-expanded-array-jsonb-stringagg-401-groups-insert-and-update-no
 server-core-aorow-copy-from-20000-variable-text-bytea-null-bulk-multiinsert-no-sigsegv-utility-mode
 server-core-aorow-copy-no-toast-fast-path-50000-fixed-width-rows-null-bitmap-varblock-16383-boundary-no-sigsegv-utility-mode
 server-core-aorow-tablesample-system-bernoulli-empty-and-20000-rows-all-zero-one-fractions-no-sigsegv-utility-mode
+server-core-aorow-vacuum-full-30000-rows-fast-added-column-delete-update-index-no-sigsegv-utility-mode
+server-core-aorow-cluster-5000-rows-no-sigsegv-but-bitmap-index-scan-misses-k-100-110-after-cluster-seqscan-finds-11-nonseg-correctness
