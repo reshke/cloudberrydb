@@ -504,3 +504,6 @@ server-core-cdb-shareinput-cross-slice-cte-early-limit-and-25-caught-consumer-er
 server-core-cdb-600-lateral-join-explain-backend-sigkill-during-planning-no-sigsegv-or-core; postmaster-recovered-two-segment-read-ok-not-counted
 server-core-binary-copy-recv-fuzz-803-payloads-tsvector-tsquery-snapshots-pg-lsn-jsonpath-network-geometry-numeric-varbit-uuid-no-sigsegv-two-segment; server-core-pg-input-is-valid-text-fuzz-74-builtin-types-x80-5920-values-no-backend-loss; server-core-formatting-fuzz-512-patterns-x5-numeric-float-datetime-functions-no-crash
 server-core-ts_headline-text-and-jsonb-fragment-fuzz-145908-text-calls-10-jsonb-calls-query-doc-and-option-boundaries-no-sigsegv-utility-mode
+server-core-aocs-compressed-12000-row-jsonb-dml-add-drop-columns-index-reindex-vacuum-full-single-segment-no-sigsegv; 12910-surviving-rows
+server-core-aocs-zstd-30000-row-variable-text-bytea-aborted-add-column-vacuum-full-dropped-columns-type-rewrite-and-index-scan-no-sigsegv; 31000-rows
+server-core-aocs-1000-column-4-row-insert-index-scan-drop-500-add-500-columns-vacuum-full-no-sigsegv-one-segment
