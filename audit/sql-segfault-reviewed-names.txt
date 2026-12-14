@@ -456,3 +456,11 @@ server-core-domain-typcache-invalidation-2000-alternating-check-constraint-ddl-w
 server-core-catcache-list-role-membership-1000-roles-5000-concurrent-grant-revoke-and-pg_has_role-calls-no-crash
 server-core-brin-bitmap-scan-32-columns-1280-scan-keys-real-bitmap-index-scan-no-crash-5ms
 server-core-composite-typcache-invalidation-20000-attribute-renames-with-20000-prepared-executions-no-crash
+server-core-resgroup-create-cpuset-prefix-2048-stack-overflow-SIGABRT-not-SIGSEGV-fixed-in-sql-crash-resgroup-cpuset-overflow
+server-core-pg-attrdef-StoreAttrDefault-null-cookedMissingVal-outparam-not-sql-reachable-add-column-caller-always-passes-output-pointers
+server-core-matview-IVM-tupdesc-output-values-are-consumed-only-with-nonempty-corresponding-tuplestore
+server-core-jsonb-setPathObject-null-pathelem-analyzer-warning-refuted-by-setPath-null-element-error
+server-core-jsonb-gin-path-hash-stack-root-tail-is-never-null-after-pop
+server-core-utils-adt-clang-analyzer-116-files-reviewed-no-confirmed-SQL-SIGSEGV
+server-core-commands-clang-analyzer-63-files-reviewed-copyfrom-trigger-and-partition-warnings-invariant-based-no-confirmed-SQL-SIGSEGV
+server-core-utils-cache-memory-manager-resgroup-analyzer-73-files-reviewed-no-confirmed-SQL-SIGSEGV
