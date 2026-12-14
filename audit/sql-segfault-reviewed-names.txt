@@ -471,3 +471,4 @@ server-core-unique-key-recheck-trigger-on-ordinary-table-insert-no-crash
 server-core-ivm-forged-statement-trigger-path-unavailable-user-ddl-statement-triggers-unsupported
 server-core-matrix-accumulator-zero-dimension-array-overflow-shape-rejected-by-array-size-limit
 server-core-pg-proc-nonstrict-c-function-nullable-text-inventory-no-new-core-callable-candidate
+server-core-partition-trigger-create-5000-level-chain-recursion-clean-stack-depth-limit-error-no-sigsegv
