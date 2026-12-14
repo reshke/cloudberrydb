@@ -1,0 +1,28 @@
+2026-12-14 18:49:57.217868 MSK,,,p1537592,th123456,,,2026-12-14 18:49:56 MSK,0,con24,cmd3,seg2,slice1,,,,"PANIC","XX000","Unexpected internal error: Segment process received signal SIGSEGV",,,,,,,0,,,,"1    0x556b89c17460 postgres gp_backtrace + 0x50
+2    0x556b89c17735 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7fb453c32330 libc.so.6 <symbol not found> + 0x53c32330
+4    0x556b89c1be94 postgres pg_detoast_datum_packed + 0x4
+5    0x556b8955577e postgres hashtext + 0x1e
+6    0x556b89cc2112 postgres cdbhash + 0x82
+7    0x556b89813a6a postgres <symbol not found> + 0x89813a6a
+8    0x556b89813f81 postgres <symbol not found> + 0x89813f81
+9    0x556b897b90f2 postgres <symbol not found> + 0x897b90f2
+10   0x556b8980f38a postgres <symbol not found> + 0x8980f38a
+11   0x556b897b90f2 postgres <symbol not found> + 0x897b90f2
+12   0x556b897ae194 postgres <symbol not found> + 0x897ae194
+13   0x556b897aefac postgres standard_ExecutorRun + 0x7ec
+14   0x556b897af1a5 postgres ExecutorRun + 0xf5
+15   0x556b89a77f68 postgres <symbol not found> + 0x89a77f68
+16   0x556b89a790da postgres <symbol not found> + 0x89a790da
+17   0x556b89a79843 postgres PortalRun + 0x1a3
+18   0x556b89a72d55 postgres <symbol not found> + 0x89a72d55
+19   0x556b89a76a6b postgres PostgresMain + 0x210b
+20   0x556b899ace2b postgres <symbol not found> + 0x899ace2b
+21   0x556b899adeaf postgres PostmasterMain + 0xfbf
+22   0x556b894f9898 postgres main + 0x5d8
+23   0x7fb453c171ca libc.so.6 <symbol not found> + 0x53c171ca
+24   0x7fb453c1728b libc.so.6 __libc_start_main + 0x8b
+25   0x556b894fec75 postgres _start + 0x25
+"
+2026-12-14 18:49:57.217946 MSK,,,p1532460,th1357795584,,,,0,,,seg2,,,,,"LOG","00000","server process (PID 1537592) was terminated by signal 11: Segmentation fault","Failed process was running: MERGE INTO public.cb_splitmerge_t t USING public.cb_splitmerge_s s ON t.id = s.id
+WHEN MATCHED THEN UPDATE SET id = repeat(s.new_id, 5000000), val = 'updated';",,,,,,0,,"postmaster.c",4278,
