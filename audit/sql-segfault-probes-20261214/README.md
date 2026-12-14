@@ -563,3 +563,25 @@ Motion`; each QE scanned 10,035 rows and completed successfully. It did not
 show a PostgreSQL `Gather` or `Parallel Index Scan`, so this run did not reach
 the parallel B-tree array-scan state under review and is not evidence that the
 parallel-worker path is safe.
+
+## Complex exponent at `INT_MIN`
+
+Rechecked `COMPLEX(2.0, 0.0) ^ COMPLEX(-2147483648.0, 0.0)` on the normal
+postmaster after reviewing `complex_type.c`. The expression is executable by
+an ordinary role. In the current GCC build the `abs(k) <= 65536` condition
+lowers to a signed range check that excludes `INT_MIN`, so `pg_cpow_n()` is
+not entered; the query raises `value out of range: underflow` and the backend
+survives. `COMPLEX(1.0, 0.0)` at the same exponent returns `1 + -0i`. This
+matches the earlier negative probe and is not a SIGSEGV finding.
+
+## Deep PL/pgSQL block execution
+
+`exec_stmt_block()` recursively executes nested PL/pgSQL blocks without an
+explicit `check_stack_depth()`. Generated functions with 3,000 and 3,300
+nested `BEGIN`/`END` blocks, created and invoked by a non-superuser in its own
+schema, returned normally at `max_stack_depth = 2MB`; a following `SELECT 42`
+also succeeded. A 3,000-deep block with `RETURN 7` was stopped by the normal
+`stack depth limit exceeded` check while evaluating the return expression.
+The PL/pgSQL parser rejected 3,334 nested blocks with `memory exhausted` before
+execution. No SQL-reachable SIGSEGV was observed in the accepted range, so this
+candidate is not counted.
