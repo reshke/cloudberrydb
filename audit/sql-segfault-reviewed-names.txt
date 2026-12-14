@@ -515,3 +515,58 @@ server-core-spgist-range-numrange-20k-mixed-bounds-empty-unbounded-infinity-and-
 server-core-spgist-box-20k-values-plus-infinity-and-nan-and-poly-21k-rectangles-index-scans-delete-vacuum-reindex-no-sigsegv
 
 server-core-optimizer-cte-chain-single-user-sigsegv-refuted-stack-base-not-initialized
+server-core-pg-catalog-immutable-nonstrict-C-functions-null-patterns-458-typed-combinations-54-caught-SQL-errors-no-sigsegv-utility
+server-core-pivot_sum-short-heap-text-labels-and-value-aggregate-returns-correctly; GETARG_TEXT_P-expands-short-varlena-before-VARSIZE
+server-core-fe-protocol3-error-position-scridx-cursor-bounded-by-query-length-and-valid-location; CDB-stat-message-result-and-allocation-failure-guards-reviewed-no-SQL-SIGSEGV
+server-core-catalog-driven-immutable-stable-scalar-internal-functions-2047-typed-extreme-calls-829-caught-SQL-errors-no-SIGSEGV-utility-mode-superuser
+server-core-catalog-driven-binary-internal-operator-functions-638-asymmetric-extreme-operand-pairs-154-caught-SQL-errors-no-SIGSEGV-utility-mode
+server-core-execute-deallocate-cachedplan-candidate-self-deallocate-from-plpgsql-errors-prepared-statement-not-exist-backend-survives
+server-core-regoperator-concurrent-drop-null-deref-candidate-500k-to_regoperator-lookups-vs-300-user-operator-drop-create-cycles-both-backends-survive
+server-core-catcache-list-retry-dead-member-retention-candidate-200k-to_regprocedure-lookups-as-vulntest-vs-300-drop-create-cycles-both-backends-survive
+server-core-ts-stat-degenerate-tree-recursion-candidate-50k-unique-lexemes-repeat-empty-and-D-weight-cases-as-vulntest-no-crash
+server-core-brin-scan-workspace-wrap-candidate-32-attributes-768-inequality-keys-forced-bitmap-index-scan-1000-rows-no-crash
+server-core-ts-rankcd-nitem-wrap-candidate-50k-prefix-matching-lexemes-position-saturation-as-vulntest-no-crash
+server-core-pglocaltime-null-public-seed-4606-extreme-timestamptz-zone-conversions-178-caught-range-errors-as-vulntest-backend-survives
+server-core-pglz-truncated-match-public-seed-16-sql-toasted-values-repetition-periods-1-to-4095-full-and-slice-detoast-no-crash
+server-core-assignment-indirection-recursion-candidate-2000-nested-composite-fields-updated-as-vulntest-no-crash-check-stack-depth-present
+server-core-search-path-schema-drop-recreate-60000-lookups-vs-300-ddl-cycles-6880-caught-missing-function-errors-no-crash
+server-core-array-INT32_MIN-lower-bound-index-slice-cat-append-prepend-fill-no-crash; upper-bound-and-prepend-overflow-caught-as-SQL-errors
+server-core-sql-function-cached-plan-40000-executions-vs-800-create-or-replace-body-invalidations-no-crash
+server-core-jsonb-array-object-text-input-depths-1-to-10000-20-cases-text-equality-and-type-no-crash
+server-core-windowagg-15-mixed-frame-functions-50k-rows-64k-workmem-temp-spill-no-crash
+server-core-heap-slot-deform-public-seed-1600-columns-full-row-json-and-dropped-added-columns-no-crash
+server-core-correlated-subplan-in-update-delete-insert-on-conflict-returning-no-crash-as-vulntest
+server-core-built-in-text-input-fuzz-428-catalog-types-x58-structured-values-24824-casts-no-crash
+server-core-projectset-and-lateral-functionscan-3-srfs-500-rows-2k-text-values-1000-output-rows-no-crash
+server-core-prepared-functionscan-srf-20000-executions-vs-600-create-or-replace-body-invalidations-no-crash
+server-core-after-trigger-nested-spi-recursion-depth-257-completes-depth-1025-stack-depth-error-no-crash
+server-core-deferred-after-trigger-queue-growing-2001-events-through-commit-no-crash
+server-core-deferred-after-trigger-savepoint-force-fire-rollback-then-33-event-chain-commits-no-crash
+server-core-copy-stdin-physical-1600-attributes-full-and-sparse-live-column-lists-no-crash-as-vulntest
+server-core-xml-xpath-depth-1-to-4096-xml-nesting-to-2048-xmltable-10000-rows-100-lateral-rescans-and-input-error-cleanup-no-crash-libxml-enabled
+server-core-sql-expression-recursion-unary-not-4096-case-1024-coalesce-2048-memory-exhausted-at-case-2048-no-crash-as-vulntest
+server-core-jsonb-set-delete-path-recursion-through-4096-stack-depth-errors-at-8192-16384-no-crash-as-vulntest
+server-core-deep-inlined-not-materialized-cte-chain-8000-and-10000-normal-postmaster-stack-depth-errors-no-crash-vulntest
+server-core-regexp-replace-empty-match-advancement-11400-empty-multibyte-start-n-flags-cases-no-crash-vulntest
+server-core-tsvector-setweight-ts-delete-ts-filter-short-and-null-array-elements-no-crash-as-vulntest
+server-core-tsvector-filter-output-position-alignment-5000-varying-odd-lexeme-lengths-four-weights-no-crash-as-vulntest
+server-core-phraseto-tsquery-stopword-distance-1-to-20000-position-saturation-at-16382-no-crash-as-vulntest
+server-core-windowagg-run-condition-list-256-distinct-row-number-expressions-256-windowagg-256-run-conditions-query-and-followup-select-survive-no-crash-as-vulntest
+server-core-windowagg-single-node-run-condition-combines-256-same-spec-row-number-predicates-no-crash-as-vulntest
+server-core-array-subscripting-parser-list-fetch-and-slice-7-and-512-dimensions-rejected-cleanly-no-crash-as-vulntest
+server-core-jsonb-subscripting-fetch-and-nested-assignment-512-path-elements-complete-correctly-no-crash-as-vulntest
+server-core-icu-unicode-8192-codepoint-string-sort-and-lower-500-values-workmem-spill-no-crash-as-vulntest
+server-core-json-and-jsonb-unique-key-window-aggregates-100-each-caught-duplicate-errors-subtransaction-cleanup-no-crash-as-vulntest
+server-core-unicode-normalization-expansion-u-fdfa-and-u-0344-nfc-nfd-nfkc-nfkd-no-crash-as-vulntest
+server-core-synthetic-ctid-zero-max-block-offset-equality-any-and-range-tid-scans-no-crash-as-vulntest
+server-core-generate-series-int32-int64-and-max-timestamp-boundaries-overflow-error-no-crash-as-vulntest
+server-core-merge-partition-update-move-delete-insert-generated-and-dropped-columns-rolled-back-no-crash; splitmerge-mpp-path-not-exercised
+server-core-jsonb-to-recordset-1600-column-descriptor-100-correlated-rescans-workmem-64kb-300-rows-correct-no-crash-as-vulntest; jsonb-populate-record-1601-nested-composite-fields-transactional-rollback-utility-mode-no-crash
+server-core-jsonb-path-query-50000-result-items-and-1000-correlated-four-item-rescans-no-crash; prepared-jsonb-populate-record-type-add-attribute-cache-invalidation-returns-updated-shape-no-crash
+server-core-binary-COPY-array_recv-512-malformed-int4-array-payloads-and-100-each-numeric-jsonb-tsvector-tsquery-inet-cidr-int4range-bit-uuid-timestamptz-array-receivers-19-accepted-981-SQL-errors-no-SIGSEGV
+server-core-binary-COPY-record_recv-5000-nested-user-composite-levels-1200-additional-COPY-1-following-SELECT-42-no-SIGSEGV
+server-core-regexp-match-nested-capture-groups-depth-100-20000-regular-expression-too-complex-at-10000-20000-no-SIGSEGV-as-vulntest
+server-core-SplitMerge-projected-text-distribution-key-context-reset-UAF-repeat-5000000-MERGE-matched-update-and-not-matched-insert-seg2-SIGSEGV-fixed-and-merge-regress-passes
+server-core-TupleSplit-projection-reset-after-ExecProject-two-DISTINCT-5MB-text-args-query-completes-no-crash
+server-core-SplitUpdate-hashkey-reset-with-5MB-text-distribution-key-update-Split-Update-plan-completes-no-crash
+server-core-binary-COPY-recv-fuzz-52-pg_catalog-base-types-312-payloads-196-accepted-no-SIGSEGV-MPP-debug
