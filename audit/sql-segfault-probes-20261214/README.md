@@ -490,3 +490,18 @@ As `vulntest`, called `regexp_match` with 100, 1,000, 5,000, 10,000, and
 arrays. The latter two raised `invalid regular expression: regular expression
 is too complex`, caught inside PL/pgSQL subtransactions. A following `SELECT
 42` succeeded; no backend crash occurred.
+
+## Motion serialization with dropped and added columns
+
+Built a distributed table with 1,200 live columns and 1,600 physical
+attributes after dropping 400 columns and adding 400 replacements. Inserted a
+row into a second table distributed by a different key; `EXPLAIN` showed a
+Redistribute Motion. The row crossed the motion and values at the beginning,
+middle, and end of the descriptor matched. No crash occurred.
+
+## GIN posting-tree stress
+
+Built array, `jsonb_path_ops`, and `tsvector` GIN indexes over 50,000 rows,
+with a common key in every row and `fastupdate=off`. Queried all three indexes
+with `work_mem=64kB`, deleted half the rows, reindexed each index, and queried
+again. Counts matched (50,000, 1, 50,000, then 1); the MPP backends survived.

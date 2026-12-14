@@ -571,3 +571,5 @@ server-core-TupleSplit-projection-reset-after-ExecProject-two-DISTINCT-5MB-text-
 server-core-SplitUpdate-hashkey-reset-with-5MB-text-distribution-key-update-Split-Update-plan-completes-no-crash
 server-core-binary-COPY-recv-fuzz-52-pg_catalog-base-types-312-payloads-196-accepted-no-SIGSEGV-MPP-debug
 server-core-record_recv-5000-nested-user-composite-types-binary-COPY-distributed-MPP-postmaster-COPY-1-no-SIGSEGV
+server-core-motion-tuple-serialization-1200-live-cols-1600-physical-after-400-drop-add-redistribute-insert-no-crash
+server-core-GIN-array-jsonb-tsvector-50000-common-postings-low-work_mem-fastupdate-off-delete-reindex-and-query-no-crash
