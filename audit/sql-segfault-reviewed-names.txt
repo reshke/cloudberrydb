@@ -493,3 +493,7 @@ server-core-clang-static-analyzer-parser-rewrite-partitioning-catalog-87-files-n
 server-core-clang-static-analyzer-executor-82-files-no-confirmed-sql-sigsegv; nodeTupleSplit-nonempty-distinct-list-planner-invariant; nodeWindowAgg-zero-argument-strict-aggregate-rejected
 server-core-executor-tuple-split-multiple-distinct-false-filters-windowagg-strict-custom-aggregate-null-inputs-two-segment-no-crash
 server-core-partition-prune-list-null-default-prepared-equality-and-multicol-range-insert-update-boundaries-two-segment-no-crash
+server-core-clang-static-analyzer-nodes-19-built-files-no-confirmed-sql-sigsegv; readfast-empty-non-NIL-list-invalid-by-list-invariant; tidbitmap-arrays-allocated-when-page-or-chunk-count-nonzero
+server-core-readfast-empty-array-expression-on-distributed-table-binary-dispatch-no-crash-two-segment
+server-core-tidbitmap-forced-bitmap-heap-scan-100k-rows-low-workmem-recheck-and-count-correct-two-segment-no-crash
+server-core-nodeAgg-hash-spill-50k-and-200k-distinct-groups-64kB-workmem-85-and-341-batches-no-crash-two-segment
