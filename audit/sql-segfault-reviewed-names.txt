@@ -579,3 +579,4 @@ server-core-hash-index-80k-long-common-and-unique-keys-overflow-delete-vacuum-re
 server-core-SREH-COPY-6000-rows-600-QE-conversion-errors-2kbyte-bad-token-varchar-and-int-no-crash
 server-core-SREH-COPY-wide-1200-live-1600-physical-attrs-400-late-column-errors-followed-by-valid-rows-no-crash
 server-core-SREH-COPY-invalid-UTF8-100-of-1000-rows-QD-conversion-retry-remove-invalid-byte-900-accepted-no-crash
+server-core-pgstat-relation-entry-50k-numscans-tuples-returned-vs-250-concurrent-drop-recreate-no-crash

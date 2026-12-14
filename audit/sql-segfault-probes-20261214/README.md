@@ -542,3 +542,10 @@ occurred.
 Sent 1,000 distributed text rows with 100 invalid UTF-8 bytes through
 `COPY ... LOG ERRORS SEGMENT`. The coordinator conversion retry rejected the
 100 malformed rows, accepted 900, and completed without a backend crash.
+
+## Relation-statistics cache while relations are replaced
+
+One session made 50,000 calls to `pg_stat_get_numscans` and
+`pg_stat_get_tuples_returned` for a saved relation OID while another dropped
+and recreated the same distributed table 250 times. Both sessions completed
+without errors or a backend crash.
