@@ -586,6 +586,16 @@ The PL/pgSQL parser rejected 3,334 nested blocks with `memory exhausted` before
 execution. No SQL-reachable SIGSEGV was observed in the accepted range, so this
 candidate is not counted.
 
+## Deep PL/pgSQL IF execution
+
+As `vulntest`, created and invoked `void` PL/pgSQL functions containing 1,000,
+2,000, 3,000, 3,200, and 3,300 nested `IF true THEN` statements, each unwound
+by a single `RETURN`. Every accepted function returned and a following
+`SELECT 42` succeeded at the default 2MB `max_stack_depth`. A 4,000-level
+function was rejected during compilation with `memory exhausted` at the
+3,334th `IF`. No SQL-reachable SIGSEGV was observed; this related interpreter
+recursion path is not counted.
+
 ## MPP slice-tree recursion
 
 `AssignWriterGangFirst()` and `InventorySliceTree()` recursively walk the
