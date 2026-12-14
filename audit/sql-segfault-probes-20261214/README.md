@@ -519,3 +519,10 @@ In parallel sessions, added 800 enum labels before the same existing label
 (forcing repeated sort-order midpoint exhaustion and re-numbering) while a
 reader ran 3,000 `enum_range` loops. Both sessions exited successfully; the
 enum type was dropped afterward. No cache or backend crash occurred.
+
+## Hash-index overflow chains and vacuum
+
+Built a hash index over 80,000 rows with 60,000 entries sharing one 880-byte
+key. Forced a bitmap index scan, updated 7,272 rows, deleted 11,428, vacuumed,
+reindexed, and repeated the lookup. Counts were 60,000 before and 46,754
+after; no segment crash occurred.
