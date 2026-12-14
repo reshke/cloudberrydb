@@ -489,3 +489,7 @@ server-core-array-set-element-and-array-concat-near-int32-subscript-boundaries-a
 server-core-grouping-sets-rollup-cube-duplicate-sets-filtered-distinct-aggregates-and-subquery-union-postgres-planner-and-orca-two-segment-no-crash
 server-core-grouping-sets-empty-grouping-set-and-mixed-empty-key-set-postgres-planner-and-orca-no-crash
 server-core-partitionwise-join-mismatched-range-bounds-and-default-partitions-inner-left-full-join-41-rows-postgres-planner-no-crash
+server-core-clang-static-analyzer-parser-rewrite-partitioning-catalog-87-files-no-confirmed-sql-sigsegv; partbounds-dedup-updates-ndatums; attrdef-cookedmissingval-outparams-are-null-only-when-add-column-mode-is-false
+server-core-clang-static-analyzer-executor-82-files-no-confirmed-sql-sigsegv; nodeTupleSplit-nonempty-distinct-list-planner-invariant; nodeWindowAgg-zero-argument-strict-aggregate-rejected
+server-core-executor-tuple-split-multiple-distinct-false-filters-windowagg-strict-custom-aggregate-null-inputs-two-segment-no-crash
+server-core-partition-prune-list-null-default-prepared-equality-and-multicol-range-insert-update-boundaries-two-segment-no-crash
