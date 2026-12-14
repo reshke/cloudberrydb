@@ -484,3 +484,4 @@ server-core-aorow-dropped-middle-column-1000-row-values-and-select-insert-varlen
 server-core-clang-static-analyzer-appendonly-aocs-memtuple-8-files-only-dead-store-warnings-no-memory-safety-candidate
 server-core-SPI-oneshot-CompleteCachedPlan-null-parsetree-warning-refuted-raw_parser-list-contains-only-RawStmt-and-empty-input-skips-loop
 server-core-GatherMerge-null-reader-warning-refuted-ExecParallelCreateReaders-allocates-one-reader-per-launched-worker
+server-core-clang-analyzer-access-191-files-reviewed-no-confirmed-sql-sigsegv; detoast-null-error-guard-gist-penalty-and-gin-page-invariants-reviewed; 20k-row-multicolumn-gist-split-update-delete-vacuum-reindex-two-segment-no-crash; gin-15k-row-pending-list-clean-delete-vacuum-two-segment-no-crash
