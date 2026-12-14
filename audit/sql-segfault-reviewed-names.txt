@@ -498,3 +498,5 @@ server-core-readfast-empty-array-expression-on-distributed-table-binary-dispatch
 server-core-tidbitmap-forced-bitmap-heap-scan-100k-rows-low-workmem-recheck-and-count-correct-two-segment-no-crash
 server-core-nodeAgg-hash-spill-50k-and-200k-distinct-groups-64kB-workmem-85-and-341-batches-no-crash-two-segment
 server-core-nodeMemoize-oversized-192kB-entry-64kB-workmem-500-cache-overflows-no-crash-two-segment
+server-core-nodeHashjoin-100k-unique-rows-1MB-statement-mem-workfile-spill-16-batches-no-crash-two-segment
+server-core-hash-full-join-51k-skewed-and-null-keys-1MB-statement-mem-spill-8-batches-chain-max-1003-no-crash-two-segment
