@@ -455,3 +455,4 @@ server-core-lsyscache-has-update-triggers-6500-multilevel-partition-update-postg
 server-core-domain-typcache-invalidation-2000-alternating-check-constraint-ddl-with-5000-concurrent-domain-casts-no-crash
 server-core-catcache-list-role-membership-1000-roles-5000-concurrent-grant-revoke-and-pg_has_role-calls-no-crash
 server-core-brin-bitmap-scan-32-columns-1280-scan-keys-real-bitmap-index-scan-no-crash-5ms
+server-core-composite-typcache-invalidation-20000-attribute-renames-with-20000-prepared-executions-no-crash
