@@ -586,3 +586,6 @@ server-core-plpgsql-recursive-if-execution-3300-nested-if-statements-as-non-supe
 server-core-cdb-shareinput-walker-deep-materialized-cte-shared-scan-append-plan-depth-1500-survives-depth-2000-stack-depth-error-no-sigsegv
 server-core-tuplesplit-null-buffer-size-vs-tts_nvalid-1600-physical-attrs-dropped-1597-multiphase-DQA-TupleSplit-no-sigsegv
 server-core-lock-table-deep-view-chain-20000-non-superuser-normal-dispatch-stack-depth-error-no-sigsegv
+server-core-sql-segfault-probes-20261215-gporca-case-depth-1500-3seg-large-varlena-mpp-update-window-splitmerge-fixed-recheck-format-parse-ident-decode-encoding-fuzz-array-bounds-no-new-crash
+server-core-sql-segfault-probes-20261215-regexp-18k-calls-mergejoin-40-variants-incremental-sort-windowagg-dynamic-window-offsets-range-boundaries-mpp-merge-splitmerge-no-new-crash
+server-core-cdb-60-translation-unit-clang-analyzer-16-warnings-refuted-by-call-contracts-or-planner-invariants; distributed-COPY-TO-cancel-cleanup-three-timeouts-followup-query-survives

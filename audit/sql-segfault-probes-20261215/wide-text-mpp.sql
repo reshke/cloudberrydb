@@ -1,0 +1,13 @@
+SET optimizer=off;
+DROP TABLE IF EXISTS public.wide_target;
+DROP TABLE IF EXISTS public.wide_source;
+CREATE TABLE public.wide_target(k int, v text) DISTRIBUTED BY (k);
+CREATE TABLE public.wide_source(k int, n int) DISTRIBUTED BY (n);
+INSERT INTO public.wide_target SELECT i, repeat(chr(64+i), 1000000) FROM generate_series(1,12) AS g(i);
+INSERT INTO public.wide_source SELECT i, 13-i FROM generate_series(1,12) AS g(i);
+EXPLAIN (COSTS OFF) UPDATE public.wide_target t SET v = repeat('z', 3000000) FROM public.wide_source s WHERE t.k=s.k;
+UPDATE public.wide_target t SET v = repeat(chr(96+t.k), 3000000) FROM public.wide_source s WHERE t.k=s.k;
+SELECT count(*), count(DISTINCT md5(v)), min(length(v)), max(length(v)) FROM public.wide_target;
+SELECT k, md5(min(v) OVER (ORDER BY k ROWS BETWEEN CURRENT ROW AND 1 FOLLOWING)), length(min(v) OVER (ORDER BY k ROWS BETWEEN CURRENT ROW AND 1 FOLLOWING)) FROM public.wide_target ORDER BY k;
+DROP TABLE public.wide_target;
+DROP TABLE public.wide_source;

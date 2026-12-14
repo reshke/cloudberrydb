@@ -1,0 +1,112 @@
+# SQL crash probes (2026-12-15)
+
+These probes ran against the `sql-segfault-search-next-30` branch at
+`447206563f9`, using a debug/assert build of Cloudberry 16.9. The MPP checks
+used a coordinator and three primary segments. All temporary tables were
+removed by the scripts.
+
+No new SQL-reachable crash was confirmed in this pass.
+
+## GPORCA scalar translation depth
+
+`deep-case-gporca.sql` generates a 1,500-level nested `CASE` expression from a
+row value, runs `EXPLAIN`, and then executes the expression. The plan reports
+`Optimizer: GPORCA`; it returned `t` without a backend error or crash. This
+exercises the recursive SQL-expression-to-DXL path rather than constant folding.
+
+## Large by-reference values through MPP executor paths
+
+`wide-text-mpp.sql` redistributes a three-segment source for an `UPDATE`, writes
+3-MB text values, and then evaluates a sliding `min(text)` window. The update
+completed for 12 rows; all rows had 3,000,000-byte values and distinct expected
+MD5 results. The window query returned 12 rows with 3,000,000-byte results.
+No segment crash occurred.
+
+`splitmerge-fixed.sql` reruns the known 5-MB SplitMerge distribution-key case
+on the fixed branch. `EXPLAIN` includes `Split Merge` under an `Explicit
+Redistribute Motion`; `MERGE 2` completed and the resulting row had a 5,000,000-
+byte key. This confirms the existing SplitMerge fix on the rebuilt current
+branch; it is not a new finding.
+
+## SQL-callable text and encoding decoders
+
+The following public SQL entry points completed in a PL/pgSQL loop that caught
+expected input errors per case; a following `SELECT 42` succeeded each time:
+
+- `format()`: 3,021 generated formats, including malformed specifiers,
+  positional and indirect widths, Unicode, and integer-boundary widths.
+- `parse_ident()`: 2,526 inputs with unmatched/doubled quotes, dots, whitespace,
+  and valid UTF-8 edge strings.
+- `decode()`: 7,584 calls across `hex`, `base64`, and `escape` for malformed,
+  boundary, and Unicode inputs.
+- `convert()` and `convert_from()`: 16,968 calls over random byte sequences and
+  UTF8, LATIN1, SQL_ASCII, EUC_JP, EUC_KR, SJIS, and BIG5 conversions.
+
+The generated SQL inputs are preserved in this directory.
+
+## Array lower-bound arithmetic
+
+`array-fill-bounds.sql` exercises `array_fill()` and `array_dims()` at signed
+32-bit lower-bound boundaries. The cases that exceed the supported upper bound
+returned the expected SQL error; representable negative bounds returned the
+expected dimensions. The final statement returned `42` on the same connection.
+
+## Regular expression entry points
+
+`regexp-extended-fuzz.sql` ran 18,252 calls across `regexp_count`, `regexp_instr`,
+`regexp_like`, `regexp_match`, `regexp_matches`, `regexp_replace`, both regexp
+split functions, and `regexp_substr`. It used 156 fixed and generated patterns
+over 13 empty, ASCII, multibyte, and 1-KiB subjects. Invalid patterns, flags,
+positions, and occurrence numbers raised caught SQL errors where expected; the
+block completed and the final `SELECT 42` succeeded.
+
+## Merge Join and incremental-sort executor states
+
+`mergejoin-mark-restore.sql` forces the Postgres planner to use Merge Join with
+`work_mem = 64kB` over duplicate and NULL keys. The plans include inner
+`Materialize`, Merge Left/Full/Semi Join, and sorted inputs. Forty generated
+join variants completed, followed by `SELECT 42`.
+
+`incremental-sort-windowagg.sql` forces Incremental Sort from an index ordered
+on a prefix key, with two WindowAgg nodes above it. The plan was confirmed by
+`EXPLAIN`; 60,000 input rows, a 5,000-row `LIMIT`, and forty variations of
+window ordering, frame size, and `lag()` completed without a crash.
+
+## Runtime window-frame offsets
+
+`window-variable-offsets.sql` uses per-row offsets in `ROWS`, `RANGE`, and
+`GROUPS` frames, causing frame heads and tails to move both forwards and
+backwards. The plan includes WindowAgg and the computed aggregates completed
+for 12,000 rows on the three-segment cluster.
+
+`window-range-extremes.sql` tests runtime `RANGE` arithmetic at smallint and
+bigint limits, with float infinities/NaN and date/interval boundaries. Invalid
+offsets and out-of-range date arithmetic returned catchable SQL errors; the
+block completed and `SELECT 42` succeeded.
+
+## MPP MERGE actions
+
+`merge-splitmerge-matrix.sql` confirms an MPP plan with `Split Merge` under
+`Explicit Redistribute Motion`. The query updates the distribution key and
+also exercises DELETE, UPDATE, and INSERT actions; an initial execution
+affected 1,652 rows, and sixteen further executions after resetting the target
+completed. The final `SELECT 42` succeeded.
+
+These are negative probes; none confirms a new SQL-reachable crash.
+
+## Cloudberry-specific dispatcher and COPY cleanup
+
+Clang static analysis completed on 60 `src/backend/cdb` translation units,
+excluding unit-test sources. It reported 16 warnings. The apparent null paths
+were checked against callers and data contracts: `cdbCopyEnd()` is called with
+both row-count pointers set or both NULL; a null DTX result array is returned
+with `resultCount = 0`; `isParamExecutableNow()` rejects a null SubPlanState;
+utility-plan bytes and length are assigned together; and INSERT result
+relations supply a distribution policy. The remaining warnings were dead
+stores or planner/list invariants. No new SQL-reachable crash candidate was
+confirmed.
+
+`copy-to-cancel-cleanup.sql` cancels three distributed `COPY (SELECT ...)
+TO STDOUT` operations using a 100-ms statement timeout. Each returned the
+expected cancellation error, the psql script completed, and a following
+`SELECT 42` succeeded.
