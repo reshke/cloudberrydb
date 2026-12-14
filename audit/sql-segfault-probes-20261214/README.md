@@ -596,6 +596,16 @@ function was rejected during compilation with `memory exhausted` at the
 3,334th `IF`. No SQL-reachable SIGSEGV was observed; this related interpreter
 recursion path is not counted.
 
+## Deep shared-input plan traversal
+
+As `vulntest`, built a chain of materialized CTEs where each CTE reads the
+previous CTE twice with `UNION ALL`, then ran `EXPLAIN (COSTS OFF)` on the
+last CTE. This produces a deeply nested plan of `Shared Scan` and `Append`
+nodes; depths 1,000 and 1,500 completed. At depth 2,000 planning returned
+`stack depth limit exceeded` with the default 2MB `max_stack_depth`. A
+separate `SELECT 42` succeeded afterward. No SIGSEGV occurred, so this
+candidate is not counted.
+
 ## MPP slice-tree recursion
 
 `AssignWriterGangFirst()` and `InventorySliceTree()` recursively walk the
