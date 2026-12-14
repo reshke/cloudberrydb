@@ -481,3 +481,4 @@ server-core-aorow-tablesample-system-bernoulli-empty-and-20000-rows-all-zero-one
 server-core-aorow-vacuum-full-30000-rows-fast-added-column-delete-update-index-no-sigsegv-utility-mode
 server-core-aorow-cluster-5000-rows-no-sigsegv-but-bitmap-index-scan-misses-k-100-110-after-cluster-seqscan-finds-11-nonseg-correctness
 server-core-aorow-dropped-middle-column-1000-row-values-and-select-insert-varlena-no-sigsegv-utility-mode
+server-core-clang-static-analyzer-appendonly-aocs-memtuple-8-files-only-dead-store-warnings-no-memory-safety-candidate
