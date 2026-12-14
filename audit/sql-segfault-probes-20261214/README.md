@@ -526,3 +526,13 @@ Built a hash index over 80,000 rows with 60,000 entries sharing one 880-byte
 key. Forced a bitmap index scan, updated 7,272 rows, deleted 11,428, vacuumed,
 reindexed, and repeated the lookup. Counts were 60,000 before and 46,754
 after; no segment crash occurred.
+
+## COPY single-row error handling
+
+With `LOG ERRORS SEGMENT`, copied 6,000 distributed rows containing 600
+malformed integer or oversized `varchar(3)` fields, including 2-KiB bad
+tokens. The operation rejected the 600 rows and kept 5,400; no backend
+crashed. Repeated the probe on a table with 1,200 live columns and 1,600
+physical attributes after 400 drop/add operations. Of 400 rows with a bad
+value in the final live column, 360 valid rows were retained. No crash
+occurred.
