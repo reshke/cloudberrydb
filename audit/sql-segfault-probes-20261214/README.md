@@ -505,3 +505,17 @@ Built array, `jsonb_path_ops`, and `tsvector` GIN indexes over 50,000 rows,
 with a common key in every row and `fastupdate=off`. Queried all three indexes
 with `work_mem=64kB`, deleted half the rows, reindexed each index, and queried
 again. Counts matched (50,000, 1, 50,000, then 1); the MPP backends survived.
+
+## B-tree duplicate posting lists and long keys
+
+Built deduplicating and INCLUDE B-tree indexes on 30,000 rows with 1.7-KiB
+common-prefix keys. Forced bitmap and ordered index scans, updated 4,285 rows,
+deleted 6,000, reindexed both indexes, and checked counts. The operations
+completed without a crash.
+
+## Enum typcache invalidation during sort-order re-numbering
+
+In parallel sessions, added 800 enum labels before the same existing label
+(forcing repeated sort-order midpoint exhaustion and re-numbering) while a
+reader ran 3,000 `enum_range` loops. Both sessions exited successfully; the
+enum type was dropped afterward. No cache or backend crash occurred.
