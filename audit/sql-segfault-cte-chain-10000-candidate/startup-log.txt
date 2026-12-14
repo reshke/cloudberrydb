@@ -1,0 +1,11 @@
+2026-12-14 12:38:18.655769 MSK,,,p13,th1241401728,,,,0,,,seg-1,,,,,"LOG","00000","database system was interrupted; last known up at 2026-12-14 12:36:58 MSK",,,,,,,,"StartupXLOG","xlog.c",5396,
+2026-12-14 12:38:18.655865 MSK,,,p13,th1241401728,,,,0,,,seg-1,,,,,"LOG","00000","Synchronization of the wal directory starts.",,,,,,,,"SyncAllXLogFiles","fd.c",3677,
+2026-12-14 12:38:18.656604 MSK,,,p13,th1241401728,,,,0,,,seg-1,,,,,"LOG","00000","synchronization of the wal directory finishes.",,,,,,,,"SyncAllXLogFiles","fd.c",3679,
+2026-12-14 12:38:18.656720 MSK,,,p13,th1241401728,,,,0,,,seg-1,,,,,"LOG","00000","database system was not properly shut down; automatic recovery in progress",,,,,,,,"InitWalRecovery","xlogrecovery.c",943,
+2026-12-14 12:38:18.657797 MSK,,,p13,th1241401728,,,,0,,,seg-1,,,,,"LOG","00000","invalid record length at 0/7747E88: expected at least 24, got 0",,,,,,,,"ReadRecord","xlogrecovery.c",3249,
+2026-12-14 12:38:18.657860 MSK,,,p13,th1241401728,,,,0,,,seg-1,,,,,"LOG","00000","redo is not required",,,,,,,,"PerformWalRecovery","xlogrecovery.c",1921,
+2026-12-14 12:38:18.659358 MSK,,,p13,th1241401728,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint starting: end-of-recovery immediate wait",,,,,,,,"LogCheckpointStart","xlog.c",6678,
+2026-12-14 12:38:18.662637 MSK,,,p13,th1241401728,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 3 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.004 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/7747E88, redo lsn=0/7747E88",,,,,,,,"LogCheckpointEnd","xlog.c",6767,
+
+PostgreSQL stand-alone backend 16.9
+backend> backend> backend> 
