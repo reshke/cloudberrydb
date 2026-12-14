@@ -482,3 +482,5 @@ server-core-aorow-vacuum-full-30000-rows-fast-added-column-delete-update-index-n
 server-core-aorow-cluster-5000-rows-no-sigsegv-but-bitmap-index-scan-misses-k-100-110-after-cluster-seqscan-finds-11-nonseg-correctness
 server-core-aorow-dropped-middle-column-1000-row-values-and-select-insert-varlena-no-sigsegv-utility-mode
 server-core-clang-static-analyzer-appendonly-aocs-memtuple-8-files-only-dead-store-warnings-no-memory-safety-candidate
+server-core-SPI-oneshot-CompleteCachedPlan-null-parsetree-warning-refuted-raw_parser-list-contains-only-RawStmt-and-empty-input-skips-loop
+server-core-GatherMerge-null-reader-warning-refuted-ExecParallelCreateReaders-allocates-one-reader-per-launched-worker
