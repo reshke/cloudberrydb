@@ -536,3 +536,9 @@ crashed. Repeated the probe on a table with 1,200 live columns and 1,600
 physical attributes after 400 drop/add operations. Of 400 rows with a bad
 value in the final live column, 360 valid rows were retained. No crash
 occurred.
+
+## COPY encoding-error recovery
+
+Sent 1,000 distributed text rows with 100 invalid UTF-8 bytes through
+`COPY ... LOG ERRORS SEGMENT`. The coordinator conversion retry rejected the
+100 malformed rows, accepted 900, and completed without a backend crash.

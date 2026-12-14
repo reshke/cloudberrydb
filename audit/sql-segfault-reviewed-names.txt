@@ -578,3 +578,4 @@ server-core-enum-typcache-concurrent-800-add-value-before-reorders-vs-3000-enum-
 server-core-hash-index-80k-long-common-and-unique-keys-overflow-delete-vacuum-reindex-bitmap-scan-no-crash-three-segment
 server-core-SREH-COPY-6000-rows-600-QE-conversion-errors-2kbyte-bad-token-varchar-and-int-no-crash
 server-core-SREH-COPY-wide-1200-live-1600-physical-attrs-400-late-column-errors-followed-by-valid-rows-no-crash
+server-core-SREH-COPY-invalid-UTF8-100-of-1000-rows-QD-conversion-retry-remove-invalid-byte-900-accepted-no-crash
