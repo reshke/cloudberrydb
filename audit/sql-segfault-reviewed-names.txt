@@ -502,3 +502,4 @@ server-core-nodeHashjoin-100k-unique-rows-1MB-statement-mem-workfile-spill-16-ba
 server-core-hash-full-join-51k-skewed-and-null-keys-1MB-statement-mem-spill-8-batches-chain-max-1003-no-crash-two-segment
 server-core-cdb-shareinput-cross-slice-cte-early-limit-and-25-caught-consumer-errors-followed-by-read-no-crash-two-segment
 server-core-cdb-600-lateral-join-explain-backend-sigkill-during-planning-no-sigsegv-or-core; postmaster-recovered-two-segment-read-ok-not-counted
+server-core-binary-copy-recv-fuzz-803-payloads-tsvector-tsquery-snapshots-pg-lsn-jsonpath-network-geometry-numeric-varbit-uuid-no-sigsegv-two-segment; server-core-pg-input-is-valid-text-fuzz-74-builtin-types-x80-5920-values-no-backend-loss; server-core-formatting-fuzz-512-patterns-x5-numeric-float-datetime-functions-no-crash
