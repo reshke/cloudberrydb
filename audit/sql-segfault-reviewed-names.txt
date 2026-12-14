@@ -464,3 +464,10 @@ server-core-jsonb-gin-path-hash-stack-root-tail-is-never-null-after-pop
 server-core-utils-adt-clang-analyzer-116-files-reviewed-no-confirmed-SQL-SIGSEGV
 server-core-commands-clang-analyzer-63-files-reviewed-copyfrom-trigger-and-partition-warnings-invariant-based-no-confirmed-SQL-SIGSEGV
 server-core-utils-cache-memory-manager-resgroup-analyzer-73-files-reviewed-no-confirmed-SQL-SIGSEGV
+server-core-ivm-immediate-cleanup-public-direct-call-as-ordinary-role-returns-true-no-crash
+server-core-pg-export-snapshot-def-public-direct-call-arbitrary-snapshot-name-no-crash
+server-core-ri-fkey-check-trigger-attached-without-constraint-errors-cleanly
+server-core-unique-key-recheck-trigger-on-ordinary-table-insert-no-crash
+server-core-ivm-forged-statement-trigger-path-unavailable-user-ddl-statement-triggers-unsupported
+server-core-matrix-accumulator-zero-dimension-array-overflow-shape-rejected-by-array-size-limit
+server-core-pg-proc-nonstrict-c-function-nullable-text-inventory-no-new-core-callable-candidate
