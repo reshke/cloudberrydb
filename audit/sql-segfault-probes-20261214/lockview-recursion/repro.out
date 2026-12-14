@@ -1,0 +1,7 @@
+CREATE SCHEMA
+CREATE VIEW
+CREATE VIEW
+DO
+BEGIN
+ERROR:  stack depth limit exceeded
+HINT:  Increase the configuration parameter "max_stack_depth" (currently 2048kB), after ensuring the platform's stack depth limit is adequate.

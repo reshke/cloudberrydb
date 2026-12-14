@@ -1,0 +1,8 @@
+2026-12-14 23:37:08.780567 MSK,"viewlock_dispatch_user","postgres",p2202316,th36333952,"127.0.0.1","49126",2026-12-14 23:37:08 MSK,0,con46,cmd2,seg-1,,dx11,,sx1,"ERROR","54001","stack depth limit exceeded",,"Increase the configuration parameter ""max_stack_depth"" (currently 2048kB), after ensuring the platform's stack depth limit is adequate.",,,,"LOCK TABLE vlock_dispatch.v20000 IN ACCESS SHARE MODE;",0,,"postgres.c",4535,
+
+Follow-up after the error, as the same role:
+
+ ?column?
+----------
+       42
+(1 row)

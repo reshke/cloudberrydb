@@ -585,3 +585,4 @@ server-core-executils-slice-tree-recursion-1000-nested-distributed-sql-optimizer
 server-core-plpgsql-recursive-if-execution-3300-nested-if-statements-as-non-superuser-2MB-stack-limit-no-sigsegv-parser-memory-exhausted-at-3334
 server-core-cdb-shareinput-walker-deep-materialized-cte-shared-scan-append-plan-depth-1500-survives-depth-2000-stack-depth-error-no-sigsegv
 server-core-tuplesplit-null-buffer-size-vs-tts_nvalid-1600-physical-attrs-dropped-1597-multiphase-DQA-TupleSplit-no-sigsegv
+server-core-lock-table-deep-view-chain-20000-non-superuser-normal-dispatch-stack-depth-error-no-sigsegv

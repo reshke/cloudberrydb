@@ -628,3 +628,17 @@ returned `(0, 3)`, and a following `SELECT 42` succeeded on the three-segment
 debug cluster built from this branch. No SIGSEGV was observed; this case is not
 counted. Reproducer: [`tuplesplit-dropped-attributes.sql`](tuplesplit-dropped-attributes.sql);
 captured output: [`tuplesplit-dropped-attributes.out`](tuplesplit-dropped-attributes.out).
+
+## `LOCK TABLE` on a deep view chain
+
+Reviewed `LockViewRecurse()` in `src/backend/commands/lockcmds.c`, which
+recurses through referenced views without an explicit local stack-depth check.
+As an ordinary login role in a normal dispatch-mode session, created 20,000
+chained views and ran `LOCK TABLE vlock_dispatch.v20000 IN ACCESS SHARE MODE`.
+The coordinator returned SQLSTATE `54001`, `stack depth limit exceeded`,
+instead of SIGSEGV; a subsequent `SELECT 42` succeeded. The recursive path
+passes through `expression_tree_walker_impl()`, which calls
+`check_stack_depth()`, so this is not a crash finding. Reproducer:
+[`lockview-recursion/repro.sql`](lockview-recursion/repro.sql); output:
+[`lockview-recursion/repro.out`](lockview-recursion/repro.out); server log:
+[`lockview-recursion/server-output.txt`](lockview-recursion/server-output.txt).
