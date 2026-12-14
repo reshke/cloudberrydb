@@ -1,0 +1,23 @@
+#0  pthread_kill () from /lib/x86_64-linux-gnu/libc.so.6
+#1  raise () from /lib/x86_64-linux-gnu/libc.so.6
+#2  abort () from /lib/x86_64-linux-gnu/libc.so.6
+#3  ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  __fortify_fail () from /lib/x86_64-linux-gnu/libc.so.6
+#5  __chk_fail () from /lib/x86_64-linux-gnu/libc.so.6
+#6  __strncpy_chk () from /lib/x86_64-linux-gnu/libc.so.6
+#7  strncpy (__len=2048, ...) at /usr/include/x86_64-linux-gnu/bits/string_fortified.h:95
+#8  checkCpuSetByRole (...) at resgroupcmds.c:1623
+#9  parseStmtOptions (...) at resgroupcmds.c:1039
+#10 CreateResourceGroup (...) at resgroupcmds.c:126
+#11 standard_ProcessUtility (...) at utility.c:1144
+#12 ProcessUtility (...) at utility.c:604
+#13 PortalRunUtility (...) at pquery.c:1381
+#14 PortalRunMulti (...) at pquery.c:1538
+#15 PortalRun (...) at pquery.c:1006
+#16 exec_simple_query (...) at postgres.c:2013
+#17 PostgresMain (...) at postgres.c:5940
+#18 BackendRun (...) at postmaster.c:5095
+#19 BackendStartup (...) at postmaster.c:4805
+#20 ServerLoop () at postmaster.c:2107
+#21 PostmasterMain (...) at postmaster.c:1750
+#22 main (...) at main.c:260

@@ -1620,7 +1620,15 @@ checkCpuSetByRole(const char *cpuset)
 	else
 	{
 		char mcpu[MaxCpuSetLength] = {0};
-		strncpy(mcpu, cpuset, first - cpuset);
+		Size		mcpuLen = (Size) (first - cpuset);
+
+		if (mcpuLen >= sizeof(mcpu))
+			ereport(ERROR,
+					(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+					 errmsg("the length of cpuset reached the upper limit %d",
+							MaxCpuSetLength)));
+
+		memcpy(mcpu, cpuset, mcpuLen);
 
 		checkCpusetSyntax(mcpu);
 		checkCpusetSyntax(first + 1);
@@ -1662,8 +1670,16 @@ getCpuSetByRole(const char *cpuset)
 		/* Get result cpuset by IS_QUERY_DISPATCHER(), on master or segment */
 		if (IS_QUERY_DISPATCHER())
 		{
+			Size		mcpuLen = (Size) (first - cpuset);
 			char *mcpu = (char *)palloc0(sizeof(char) * MaxCpuSetLength);
-			strncpy(mcpu, cpuset, first - cpuset);
+
+			if (mcpuLen >= MaxCpuSetLength)
+				ereport(ERROR,
+						(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+						 errmsg("the length of cpuset reached the upper limit %d",
+								MaxCpuSetLength)));
+
+			memcpy(mcpu, cpuset, mcpuLen);
 			splitcpuset = mcpu;
 		}
 		else
