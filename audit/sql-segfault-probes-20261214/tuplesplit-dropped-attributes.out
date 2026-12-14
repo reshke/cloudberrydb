@@ -1,0 +1,38 @@
+DO
+SET
+SET
+SET
+                                                      QUERY PLAN                                                      
+----------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate
+   Output: count(DISTINCT c1599), count(DISTINCT c1600), 'x'::text
+   ->  Gather Motion 3:1  (slice1; segments: 3)
+         Output: (PARTIAL count(DISTINCT c1599)), (PARTIAL count(DISTINCT c1600))
+         ->  Partial GroupAggregate
+               Output: PARTIAL count(DISTINCT c1599), PARTIAL count(DISTINCT c1600)
+               ->  Redistribute Motion 3:3  (slice2; segments: 3)
+                     Output: c1599, c1600, (AggExprId)
+                     Hash Key: c1599, c1600, (AggExprId)
+                     ->  Streaming HashAggregate
+                           Output: c1599, c1600, (AggExprId)
+                           Group Key: AggExprId, wide_dqa.c1599, wide_dqa.c1600
+                           ->  TupleSplit
+                                 Output: c1599, c1600, AggExprId
+                                 Split by Col: (wide_dqa.c1599) FILTER (WHERE (wide_dqa.c1599 < 0)), (wide_dqa.c1600)
+                                 ->  Seq Scan on public.wide_dqa
+                                       Output: c1599, c1600
+ Settings: optimizer = 'off', enable_parallel = 'off', gp_enable_multiphase_agg = 'on'
+ Optimizer: Postgres query optimizer
+(19 rows)
+
+ count | count 
+-------+-------
+     0 |     3
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+
+DROP TABLE

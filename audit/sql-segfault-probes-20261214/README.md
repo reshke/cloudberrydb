@@ -616,3 +616,15 @@ through 1001, and depth 1,000 executed with the default 2MB `max_stack_depth`;
 a following `SELECT 42` succeeded. Depth 2,000 was canceled by the runaway
 VMEM guard before execution. No SIGSEGV was observed, so this candidate is not
 counted.
+
+## TupleSplit null-state buffer with dropped physical attributes
+
+Reviewed `ExecInitTupleSplit()` allocating `isnull_orig` from the outer
+targetlist length, while `ExecTupleSplit()` copies `tts_nvalid` null flags.
+Created a 1,600-column table, dropped columns 2 through 1,598, and ran a
+multiphase DQA query using the two remaining high-numbered columns. `EXPLAIN`
+showed `TupleSplit` over a scan projecting only `c1599` and `c1600`. The query
+returned `(0, 3)`, and a following `SELECT 42` succeeded on the three-segment
+debug cluster built from this branch. No SIGSEGV was observed; this case is not
+counted. Reproducer: [`tuplesplit-dropped-attributes.sql`](tuplesplit-dropped-attributes.sql);
+captured output: [`tuplesplit-dropped-attributes.out`](tuplesplit-dropped-attributes.out).
