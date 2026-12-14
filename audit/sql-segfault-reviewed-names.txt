@@ -581,3 +581,4 @@ server-core-SREH-COPY-wide-1200-live-1600-physical-attrs-400-late-column-errors-
 server-core-SREH-COPY-invalid-UTF8-100-of-1000-rows-QD-conversion-retry-remove-invalid-byte-900-accepted-no-crash
 server-core-pgstat-relation-entry-50k-numscans-tuples-returned-vs-250-concurrent-drop-recreate-no-crash
 server-core-plpgsql-recursive-block-execution-3300-nested-blocks-as-non-superuser-2MB-stack-limit-no-sigsegv-parser-memory-exhausted-at-3334
+server-core-executils-slice-tree-recursion-1000-nested-distributed-sql-optimizer-off-user-set-statement_mem-1GB-no-sigsegv-2000-vmem-cancel

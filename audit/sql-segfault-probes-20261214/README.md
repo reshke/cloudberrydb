@@ -585,3 +585,14 @@ also succeeded. A 3,000-deep block with `RETURN 7` was stopped by the normal
 The PL/pgSQL parser rejected 3,334 nested blocks with `memory exhausted` before
 execution. No SQL-reachable SIGSEGV was observed in the accepted range, so this
 candidate is not counted.
+
+## MPP slice-tree recursion
+
+`AssignWriterGangFirst()` and `InventorySliceTree()` recursively walk the
+planner's slice tree without an explicit stack-depth check. As an ordinary
+user, ran nested scalar subqueries against a distributed table with GPORCA
+disabled and `statement_mem = '1GB'`. The depth-500 plan contained slice IDs
+through 1001, and depth 1,000 executed with the default 2MB `max_stack_depth`;
+a following `SELECT 42` succeeded. Depth 2,000 was canceled by the runaway
+VMEM guard before execution. No SIGSEGV was observed, so this candidate is not
+counted.
