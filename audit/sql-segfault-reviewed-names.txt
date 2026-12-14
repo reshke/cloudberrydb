@@ -507,3 +507,9 @@ server-core-ts_headline-text-and-jsonb-fragment-fuzz-145908-text-calls-10-jsonb-
 server-core-aocs-compressed-12000-row-jsonb-dml-add-drop-columns-index-reindex-vacuum-full-single-segment-no-sigsegv; 12910-surviving-rows
 server-core-aocs-zstd-30000-row-variable-text-bytea-aborted-add-column-vacuum-full-dropped-columns-type-rewrite-and-index-scan-no-sigsegv; 31000-rows
 server-core-aocs-1000-column-4-row-insert-index-scan-drop-500-add-500-columns-vacuum-full-no-sigsegv-one-segment
+server-core-encoding-convert-random-4byte-1.4m-inputs-14-encodings; exhaustive-all-registered-encoding-2byte-inputs-2752512-cases; all-valid-GB18030-4byte-forms-1587600-cases-no-sigsegv-single-user
+server-core-spgist-text-ops-15k-values-with-3.2kb-incompressible-common-prefix-plus-3k-long-values-index-scan-delete-vacuum-reindex-no-sigsegv
+server-core-spgist-inet-ops-20k-ipv4-and-10k-ipv6-networks-varying-prefix-lengths-index-build-predicates-delete-vacuum-reindex-no-sigsegv
+server-core-spgist-range-int4range-30k-mixed-inclusive-exclusive-empty-unbounded-and-degenerate-bounds-index-predicates-delete-vacuum-reindex-no-sigsegv
+server-core-spgist-range-numrange-20k-mixed-bounds-empty-unbounded-infinity-and-nan-index-scan-delete-vacuum-reindex-no-sigsegv
+server-core-spgist-box-20k-values-plus-infinity-and-nan-and-poly-21k-rectangles-index-scans-delete-vacuum-reindex-no-sigsegv
