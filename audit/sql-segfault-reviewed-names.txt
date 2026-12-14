@@ -475,3 +475,4 @@ server-core-partition-trigger-create-5000-level-chain-recursion-clean-stack-dept
 server-core-binary-copy-recv-fuzz-67-base-18-array-6-record-591-malformed-payloads-completes-no-sigsegv-utility-mode
 server-core-aorow-memtuple-10000-null-varlena-dropped-fast-added-columns-update-delete-index-scan-type-rewrite-utility-no-crash
 server-core-aorow-expanded-array-jsonb-stringagg-401-groups-insert-and-update-no-sigsegv-utility-mode
+server-core-aorow-copy-from-20000-variable-text-bytea-null-bulk-multiinsert-no-sigsegv-utility-mode
