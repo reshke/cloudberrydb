@@ -94,6 +94,39 @@ completed. The final `SELECT 42` succeeded.
 
 These are negative probes; none confirms a new SQL-reachable crash.
 
+## Static-analyzer follow-ups
+
+The following checks ran against the cumulative branch at `c0f74fe7fda` on
+the debug build with three primary segments:
+
+- `AtExecGPSplitPartition()` can receive a null `boundspec` only if a child
+  relation has a null `pg_class.relpartbound`. A SQL-created DEFAULT
+  partition has a non-null `PartitionBoundSpec` (`is_default = true`). Running
+  `ALTER TABLE ... SPLIT DEFAULT PARTITION ...` on that table completed and
+  the table was dropped normally. This warning is not reachable through SQL
+  without catalog corruption.
+- The analyzer's possible null `QueryDesc.ddesc` in CTAS was probed with both
+  top-level CTAS and dynamic CTAS inside a PL/pgSQL `DO` block. Both completed;
+  the SPI-created temp table returned its row and the following `SELECT 42`
+  succeeded. No crash was reproduced.
+- The analyzer's possible null `pathelem` in `setPathObject()` is guarded by
+  `setPath()` rejecting a NULL path element before recursion. The minimal
+  `jsonb_set('{}', ARRAY[NULL::text], '"v"', true)` call returned the expected
+  error, and the same session then returned `42`.
+- Empty arrays with dimensions `[50000,50000,0]`, `[50000,0,50000]`, and
+  `[0,50000,50000]` were checked against the matrix aggregate's dimension
+  multiplication. The first is rejected by `array_fill()` at the array-size
+  limit; the other two become zero-dimensional empty arrays. All statements
+  completed or raised the expected SQL error, followed by a successful
+  `SELECT 42`.
+
+A Clang static-analyzer pass over `src/backend/utils/adt/*.c` produced
+warnings in ACL updates, array construction, datetime token decoding, JSONB,
+numeric rounding, ranges, text comparison, and tsquery cleanup. The candidate
+paths inspected in this pass were guarded by input validation or allocation
+invariants; none produced a SQL-reachable crash. This is a source review, not
+a claim that every possible input to every ADT routine was fuzzed.
+
 ## Cloudberry-specific dispatcher and COPY cleanup
 
 Clang static analysis completed on 60 `src/backend/cdb` translation units,
