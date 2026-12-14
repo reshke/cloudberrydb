@@ -136,6 +136,14 @@ forced `TupleSplit` with two distinct 5,000,000-character text expressions;
 the plan completed and returned both aggregate counts. Neither candidate
 reproduced a crash.
 
+## Deep composite binary input in a normal MPP postmaster
+
+Created a 5,001-type nested composite chain as SQL DDL, then sent a 60,016-byte
+binary `COPY` value to a distributed table on the three-segment cluster. The
+copy completed (`COPY 1`) without a backend crash. The temporary schema and
+payload files were removed afterward. This extends the earlier 5,000-level
+utility-mode receive probe to the regular postmaster path.
+
 ## `ts_stat` tree depth and degenerate vectors
 
 As `vulntest`, invoked `ts_stat` over one 50,000-lexeme vector, a vector with
