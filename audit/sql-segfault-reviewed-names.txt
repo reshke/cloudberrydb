@@ -487,3 +487,5 @@ server-core-GatherMerge-null-reader-warning-refuted-ExecParallelCreateReaders-al
 server-core-clang-analyzer-access-191-files-reviewed-no-confirmed-sql-sigsegv; detoast-null-error-guard-gist-penalty-and-gin-page-invariants-reviewed; 20k-row-multicolumn-gist-split-update-delete-vacuum-reindex-two-segment-no-crash; gin-15k-row-pending-list-clean-delete-vacuum-two-segment-no-crash
 server-core-array-set-element-and-array-concat-near-int32-subscript-boundaries-array-append-slice-and-overflow-error-two-segment-no-crash
 server-core-grouping-sets-rollup-cube-duplicate-sets-filtered-distinct-aggregates-and-subquery-union-postgres-planner-and-orca-two-segment-no-crash
+server-core-grouping-sets-empty-grouping-set-and-mixed-empty-key-set-postgres-planner-and-orca-no-crash
+server-core-partitionwise-join-mismatched-range-bounds-and-default-partitions-inner-left-full-join-41-rows-postgres-planner-no-crash
