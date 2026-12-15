@@ -619,3 +619,22 @@ server-core-cdbhash-nested-composite-distribution-key-dropped-attribute-arrays-n
 server-core-cdbhash-nested-composite-types-depths-100-250-500-insert-and-group-by-no-crash
 server-core-prepared-generic-plans-ordinary-partition-detach-attach-25-cycles-2x500-delayed-queries-observed-empty-partition-windows-no-crash
 server-core-prepared-generic-plans-8-create-drop-index-concurrently-and-12-reindex-concurrently-2400-executions-planner-orca-no-crash
+server-core-pg_catalog-C-internal-generated-baseline-sweep-1941-calls-immutable-or-stable-functions-nonset-nondefiner-as-segfuzz-432-SQL-errors-no-disconnect; array_fill-lb-INT_MIN-and-INT_MAX-minus-1-array-position-array_positions-zero-dimension-boundaries-followup-select42-no-crash
+server-core-array-binary-recv-348-malformed-int4-array-payloads-and-539-binary-COPY-array-element-payloads-int4-text-bytea-numeric-date-timestamptz-uuid-float8-jsonb-jsonb-depth-120-as-segfuzz-448-catchable-errors-no-disconnect-followup42-no-crash
+server-core-jsonpath-boolean-evaluator-and-jsonb-GIN-extractor-conjunction-depth-1-to-40000-expected-stack-depth-errors-at-10k-40k-no-disconnect-followup42-no-crash
+server-core-xid8-pg_xact_status-1376-calls-recent-range-and-epoch-wrap-boundaries-65-future-xid-errors-no-disconnect-followup42-no-crash
+server-core-notify-pending-hash-5000-child-unique-1000-parent-duplicates-3000-nested-4000-rolled-back-notifies-as-segfuzz-subxact-merge-abort-select42-no-crash
+server-core-windowagg-runcondition-240-generated-queries-multiple-monotone-functions-windowclauses-partitions-nulls-filter-shapes-explain-confirmed-runcondition-no-crash
+server-core-cte-subplan-index-materialized-chains-depth-1-to-256-correlated-scalar-subplans-planner-and-orca-14-cases-one-default-statement-memory-error-depth-256-rerun-at-256MB-succeeded-229196-followup42
+server-core-appendrel-inheritance-physical-attribute-reordering-ALTER-TABLE-INHERIT-select-update-multilevel-100-rows-no-crash
+server-core-appendrel-translation-inheritance-1500-parent-columns-reversed-child-physical-layout-ALTER-INHERIT-inherited-select-update-no-crash-select42
+server-core-srf-cross-call-toasted-jsonb-text-array-2048-elements-ProjectSet-LATERAL-nested-jsonpath-regex-string-split-sort-and-cross-product-no-crash-followup42
+server-core-search-path-invalidation-during-fill-candidate-as-segprobe-64-schema-path-100000-current_schemas-to_regprocedure-loops-vs-500-committed-drop-create-cycles-no-sigsegv-followup42
+server-core-ssi-rwconflictpool-sxact-leak-candidate-segprobe-32-concurrent-serializable-clients-64000-readrange-update-transactions-60804-completed-3196-serialization-retries-no-pool-exhaustion-no-sigsegv-followup42
+server-core-domain-typcache-invalidation-during-load-candidate-segprobe-1m-text-to-domain-casts-vs-1000-committed-check-constraint-drop-add-cycles-no-sigsegv-followup42
+server-core-notify-subxact-hash-oom-uaf-candidate-segprobe-four-rolledback-50k-unique-notifications-plus-4k-parent-duplicates-queue-usage-zero-followup42-no-sigsegv
+server-core-xid-status-cache-wraparound-candidate-source-review-pg_xact_status-has-no-status-cache-1376-recent-and-epoch-wrap-calls-existing-probe-no-segfault-followup42
+server-core-dshash-exit-uaf-seed-review-16k-short-lived-segprobe-backends-two-pg_stat-queries-per-session-0-failed-clients-followup42-no-sigsegv
+server-core-deep-nested-domain-type-chain-segprobe-2000-domains-with-checks-and-without-cast-to-deepest-type-no-sigsegv-followup42
+server-core-binary-COPY-catalog-sweep-74-pg_catalog-nonarray-typreceive-types-96-payloads-each-7104-cases-6834-catchable-errors-270-accepted-as-segprobe-followup42-no-sigsegv
+server-core-binary-COPY-array-recv-sweep-357-pg_catalog-array-types-42-payloads-each-14994-cases-6-noncreatable-pseudoelement-types-skipped-1298-accepted-13444-catchable-errors-as-segprobe-followup42-no-sigsegv
