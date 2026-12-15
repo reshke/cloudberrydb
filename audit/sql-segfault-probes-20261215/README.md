@@ -220,3 +220,14 @@ errors. Reading the accepted values through `pg_snapshot_xmin()`,
 `SELECT 42` succeeded. The postmaster remained running and its log contained
 no `SIGSEGV`, `PANIC`, or `FATAL`. This is a negative probe, not a crash
 finding. The input generator is `pg-snapshot-binary-fuzz.py`.
+
+## `gp_acquire_sample_rows` caller record descriptors
+
+As the non-superuser owner of a ten-row heap table, called the SQL-executable
+`gp_acquire_sample_rows` helper with its matching five-column record
+descriptor, then with too few columns, incompatible column types, and too many
+columns. The valid call returned two sample rows and a summary row. Each bad
+descriptor returned the expected catchable record-shape/type error. A
+following `SELECT 42` succeeded; the postmaster stayed up with no crash
+indicator in its log. Reproducer: `gp-acquire-sample-rows-shape.sql`. This
+candidate is refuted as a SQL-reachable crash.
