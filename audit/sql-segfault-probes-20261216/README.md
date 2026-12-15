@@ -29,6 +29,17 @@ interval syntax, long numbers, punctuation, and multibyte text. Expected input
 errors were caught; the block completed and the same session returned `42`.
 No SQL-reachable crash was observed. This is a negative probe, not a finding.
 
+## CDB correlated aggregate pull-up with deep joins
+
+Source review found that `ProcessSubqueryToJoin_walker()` and
+`RemoveInnerJoinQuals_walker()` recurse without local stack-depth checks. A
+correlated aggregate query with 100 and 300 inner joins completed planning.
+The 600-join GPORCA plan was canceled after prolonged join-order search. A
+600-join run with GPORCA disabled ended with the backend terminated by signal
+9; the postmaster recovered and subsequent coordinator and segment queries
+returned normally. No SIGSEGV or backtrace was recorded. This is a resource
+kill/inconclusive probe, not a finding; it is excluded from the target count.
+
 ## JSONPath text parser
 
 Ran `jsonpath-text-parser-fuzz.sql` on the same assert build. It attempted
