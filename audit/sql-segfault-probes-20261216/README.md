@@ -151,3 +151,21 @@ all values matched. The following `SELECT 42` and a coordinator-to-segment
 query succeeded. Postmaster start time was unchanged, and the current log
 contains no new backend termination, `PANIC`, or `SIGSEGV`. No crash was
 observed in the large-content reader paths.
+
+## Compressed AO large-content read
+
+Ran [`ao-compressed-large-content.sql`](ao-compressed-large-content.sql) against
+the same one-segment assert build, with `compresstype=zstd` and
+`compresslevel=1`, for row-oriented and column-oriented AO tables. The probe
+inserted and scanned values of 32,767, 32,768, 32,769, 65,535, 65,536,
+65,537, 1,048,576, and 3,000,000 bytes. All lengths and MD5 values matched;
+both tables returned eight rows totaling 4,343,488 bytes. `SELECT 42` and a
+coordinator-to-segment query succeeded. Postmaster start time remained
+`2026-12-15 14:34:26.996239+03`, and the current log has no signal 11, `PANIC`,
+or backend termination after earlier signal-9 resource kills at 02:05. No
+crash was observed.
+
+The first attempt used `compresstype=zlib` and stopped with `unknown
+compresstype "zlib"`; the local build was configured with `--without-zlib`.
+That invalid probe left only a temporary schema, which was dropped before the
+zstd run.
