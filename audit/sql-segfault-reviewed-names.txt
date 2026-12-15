@@ -644,3 +644,9 @@ server-core-pg_get_multixact_members-xid-boundary-eight-values-mxprobe-catchable
 server-core-cdbpathlocus_for_insert-dropped-physical-cols-3-distribution-attnum4-insert-and-split-update-EXPLAIN-postgres-optimizer-one-segment-select42-no-crash
 server-core-cdbpathlocus_from_subquery-hashed-key-output-column-2-and-8-aggregate-subqueries-optimizer-off-one-segment-select42-no-crash
 server-core-cdbpathlocus_from_subquery-UNION-ALL-appendrel-members-eight-columns-hash-key-column8-optimizer-off-one-segment-select42-no-crash
+server-core-ExplainNode-plan-walk-1000-nested-Limit-view-plan-JSON-and-followup42-no-SIGSEGV
+server-core-gen_partprune_steps_internal-alternating-AND-OR-depth-3000-two-range-partitions-pruned-followup42-no-SIGSEGV; depth5000-catchable-parser-memory-exhausted
+server-core-jsonb-GIN-execute_jsp_gin_node-alternating-AND-OR-jsonpath-depth-2000-Bitmap-Index-Scan-count1-followup42-no-SIGSEGV
+server-core-cdbpath_contains_wts-recursive-CTE-join-299-nested-Append-paths-WorkTableScan-followup42-no-crash; depth600-SIGKILL-inconclusive
+server-core-complex_power-INT_MIN-exponent-underflow-error-followup42-no-SIGSEGV-current-GCC-dev-build
+server-core-fireRIRrules-5000-nested-LIMIT-views-query-external-timeout-SIGKILL-inconclusive-not-counted

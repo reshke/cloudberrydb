@@ -303,3 +303,52 @@ eighth output column (the hash key). The PostgreSQL planner produced an
 `SELECT 42` completed, the temporary schema was dropped, and the postmaster
 logs contained no `SIGSEGV` or `PANIC`. Reproducer:
 `cdb-union-appendrel-locus.sql`. This probe did not reproduce a crash.
+
+## Deep EXPLAIN plan traversal
+
+Built a chain of 1,000 stored views, each adding a `LIMIT`, so the plan
+contained 1,000 nested `Limit` nodes over a `Seq Scan`. `EXPLAIN (FORMAT JSON)`
+completed and a following `SELECT 42` succeeded. This exercises the recursive
+`ExplainNode()` plan walk at that depth; no SIGSEGV occurred. Reproducer:
+`explain-limit-chain-1000.sql`.
+
+## Recursive partition-pruning steps
+
+On a range-partitioned table, planned a predicate with 3,000 alternating
+nested `AND`/`OR` terms on the partition key. The plan pruned the high range
+and scanned only the low partition; a following `SELECT 42` succeeded. This
+reached the recursive partition-pruning path without a crash. A 5,000-term
+variant stopped in parsing with a catchable `memory exhausted` error near term
+3,329; `SELECT 42` then succeeded. Reproducer:
+`partprune-alternating-3000.sql`.
+
+## JSONPath GIN recheck recursion
+
+Created a `jsonb_ops` GIN index and queried it with a JSONPath predicate of
+2,000 alternating `&&`/`||` operators. `EXPLAIN` showed a `Bitmap Index Scan`
+and `Bitmap Heap Scan`; the query returned one row and a following
+`SELECT 42` succeeded. This exercised JSONPath GIN extraction and recheck,
+including `execute_jsp_gin_node()`, without a crash. Reproducer:
+`jsonpath-gin-deep-2000.sql`.
+
+## Recursive CTE with deep Append paths
+
+Joined a recursive CTE's `WorkTable Scan` against a stored-view chain whose
+PostgreSQL plan contained 299 nested `Append` nodes. `EXPLAIN` and a following
+`SELECT 42` succeeded. This checks the `cdbpath_contains_wts()` join-planning
+walk at that depth; no crash was observed. A 600-level variant was terminated
+by SIGKILL during prolonged planning and is inconclusive, not a finding.
+
+## Complex exponent at `INT_MIN`
+
+Evaluated `SELECT '2+0i'::complex ^ '-2147483648+0i'::complex`. On the current
+GCC dev build, it raised the catchable `value out of range: underflow` error
+and the following `SELECT 42` succeeded. It did not enter the recursive
+`pg_cpow_n()` path or crash.
+
+## Deep view rewrite limit
+
+Generated 5,000 stored views, each wrapping its predecessor in a `LIMIT`, and
+attempted to query the 5,000th view. The query did not finish within the
+120-second external timeout; the backend was killed. No SIGSEGV or backtrace
+was captured, so this is inconclusive and is not counted.
