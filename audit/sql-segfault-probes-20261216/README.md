@@ -169,3 +169,14 @@ The first attempt used `compresstype=zlib` and stopped with `unknown
 compresstype "zlib"`; the local build was configured with `--without-zlib`.
 That invalid probe left only a temporary schema, which was dropped before the
 zstd run.
+
+## Nested `GROUPING SETS` parser/transform recursion
+
+Generated `EXPLAIN SELECT 1 GROUP BY ` followed by `n` nested
+`GROUPING SETS (` wrappers around `()` and `n` closing parentheses. At 1,200
+levels the query parsed and planned. At 5,000 levels it returned
+`ERROR: memory exhausted at or near "SETS"`; the same connection then ran
+`SELECT 42`. The postmaster start time was unchanged, segment 0 remained
+reachable, and the log showed no new backend termination, signal 11, or
+`PANIC`. This is not a crash finding. Source review also shows
+`flatten_grouping_sets()` calls `check_stack_depth()` before recursing.
