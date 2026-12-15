@@ -40,6 +40,29 @@ The 600-join GPORCA plan was canceled after prolonged join-order search. A
 returned normally. No SIGSEGV or backtrace was recorded. This is a resource
 kill/inconclusive probe, not a finding; it is excluded from the target count.
 
+## CDB recursive planner and dispatcher candidates
+
+Reviewed the unguarded recursion in `cdbpath_create_motion_path()` by making
+views of the form `SELECT a FROM previous_view ORDER BY a + 1 LIMIT 100`, then
+explaining the outer view. A 1,000-view chain completed planning and produced
+1,001 `Subquery Scan` nodes with one `Gather Motion`. The 2,000-view chain's
+`EXPLAIN` backend was later terminated by signal 9; the postmaster recovered,
+and the probe transaction rolled back. No SIGSEGV or backtrace was recorded.
+This is a resource kill/inconclusive probe, not a finding.
+
+Also reviewed `markbit_dep_children()`, which recursively walks the dispatcher
+slice dependency graph. A short nested aggregate-view chain executed with eight
+dependent slices. A 50-level chain failed before dispatch because the segment
+hit its 30-connection limit (including the FTS reserve). No crash was observed;
+the deep path remains unverified and is excluded from the finding count.
+
+The recursive CDB nullability helpers `expr_is_null_if_null()` and
+`is_exprs_nullable_internal()` were exercised with correlated aggregate and
+`NOT IN` expressions. 3,000 strict operators completed, while deeper cases
+returned the normal `stack depth limit exceeded` error at the default 2 MiB
+limit and at a session limit of 7 MiB. No SIGSEGV occurred; these are negative
+probes, not findings.
+
 ## JSONPath text parser
 
 Ran `jsonpath-text-parser-fuzz.sql` on the same assert build. It attempted
