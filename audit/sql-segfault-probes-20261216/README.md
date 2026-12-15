@@ -28,3 +28,11 @@ using deterministic combinations of date fields, timezone names and offsets,
 interval syntax, long numbers, punctuation, and multibyte text. Expected input
 errors were caught; the block completed and the same session returned `42`.
 No SQL-reachable crash was observed. This is a negative probe, not a finding.
+
+## JSONPath text parser
+
+Ran `jsonpath-text-parser-fuzz.sql` on the same assert build. It attempted
+5,000 deterministic malformed/valid token combinations plus a 3,000-level
+parenthesized path. Expected parse errors were caught; the block completed and
+the same session returned `42`. No SQL-reachable crash was observed. This is a
+negative probe, not a finding.
