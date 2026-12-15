@@ -352,3 +352,20 @@ Generated 5,000 stored views, each wrapping its predecessor in a `LIMIT`, and
 attempted to query the 5,000th view. The query did not finish within the
 120-second external timeout; the backend was killed. No SIGSEGV or backtrace
 was captured, so this is inconclusive and is not counted.
+
+A simpler pass-through view chain with 1,000 views completed and returned 42.
+At 2,500 views, creation completed but selecting the final view caused the
+backend running `SELECT * FROM rewrite_probe.v2500` to be killed by signal 9;
+the postmaster entered recovery. No SIGSEGV or backtrace was captured, so this
+is resource exhaustion/inconclusive and is not counted.
+
+## Nested `ARRAY` expression transformation
+
+Source review found that `transformArrayExpr()` directly recurses into nested
+`A_ArrayExpr` nodes, while `transformExprRecurse()` performs a stack-depth
+check. In utility mode, a view containing 3,500 nested typed `ARRAY[]`
+expressions was created and deparsed successfully; `pg_get_viewdef()` returned
+24,532 characters and a following `SELECT 42` succeeded. At depth 4,500,
+`CREATE VIEW` succeeded but `pg_get_viewdef()` raised the catchable
+`stack depth limit exceeded` error; the backend remained usable. At depth
+8,000, parsing raised catchable `memory exhausted`. No SIGSEGV was observed.

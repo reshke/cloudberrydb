@@ -650,3 +650,5 @@ server-core-jsonb-GIN-execute_jsp_gin_node-alternating-AND-OR-jsonpath-depth-200
 server-core-cdbpath_contains_wts-recursive-CTE-join-299-nested-Append-paths-WorkTableScan-followup42-no-crash; depth600-SIGKILL-inconclusive
 server-core-complex_power-INT_MIN-exponent-underflow-error-followup42-no-SIGSEGV-current-GCC-dev-build
 server-core-fireRIRrules-5000-nested-LIMIT-views-query-external-timeout-SIGKILL-inconclusive-not-counted
+server-core-fireRIRrules-simple-pass-through-view-chain-1000-success; depth2500-query-backend-SIGKILL-postmaster-recovery-no-SIGSEGV-inconclusive
+server-core-transformArrayExpr-nested-typed-ARRAY-empty-expression-depth3500-create-view-and-deparse-success-depth4500-catchable-stack-depth-error-depth8000-catchable-parser-memory-exhausted-no-SIGSEGV
