@@ -423,3 +423,27 @@ payloads raised catchable receive errors. All errors were reported on the
 binary `COPY` lines; no consumer error or backend disconnect occurred, and the
 final `SELECT 42` succeeded. The alignment candidate is refuted as a crash
 finding.
+
+## `pg_database_size()` long directory recursion
+
+Reviewed `db_dir_size()`'s unchecked `snprintf()` into a 2,048-byte buffer.
+As a non-superuser with schema `CREATE`, created directory tables with nested
+locations under `base/<current database OID>` such that a child path was
+truncated back to its parent, causing recursive scans to revisit the same
+directory. `pg_database_size(current_database())` stopped with
+`exceeded maxAllocatedDescs (328)` on the disposable utility cluster; a
+subsequent `SELECT 42` succeeded. The descriptor cap unwinds the recursion
+before it can exhaust the backend stack under the tested default
+`max_files_per_process=1000`; this is not counted as a segfault finding.
+
+## Materialized-view base-relation walker on deep JOIN trees
+
+Reviewed Cloudberry's `extract_base_relids_from_jointree()`, reached by
+`CREATE MATERIALIZED VIEW ... WITH NO DATA`, which recursively visits `JoinExpr`
+nodes without a local stack-depth check. A low-privilege role with `CREATE` in
+its schema and `SELECT` on one table tried left-deep self-join trees. At 10,000
+and 15,000 joins, the command returned the catchable `stack depth limit
+exceeded` error and the session remained usable. At 3,000 joins, the test
+backend was killed with signal 9; the postmaster recovered, and no SIGSEGV or
+backtrace was captured. This was resource exhaustion/inconclusive, not a
+segfault finding.
