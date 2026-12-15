@@ -140,3 +140,14 @@ last subscripts and just beyond the end where representable. Expected bounds
 errors were caught. The DO block completed and `SELECT 42` succeeded; the
 postmaster start time was unchanged and the current log has no new backend
 termination, `PANIC`, or `SIGSEGV`. No crash was observed.
+
+## AO large-content block read
+
+Ran [`ao-large-content.sql`](ao-large-content.sql) against the local
+one-segment assert build. Inserted the same eight text sizes in row-oriented
+and column-oriented AO tables: 32,767, 32,768, 32,769, 65,535, 65,536,
+65,537, 1,048,576, and 3,000,000 bytes. Scans computed each length and MD5;
+all values matched. The following `SELECT 42` and a coordinator-to-segment
+query succeeded. Postmaster start time was unchanged, and the current log
+contains no new backend termination, `PANIC`, or `SIGSEGV`. No crash was
+observed in the large-content reader paths.
