@@ -180,3 +180,20 @@ levels the query parsed and planned. At 5,000 levels it returned
 reachable, and the log showed no new backend termination, signal 11, or
 `PANIC`. This is not a crash finding. Source review also shows
 `flatten_grouping_sets()` calls `check_stack_depth()` before recursing.
+
+## Binary `int4[]` receive path
+
+Ran [`array-binary-recv-probe.c`](array-binary-recv-probe.c), which uses
+libpq's extended-query protocol to send 2,000 binary `int4[]` parameters to
+`SELECT $1::int4[]`. Cases included every prefix of a valid value, single-bit
+mutations, bounded random dimensions/lower bounds/element lengths, and
+signed-limit header values. The server returned 918 ordinary input errors and
+accepted 1,082 cases; the harness's follow-up `SELECT 42` succeeded. The
+postmaster start time remained `2026-12-15 14:34:26.996239+03`, segment 0 was
+reachable, and no new backend termination, signal 11, or `PANIC` appeared in
+the log. `array_recv()` did not produce a crash in this probe; no finding is
+counted.
+
+To repeat against a local test cluster, compile with `cc -O2
+array-binary-recv-probe.c $(pkg-config --cflags --libs libpq)` and run it with
+the test endpoint in its connection string.
