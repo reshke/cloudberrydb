@@ -117,6 +117,16 @@ signal 9. The postmaster log records a crash recovery; it does not report
 SIGSEGV, and the query did not reach executor execution. This is a resource
 kill rather than a confirmed SQL SIGSEGV, so it is not counted as a finding.
 
+## Recursive trigger disabling on deep partition trees
+
+On the debug/assert postmaster with `max_stack_depth = 2MB`, created a
+partition chain with 10,000 levels, installed a row trigger on the root, and
+confirmed that PostgreSQL had cloned it to 10,002 relations. The recursive
+`ALTER TABLE p0 DISABLE TRIGGER chaintr` completed, and the same connection
+then returned `42`. Repeated at 3,000 and 6,000 levels with the same result.
+This exercises `EnableDisableTrigger()`'s partition walk; it did not produce a
+SQL-reachable crash.
+
 ## Static-analyzer follow-ups
 
 The following checks ran against the cumulative branch at `c0f74fe7fda` on
