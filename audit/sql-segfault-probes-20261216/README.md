@@ -108,3 +108,12 @@ Both plans reached the leaf (`p250` / `p500`) and completed; the subsequent
 partition-expansion recursion itself calls `check_stack_depth()`. No
 SQL-reachable SIGSEGV was observed in this bounded test; this candidate is
 not counted as a finding.
+
+## Extended-statistics combination recursion
+
+Reviewed `generate_combinations_recurse()` in `statistics/mvdistinct.c` as a
+possible stack-overflow path during `ANALYZE`. SQL creation is capped at
+`STATS_MAX_DIMENSIONS` (8) by `statscmds.c` before the statistics builder is
+called, so this recursion cannot be made deep through SQL. The apparent
+large-`n` allocation arithmetic is likewise unreachable from a valid
+statistics object. No crash candidate was confirmed.
