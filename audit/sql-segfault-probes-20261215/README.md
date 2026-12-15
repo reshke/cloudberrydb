@@ -281,3 +281,15 @@ Redistribute Motion plans for both INSERT and Split UPDATE. The following
 `SELECT 42` succeeded, the temporary schema was dropped, and the postmaster
 logs contained no `SIGSEGV` or `PANIC`. Reproducer:
 `cdb-path-attribute-slots.sql`. This probe did not reproduce a crash.
+
+## Hashed locus translation through projected subqueries
+
+On the local one-segment MPP cluster with `optimizer=off`, exercised a
+LIMIT subquery and aggregate subqueries whose underlying table was distributed
+by `b`. The aggregate cases retained a local `HashAggregate` on `b` beneath a
+`Subquery Scan` and gathered only above it; one projected the hash key as
+output column 2, the other as output column 8 after seven unused aggregate
+outputs. All `EXPLAIN` statements and the following `SELECT 42` succeeded,
+the test schema was dropped, and the postmaster logs contained no `SIGSEGV`
+or `PANIC`. Reproducer: `cdb-subquery-locus-projection.sql`. This probe did
+not reproduce a crash.
