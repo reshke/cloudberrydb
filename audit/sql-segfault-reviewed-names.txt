@@ -643,3 +643,4 @@ server-core-string-to-table-srf-1200-unicode-control-null-separator-cases-plus-1
 server-core-pg_get_multixact_members-xid-boundary-eight-values-mxprobe-catchable-errors-followup42-valid-member-path-unverified-utility-mode-relation-exclusive-lock
 server-core-cdbpathlocus_for_insert-dropped-physical-cols-3-distribution-attnum4-insert-and-split-update-EXPLAIN-postgres-optimizer-one-segment-select42-no-crash
 server-core-cdbpathlocus_from_subquery-hashed-key-output-column-2-and-8-aggregate-subqueries-optimizer-off-one-segment-select42-no-crash
+server-core-cdbpathlocus_from_subquery-UNION-ALL-appendrel-members-eight-columns-hash-key-column8-optimizer-off-one-segment-select42-no-crash

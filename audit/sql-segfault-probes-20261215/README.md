@@ -293,3 +293,13 @@ outputs. All `EXPLAIN` statements and the following `SELECT 42` succeeded,
 the test schema was dropped, and the postmaster logs contained no `SIGSEGV`
 or `PANIC`. Reproducer: `cdb-subquery-locus-projection.sql`. This probe did
 not reproduce a crash.
+
+## `UNION ALL` appendrel-member locus translation
+
+On the local one-segment MPP cluster with `optimizer=off`, planned a `UNION
+ALL` over two eight-column tables distributed by `b`, then selected only the
+eighth output column (the hash key). The PostgreSQL planner produced an
+`Append` of both scans followed by `Gather Motion`; the query and following
+`SELECT 42` completed, the temporary schema was dropped, and the postmaster
+logs contained no `SIGSEGV` or `PANIC`. Reproducer:
+`cdb-union-appendrel-locus.sql`. This probe did not reproduce a crash.
