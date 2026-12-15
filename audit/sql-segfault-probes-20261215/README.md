@@ -231,3 +231,26 @@ descriptor returned the expected catchable record-shape/type error. A
 following `SELECT 42` succeeded; the postmaster stayed up with no crash
 indicator in its log. Reproducer: `gp-acquire-sample-rows-shape.sql`. This
 candidate is refuted as a SQL-reachable crash.
+
+## Extended-statistics MCV SRF
+
+As a non-superuser table owner, created a 250,000-row table with eight
+correlated dimensions (`integer`, `text`, `numeric`, `integer[]`, `jsonb`,
+`uuid`, `bytea`, and `timestamptz`), collected an MCV list, then read the
+owner-visible `pg_stats_ext` view. The generated list contained 50 items and
+400 values/null flags; the largest text value was 514 bytes. As the database
+superuser, `pg_mcv_list_items()` returned all 50 items. One hundred repeated
+planner queries using the same statistics completed, followed by `SELECT 42`.
+No `SIGSEGV` or `PANIC` appeared in the postmaster log. Reproducer:
+`mcv-srf.sql`. This is a negative probe.
+
+## Text splitting SRF boundaries
+
+As a non-superuser, ran 1,200 calls through `string_to_table()` and
+`string_to_array()` with empty and NULL separators, control-byte separators,
+overlapping multibyte separators, combining marks, emoji, empty fields, and
+NULL markers. Ten further calls each materialized 100,001 fields from a
+100,000-separator input with `work_mem` set to 64 kB. Both DO blocks completed,
+the following `SELECT 42` succeeded, and the postmaster log contained no
+`SIGSEGV` or `PANIC`. Reproducer: `text-table-srf.sql`. This is a negative
+probe.

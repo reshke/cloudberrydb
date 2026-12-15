@@ -638,3 +638,5 @@ server-core-dshash-exit-uaf-seed-review-16k-short-lived-segprobe-backends-two-pg
 server-core-deep-nested-domain-type-chain-segprobe-2000-domains-with-checks-and-without-cast-to-deepest-type-no-sigsegv-followup42
 server-core-binary-COPY-catalog-sweep-74-pg_catalog-nonarray-typreceive-types-96-payloads-each-7104-cases-6834-catchable-errors-270-accepted-as-segprobe-followup42-no-sigsegv
 server-core-binary-COPY-array-recv-sweep-357-pg_catalog-array-types-42-payloads-each-14994-cases-6-noncreatable-pseudoelement-types-skipped-1298-accepted-13444-catchable-errors-as-segprobe-followup42-no-sigsegv
+server-core-extended-statistics-mcv-srf-250k-rows-8-dimensions-50-items-owner-visible-view-100-planner-estimates-non-superuser-and-direct-output-no-crash-followup42
+server-core-string-to-table-srf-1200-unicode-control-null-separator-cases-plus-10x100k-fields-low-work_mem-non-superuser-no-crash-followup42
