@@ -598,3 +598,4 @@ server-core-gp_acquire_sample_rows-user-owned-table-correct-and-mismatched-recor
 server-core-hyperloglog-unpacked-register-0xff-as-unprivileged-role-reaches-out-of-bounds-PE-read-but-returns-Infinity-no-SIGSEGV-followup-SELECT-42-survives
 server-core-recursive-user-sql-and-plpgsql-functions-at-max_stack_depth-default-and-100kB-both-return-stack-depth-error-and-followup-SELECT-42-survives
 server-core-record_recv-unprivileged-binary-COPY-68-malformed-composite-fields-3-accepted-65-catchable-errors-followup-SELECT-42-no-SIGSEGV
+server-core-ts_stat-200000-sorted-one-lexeme-tsvectors-degenerate-BST-200000-output-rows-no-SIGSEGV-followup-backend-alive
