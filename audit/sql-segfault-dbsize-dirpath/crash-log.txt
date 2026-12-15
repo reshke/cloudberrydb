@@ -1,0 +1,1 @@
+2026-12-15 23:45:33.376099 MSK,,,p1109101,th1204605184,,,,0,,,seg-1,,,,,"LOG","00000","server process (PID 1112701) was terminated by signal 11: Segmentation fault","Failed process was running: SET statement_timeout='30s'; SELECT pg_database_size(current_database());",,,,,,0,,"postmaster.c",4278,

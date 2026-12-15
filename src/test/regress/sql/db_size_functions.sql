@@ -118,3 +118,34 @@ drop table ao_with_malformed_visimaprelid;
 -- plausible difference to the above scenarios would be that the function
 -- might get executed on different nodes, for example.)
 select pg_relation_size(oid) between 3000000 and 5000000 from pg_class where relname = 'heapsizetest'; -- 3637248
+
+-- A long directory-table path must not be truncated into a recursive path by
+-- pg_database_size(). Run as a non-superuser because directory-table owners
+-- can create locations within their database directory.
+create role dbsize_path_probe;
+create schema dbsize_path_probe authorization dbsize_path_probe;
+set role dbsize_path_probe;
+do $$
+declare
+    db_oid text;
+    root_path text;
+begin
+    select oid::text into db_oid
+      from pg_database where datname = current_database();
+    root_path := db_oid || '/' ||
+        repeat('a', 255) || '/' || repeat('b', 255) || '/' ||
+        repeat('c', 255) || '/' || repeat('d', 255) || '/' ||
+        repeat('e', 255) || '/' || repeat('f', 255) || '/' ||
+        repeat('g', 255) || '/' || repeat('h', 249 - length(db_oid));
+    execute format('CREATE DIRECTORY TABLE dbsize_path_probe.dt_root WITH LOCATION %L',
+                   root_path);
+    execute format('CREATE DIRECTORY TABLE dbsize_path_probe.dt_child WITH LOCATION %L',
+                   root_path || '/x');
+end
+$$;
+select pg_database_size(current_database());
+drop directory table dbsize_path_probe.dt_child with content;
+drop directory table dbsize_path_probe.dt_root with content;
+reset role;
+drop schema dbsize_path_probe;
+drop role dbsize_path_probe;

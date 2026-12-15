@@ -1,0 +1,15 @@
+Program terminated with signal SIGSEGV, Segmentation fault.
+#0  db_dir_size (path=path@entry=0x7ffcfeab3960 "base/5/", 'a' <repeats 193 times>...) at dbsize.c:179
+179		dirdesc = AllocateDir(path);
+#0  db_dir_size (path=path@entry=0x7ffcfeab3960 "base/5/", 'a' <repeats 193 times>...) at dbsize.c:179
+#1  0x0000560487001220 in db_dir_size (path=path@entry=0x7ffcfeab4240 "base/5/", 'a' <repeats 193 times>...) at dbsize.c:201
+#2  0x0000560487001220 in db_dir_size (path=path@entry=0x7ffcfeab4b20 "base/5/", 'a' <repeats 193 times>...) at dbsize.c:201
+#3  0x0000560487001220 in db_dir_size (path=path@entry=0x7ffcfeab5400 "base/5/", 'a' <repeats 193 times>...) at dbsize.c:201
+#4  0x0000560487001220 in db_dir_size (path=path@entry=0x7ffcfeab5ce0 "base/5/", 'a' <repeats 193 times>...) at dbsize.c:201
+#5  0x0000560487001220 in db_dir_size (path=path@entry=0x7ffcfeab65c0 "base/5/", 'a' <repeats 193 times>...) at dbsize.c:201
+#6  0x0000560487001220 in db_dir_size (path=path@entry=0x7ffcfeab6ea0 "base/5/", 'a' <repeats 193 times>...) at dbsize.c:201
+#7  0x0000560487001220 in db_dir_size (path=path@entry=0x7ffcfeab7780 "base/5/", 'a' <repeats 193 times>...) at dbsize.c:201
+#8  0x0000560487001220 in db_dir_size (path=path@entry=0x7ffcfeab8060 "base/5/", 'a' <repeats 193 times>...) at dbsize.c:201
+#9  0x0000560487001220 in db_dir_size (path=path@entry=0x7ffcfeab8940 "base/5/", 'a' <repeats 193 times>...) at dbsize.c:201
+#10 0x0000560487001220 in db_dir_size (path=path@entry=0x7ffcfeab9220 "base/5/", 'a' <repeats 193 times>...) at dbsize.c:201
+#11 0x0000560487001220 in db_dir_size (path=path@entry=0x7ffcfeab9b00 "base/5/", 'a' <repeats 193 times>...) at dbsize.c:201
