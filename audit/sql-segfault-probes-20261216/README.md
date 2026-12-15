@@ -19,3 +19,12 @@ using deterministic combinations of valid and malformed format tokens and
 inputs. Expected SQL errors were caught; the block completed and the same
 session returned `42`. No SQL-reachable crash was observed. This is a negative
 probe, not a finding.
+
+## Date/time/interval text input
+
+Ran `datetime-input-fuzz.sql` on the same assert build. It made 18,000 casts
+across `date`, `time`, `timetz`, `timestamp`, `timestamptz`, and `interval`,
+using deterministic combinations of date fields, timezone names and offsets,
+interval syntax, long numbers, punctuation, and multibyte text. Expected input
+errors were caught; the block completed and the same session returned `42`.
+No SQL-reachable crash was observed. This is a negative probe, not a finding.
