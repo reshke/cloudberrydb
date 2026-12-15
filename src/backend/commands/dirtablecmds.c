@@ -216,7 +216,8 @@ getFileContent(Oid spcId, char *scopedFileUrl)
 					 errmsg("failed to open file \"%s\": %s,", scopedFileUrl, errorMessage)));
 
 	fileSize = UFileSize(file);
-	if (fileSize > MaxAllocSize - VARHDRSZ)
+	SIMPLE_FAULT_INJECTOR("directory_table_read_after_size");
+	if (fileSize < 0 || fileSize > MaxAllocSize - VARHDRSZ)
 		ereport(ERROR,
 					(errcode(ERRCODE_OUT_OF_MEMORY),
 					 errmsg("out of memory")));
@@ -227,12 +228,13 @@ getFileContent(Oid spcId, char *scopedFileUrl)
 					(errcode(ERRCODE_OUT_OF_MEMORY),
 					 errmsg("out of memory"),
 					 errdetail("Failed to allocate %ld bytes memory.", fileSize)));
-	SET_VARSIZE(content, fileSize + VARHDRSZ);
 	data = VARDATA(content);
 
-	while (true)
+	while (curPos < fileSize)
 	{
-		bytesRead = UFileRead(file, buffer, sizeof(buffer));
+		int		bytesToRead = Min((int) sizeof(buffer), (int) (fileSize - curPos));
+
+		bytesRead = UFileRead(file, buffer, bytesToRead);
 		if (bytesRead == -1)
 			ereport(ERROR,
 					(errcode(ERRCODE_INTERNAL_ERROR),
@@ -244,6 +246,7 @@ getFileContent(Oid spcId, char *scopedFileUrl)
 		memcpy(data + curPos, buffer, bytesRead);
 		curPos += bytesRead;
 	}
+	SET_VARSIZE(content, curPos + VARHDRSZ);
 
 	int ret = UFileClose(file);
 	if (ret < 0)

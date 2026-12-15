@@ -61,6 +61,7 @@
 #include "storage/ufile.h"
 #include "tcop/tcopprot.h"
 #include "utils/builtins.h"
+#include "utils/faultinjector.h"
 #include "utils/lsyscache.h"
 #include "utils/memutils.h"
 #include "utils/portal.h"
@@ -1192,6 +1193,7 @@ CopyFromDirectoryTable(CopyFromState cstate)
 							 O_CREAT | O_WRONLY,
 							 errorMessage,
 							 sizeof(errorMessage));
+			SIMPLE_FAULT_INJECTOR("directory_table_copy_after_open");
 
 			if (file == NULL)
 				ereport(ERROR,
@@ -1344,6 +1346,7 @@ CopyFromDirectoryTable(CopyFromState cstate)
 						 O_CREAT | O_WRONLY,
 						 errorMessage,
 						 sizeof(errorMessage));
+		SIMPLE_FAULT_INJECTOR("directory_table_copy_after_open");
 
 		if (file == NULL)
 			ereport(ERROR,

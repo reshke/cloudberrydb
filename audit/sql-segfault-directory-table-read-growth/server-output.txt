@@ -1,0 +1,26 @@
+2026-12-15 19:10:15.238129 MSK,,,p668766,th123456,,,2026-12-15 19:09:11 MSK,0,,cmd2,seg-1,,,,,"PANIC","XX000","Unexpected internal error: Segment process received signal SIGSEGV",,,,,,,0,,,,"1    0x555f75c07620 postgres gp_backtrace + 0x50
+2    0x555f75c078f5 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7f06ceec3330 libc.so.6 <symbol not found> + 0xceec3330
+4    0x7f06cf01f9d2 libc.so.6 <symbol not found> + 0xcf01f9d2
+5    0x555f756f322c postgres <symbol not found> + 0x756f322c
+6    0x555f756f3767 postgres directory_table + 0x217
+7    0x555f757ac56e postgres ExecMakeTableFunctionResult + 0x40e
+8    0x555f757c6306 postgres <symbol not found> + 0x757c6306
+9    0x555f757ad57a postgres ExecScan + 0x23a
+10   0x555f757a9222 postgres <symbol not found> + 0x757a9222
+11   0x555f7579e1da postgres <symbol not found> + 0x7579e1da
+12   0x555f7579eb44 postgres standard_ExecutorRun + 0x254
+13   0x555f7579f2d5 postgres ExecutorRun + 0xf5
+14   0x555f75a678da postgres <symbol not found> + 0x75a678da
+15   0x555f75a69afa postgres PortalRun + 0x29a
+16   0x555f75a62060 postgres exec_simple_query + 0x730
+17   0x555f75a66f22 postgres PostgresMain + 0x2402
+18   0x555f7599cfeb postgres <symbol not found> + 0x7599cfeb
+19   0x555f7599e06f postgres PostmasterMain + 0xfbf
+20   0x555f754e9918 postgres main + 0x5d8
+21   0x7f06ceea81ca libc.so.6 <symbol not found> + 0xceea81ca
+22   0x7f06ceea828b libc.so.6 __libc_start_main + 0x8b
+23   0x555f754eecf5 postgres _start + 0x25
+"
+2026-12-15 19:10:15.238199 MSK,,,p666699,th-870897280,,,,0,,,seg-1,,,,,"LOG","00000","server process (PID 668766) was terminated by signal 11: Segmentation fault","Failed process was running: SELECT octet_length(content) FROM directory_table('dt_probe');",,,,,,0,,"postmaster.c",4278,
+2026-12-15 19:10:15.238206 MSK,,,p666699,th-870897280,,,,0,,,seg-1,,,,,"LOG","00000","terminating any other active server processes",,,,,,,0,,"postmaster.c",4071,
