@@ -176,3 +176,34 @@ confirmed.
 TO STDOUT` operations using a 100-ms statement timeout. Each returned the
 expected cancellation error, the psql script completed, and a following
 `SELECT 42` succeeded.
+
+## Extended CSV COPY and array text input probes
+
+On the debug/assert build of the cumulative branch, an unprivileged role ran
+4,020 separate `COPY FROM STDIN WITH (FORMAT csv)` cases. Inputs covered
+unmatched and doubled quotes, extra delimiters, CR/LF inside and outside
+quoted fields, and raw generated fields up to 65,536 bytes. The table contained
+1,599 accepted rows; the rest returned CSV errors. The same connection then
+returned `42`; the postmaster stayed up and logged no `SIGSEGV` or `PANIC`.
+
+The same role loaded 6,021 generated array input strings and passed each
+through `pg_input_is_valid()` for ten built-in array types: `int2[]`, `int4[]`,
+`numeric[]`, `text[]`, `bytea[]`, `uuid[]`, `jsonb[]`, `int4range[]`, `inet[]`,
+and `box[]`. Cases included malformed quoting and braces, ragged dimensions,
+dimension-boundary integers, nested arrays, and large elements. All returned
+validity results and the backend remained alive.
+
+Large objects are partially supported. As `vuln`, one DO block exercised 73
+`lo_get()`/`lo_put()` calls over signed 64-bit offset and signed 32-bit length
+boundaries, including a one-byte sparse write at `MAX_LARGE_OBJECT_SIZE - 1`.
+Expected invalid offsets and lengths raised catchable errors; the block and a
+following `SELECT 42` completed without a crash. Descriptor-based operations
+such as `lo_open()` and `lo_create()`, and `lo_import()`, immediately raise
+`FEATURE_NOT_SUPPORTED` in `src/backend/libpq/be-fsstubs.c`.
+
+The self-referential `ON DELETE CASCADE` candidate is not reachable in
+Cloudberry: constraint creation warns that foreign keys are unsupported, and
+deleting the root of a 3,000-row chain removed only that row, leaving all 2,999
+children. PostgreSQL's RI cascade trigger path does not run. The CSV, array,
+and large-object checks are negative probes, not confirmed SQL-reachable
+crashes.
