@@ -117,3 +117,15 @@ possible stack-overflow path during `ANALYZE`. SQL creation is capped at
 called, so this recursion cannot be made deep through SQL. The apparent
 large-`n` allocation arithmetic is likewise unreachable from a valid
 statistics object. No crash candidate was confirmed.
+
+## Built-in range and multirange operations at integer boundaries
+
+Ran [`range-multirange-boundary.sql`](range-multirange-boundary.sql) on the
+local assert build. It generated `int4range` values from 144 combinations of
+NULL/infinite, `INT32_MIN`, `INT32_MAX`, and small integer endpoints with all
+four inclusive/exclusive bound forms. Expected range-construction overflows
+were caught; pairwise range intersection, ordering/containment operators,
+`range_merge`, and multirange union/difference/intersection and predicates
+completed. The following `SELECT 42` succeeded, postmaster start time was
+unchanged, and the current coordinator log has no new backend termination,
+`PANIC`, or `SIGSEGV`. No crash was observed.
