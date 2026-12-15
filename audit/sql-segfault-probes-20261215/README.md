@@ -408,3 +408,18 @@ included malformed delimiters, long coordinate lists, deep parentheses,
 extreme exponents, NaN/infinity spellings, and multibyte text. All calls
 completed; the following `SELECT 42` succeeded. No SIGSEGV was observed.
 `geo-text-fuzz.py` generates the SQL and `geo-text-fuzz.out` records the run.
+
+## Binary `tsvector` receive and consumers
+
+Reviewed the SQL-reachable `tsvector` receive path and the alignment-sensitive
+consumers `strip`, `ts_filter`, both `setweight` overloads, concatenation,
+array conversion, binary send, `ts_rank`, and `ts_rank_cd`. The deterministic
+generator `tsvector-binary-consumers.py` produced 272 binary-COPY cases,
+including truncated and mutated payloads, boundary counts, empty and oversized
+lexemes, excessive or misordered positions, and accepted vectors with varied
+lexeme lengths and position counts. On the disposable loopback-only utility
+cluster, 187 values were accepted and each reached the consumer query; 85
+payloads raised catchable receive errors. All errors were reported on the
+binary `COPY` lines; no consumer error or backend disconnect occurred, and the
+final `SELECT 42` succeeded. The alignment candidate is refuted as a crash
+finding.

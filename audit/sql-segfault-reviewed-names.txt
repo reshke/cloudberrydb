@@ -657,3 +657,4 @@ server-core-renametrig_partition-partition-chain-depth-1000-owner-created-and-re
 server-core-geo-point-lseg-line-box-path-polygon-circle-text-input-pg_input_is_valid-2048-generated-strings-per-type-non-superuser-followup42-no-SIGSEGV
 server-core-ruleutils-get_from_clause_item-left-deep-CROSS-JOIN-10000-and-15000-pg_get_viewdef-success-30000-create-view-stack-depth-error-no-SIGSEGV
 server-core-AOCS-bitmap-heap-scan-physical-attnum-1600-only-live-column-after-dropping-1599-columns-index-scan-count1-followup42-no-SIGSEGV
+server-core-tsvector-binary-recv-272-copy-payloads-187-accepted-85-catchable-errors-strip-ts_filter-setweight-concat-array-send-ts_rank-ts_rank_cd-no-crash-followup42
