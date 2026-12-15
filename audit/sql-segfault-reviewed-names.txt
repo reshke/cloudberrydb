@@ -615,3 +615,4 @@ server-core-partitioned-DML-resultRelations-CTE-update-delete-insert-on-conflict
 server-core-splitupdate-5000-two-distribution-keys-large-varlena-array-update-null-key-update-and-orca-no-crash
 server-core-matview-concurrent-and-full-refresh-30k-groups-array-jsonb-update-delete-insert-no-crash
 server-core-hashjoin-high-skew-null-outer-anti-low-memory-spill-batches-planner-orca-and-8kb-varlena-full-join-no-crash
+server-core-cdbhash-nested-composite-distribution-key-dropped-attribute-arrays-null-20k-rows-eq-group-update-full-join-no-crash
