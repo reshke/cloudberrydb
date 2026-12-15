@@ -606,3 +606,10 @@ server-core-hashaggregate-spill-200000-groups-1MB-statement_mem-planned-8-partit
 server-core-stored-view-append-chain-500-EXPLAIN-1003nodes-and-limit1-execution-select42-no-crash
 server-core-cdbhash-maximum-1600-distribution-keys-all-nonnull-copy-insert-update-last-key-SplitUpdate-motion-select42-no-crash
 server-core-cdbtargeteddispatch-maximum-1600-distribution-key-equalities-one-row-found-select42-no-crash
+server-core-scalar-sublink-chain-depths-100-250-500-1000-GPORCA-and-planner-followup42-no-crash
+server-core-grouping-sets-cube-distinct-ordered-filtered-aggregates-windows-lateral-cte-12000-rows-both-optimizers-no-crash
+server-core-prepared-runtime-partition-prune-empty-append-lateral-null-parameter-and-orca-planner-followup42-no-crash
+server-core-gist-int4range-40k-numrange-extremes-30k-point-nan-infinity-30k-build-scan-delete-vacuum-reindex-no-crash
+server-core-rls-restricted-role-partitioned-table-subquery-policies-select-update-delete-jsonb-both-optimizers-no-crash
+server-core-partitioned-DML-resultRelations-CTE-update-delete-insert-on-conflict-merge-both-optimizers-no-crash
+server-core-splitupdate-5000-two-distribution-keys-large-varlena-array-update-null-key-update-and-orca-no-crash
