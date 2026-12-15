@@ -94,6 +94,29 @@ completed. The final `SELECT 42` succeeded.
 
 These are negative probes; none confirms a new SQL-reachable crash.
 
+## Deep Append plans through stored UNION ALL views
+
+To reach a nested plan without a deeply nested SQL statement, created a chain
+of views where each `vN` selects from `vN-1` through a subquery with `OFFSET 0`
+and adds one `UNION ALL` arm:
+
+```sql
+CREATE VIEW v0 AS SELECT 0::int AS i;
+CREATE VIEW v1 AS
+  SELECT i FROM (SELECT i FROM v0 OFFSET 0) q UNION ALL SELECT 1;
+-- Repeat the same definition through v300.
+EXPLAIN (FORMAT JSON, COSTS OFF) SELECT * FROM v300 LIMIT 1;
+SELECT * FROM v300 LIMIT 1;
+SELECT 42;
+```
+
+The plan contained 300 `Append` nodes; execution with `LIMIT 1` and the
+following query both completed. Extending the chain through `v1000` let the
+view definitions finish, but the subsequent `EXPLAIN` backend was killed by
+signal 9. The postmaster log records a crash recovery; it does not report
+SIGSEGV, and the query did not reach executor execution. This is a resource
+kill rather than a confirmed SQL SIGSEGV, so it is not counted as a finding.
+
 ## Static-analyzer follow-ups
 
 The following checks ran against the cumulative branch at `c0f74fe7fda` on
