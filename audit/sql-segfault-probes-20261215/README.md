@@ -254,3 +254,19 @@ NULL markers. Ten further calls each materialized 100,001 fields from a
 the following `SELECT 42` succeeded, and the postmaster log contained no
 `SIGSEGV` or `PANIC`. Reproducer: `text-table-srf.sql`. This is a negative
 probe.
+
+## `pg_get_multixact_members(xid)` boundary handling
+
+As the ordinary role `mxprobe`, called the SQL-executable members SRF with
+XIDs 0, 1, 2, 3, 2^31-1, 2^31, 2^32-2, and 2^32-1 while the cluster's
+`next_multixact_id` was 1. All eight invalid/future IDs raised catchable
+errors; the DO block and following `SELECT 42` completed. The postmaster log
+contained no `SIGSEGV` or `PANIC`. Reproducer: `multixact-members.sql`.
+
+The attempt to exercise a valid MultiXact used concurrent `FOR KEY SHARE` and
+`FOR SHARE` sessions. In this disposable single-node utility-mode server,
+Cloudberry took a relation-level `ExclusiveLock` for the first query and the
+second query waited on that relation lock; no MultiXact was generated (the
+tuple retained `xmax = 0`, and `next_multixact_id` remained 1). The companion
+lock scripts are preserved for use in a full cluster, but the valid-member
+read path remains unverified here. This probe does not establish a crash.
