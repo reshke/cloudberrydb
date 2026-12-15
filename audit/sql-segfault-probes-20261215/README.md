@@ -369,3 +369,14 @@ expressions was created and deparsed successfully; `pg_get_viewdef()` returned
 `CREATE VIEW` succeeded but `pg_get_viewdef()` raised the catchable
 `stack depth limit exceeded` error; the backend remained usable. At depth
 8,000, parsing raised catchable `memory exhausted`. No SIGSEGV was observed.
+
+## Maximum-width distributed merge join
+
+On a disposable one-segment dispatch/execute cluster, created two tables with
+1,600 integer columns each and distributed each table by all 1,600 columns.
+With the Postgres optimizer enabled, hash and nested-loop joins disabled, and
+merge joins enabled, `EXPLAIN` planned a join on all distribution keys as a
+`Merge Join` beneath `Gather Motion 1:1`. The plan and following `SELECT 42`
+completed, and the tables were dropped. No SIGSEGV, PANIC, or stack-depth
+error was observed. This did not reproduce a crash in the deep CDB
+distribution-key matching path.
