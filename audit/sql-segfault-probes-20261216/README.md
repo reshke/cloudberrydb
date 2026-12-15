@@ -1,0 +1,12 @@
+# SQL crash probes (2026-12-16)
+
+## Encoding conversion boundary matrix
+
+Ran `conversion-edge-matrix.sql` against the existing local one-segment
+Cloudberry cluster (`3.0.0-devel+dev.9243.g3a1ba4e1fd1`, assert build). It
+attempted 272,640 `convert_from(bytea, encoding)` calls: every individual byte
+for all 41 server encodings, plus every two-byte sequence with a high-bit lead
+byte for `EUC_CN`, `EUC_TW`, `EUC_JIS_2004`, `MULE_INTERNAL`, `GBK`, `UHC`,
+`GB18030`, and `JOHAB`. Per-input conversion errors were caught; the block
+completed and the same session returned `42` afterward. No SQL-reachable crash
+was observed. This is a negative probe, not a finding.
