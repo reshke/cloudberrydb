@@ -129,3 +129,14 @@ were caught; pairwise range intersection, ordering/containment operators,
 completed. The following `SELECT 42` succeeded, postmaster start time was
 unchanged, and the current coordinator log has no new backend termination,
 `PANIC`, or `SIGSEGV`. No crash was observed.
+
+## Array operations at signed 32-bit subscript boundaries
+
+Ran [`array-int32-boundary.sql`](array-int32-boundary.sql). It generated arrays
+with zero through three elements at lower bounds `INT32_MIN`, `-1`, `0`, `1`,
+and `INT32_MAX`, then exercised dimensions, upper/lower bounds, fetches,
+slices, prepend/append/concatenation, and element assignment at the first and
+last subscripts and just beyond the end where representable. Expected bounds
+errors were caught. The DO block completed and `SELECT 42` succeeded; the
+postmaster start time was unchanged and the current log has no new backend
+termination, `PANIC`, or `SIGSEGV`. No crash was observed.
