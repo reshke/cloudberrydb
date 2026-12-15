@@ -593,3 +593,4 @@ server-core-sql-segfault-probes-20261215-regexp-18k-calls-mergejoin-40-variants-
 server-core-cdb-60-translation-unit-clang-analyzer-16-warnings-refuted-by-call-contracts-or-planner-invariants; distributed-COPY-TO-cancel-cleanup-three-timeouts-followup-query-survives
 server-core-csv-copy-from-stdin-4020-non-superuser-quote-delimiter-crlf-and-64k-fields-no-sigsegv
 server-core-array-text-input-6021-values-x10-builtin-array-types-pg-input-is-valid-no-sigsegv; FK-cascade-unreachable-in-Cloudberry; LO-from-bytea-get-put-73-offset-length-boundaries-no-sigsegv
+server-core-pg_snapshot-binary-COPY-33-malformed-and-boundary-cases-11-accepted-accessors-tested-followup-SELECT-42-no-SIGSEGV

@@ -207,3 +207,16 @@ deleting the root of a 3,000-row chain removed only that row, leaving all 2,999
 children. PostgreSQL's RI cascade trigger path does not run. The CSV, array,
 and large-object checks are negative probes, not confirmed SQL-reachable
 crashes.
+
+## `pg_snapshot` binary receive and accessors
+
+As an ordinary role, loaded 33 generated one-row binary `COPY` streams into a
+`pg_snapshot` column. The cases covered negative and oversized element counts,
+truncated headers and XIDs, invalid bounds and ordering, duplicate XIDs,
+trailing bytes, epoch wrap, and maximum 64-bit XIDs. Eleven inputs were
+accepted; the rest returned catchable binary-format or invalid-snapshot
+errors. Reading the accepted values through `pg_snapshot_xmin()`,
+`pg_snapshot_xmax()`, and `pg_snapshot_xip()` succeeded, and a following
+`SELECT 42` succeeded. The postmaster remained running and its log contained
+no `SIGSEGV`, `PANIC`, or `FATAL`. This is a negative probe, not a crash
+finding. The input generator is `pg-snapshot-binary-fuzz.py`.
