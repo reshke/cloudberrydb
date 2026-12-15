@@ -78,3 +78,33 @@ Ran `jsonpath-text-parser-fuzz.sql` on the same assert build. It attempted
 parenthesized path. Expected parse errors were caught; the block completed and
 the same session returned `42`. No SQL-reachable crash was observed. This is a
 negative probe, not a finding.
+
+## Built-in multirange binary receive
+
+Sent 320 deterministically generated binary `COPY` rows to a temporary
+`int4multirange` table. The cases varied multirange counts, range lengths and
+flags, truncated messages, inconsistent lengths, overlapping ranges, and
+trailing bytes. Invalid rows raised normal input/allocation errors; `psql`
+completed with exit status 0 and the final `SELECT 42` succeeded. The
+postmaster start time was unchanged and the current log contains no new
+`SIGSEGV`, `PANIC`, or backend termination for this probe. No crash was
+observed.
+
+## Deep partition UPDATE attribute translation
+
+Source review found that `adjust_inherited_attnums_multilevel()` recursively
+translates update-column numbers through a partition chain without a local
+stack-depth check. Created nested range-partition chains with 250 and 500
+edges and ran:
+
+```sql
+EXPLAIN (COSTS OFF)
+UPDATE part_adj_deep_20261216.p0
+SET a = a + 1 WHERE a = 0 RETURNING a;
+```
+
+Both plans reached the leaf (`p250` / `p500`) and completed; the subsequent
+`SELECT 42` succeeded and both temporary schemas were dropped. The
+partition-expansion recursion itself calls `check_stack_depth()`. No
+SQL-reachable SIGSEGV was observed in this bounded test; this candidate is
+not counted as a finding.
