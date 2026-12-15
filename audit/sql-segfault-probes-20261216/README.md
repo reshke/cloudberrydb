@@ -63,6 +63,14 @@ returned the normal `stack depth limit exceeded` error at the default 2 MiB
 limit and at a session limit of 7 MiB. No SIGSEGV occurred; these are negative
 probes, not findings.
 
+Also reviewed PostgreSQL's recursive `examine_simple_variable()` statistics
+lookup. A 1,000-view chain with `LIMIT 1000000` at each level retained 1,002
+`Limit` nodes and planned an equality filter successfully. The same probe at
+1,800 levels was terminated by signal 9 while planning `EXPLAIN`; the
+postmaster recovered and the transactional DDL rolled back. No SIGSEGV or
+backtrace was recorded, so this is a resource kill/inconclusive probe, not a
+finding.
+
 ## JSONPath text parser
 
 Ran `jsonpath-text-parser-fuzz.sql` on the same assert build. It attempted
