@@ -380,3 +380,31 @@ merge joins enabled, `EXPLAIN` planned a join on all distribution keys as a
 completed, and the tables were dropped. No SIGSEGV, PANIC, or stack-depth
 error was observed. This did not reproduce a crash in the deep CDB
 distribution-key matching path.
+
+## Renaming cloned triggers on a deep partition chain
+
+Source review found that `renametrig_partition()` recursively descends through
+partition children without an explicit stack-depth check. As the non-superuser
+owner of a 1,000-level range-partition chain, created a row trigger on the root
+and renamed it. Trigger creation cloned the trigger to all 1,001 relations;
+the rename completed, the catalog count was 1,001, and the following
+`SELECT 42` succeeded. Reproducer and captured output are
+`rename-trigger-partition-chain-1000.sql` and
+`rename-trigger-partition-chain-1000.out`.
+
+A 14,000-level chain (14,001 relations) was also created. Creating the root
+trigger did not complete within the 600-second timeout; the backend was
+cancelled with SQLSTATE `57P01` before the rename began. This is an expensive,
+inconclusive probe, not a SIGSEGV finding. The setup and timeout output are
+preserved in `rename-trigger-partition-chain-14000.sql` and
+`rename-trigger-partition-chain-14000-timeout.out`.
+
+## Built-in geometric text input functions
+
+As the non-superuser role `geofuzz`, exercised `pg_input_is_valid()` against
+2,048 deterministic generated strings for each of `point`, `lseg`, `line`,
+`box`, `path`, `polygon`, and `circle` (14,336 type-input attempts). The inputs
+included malformed delimiters, long coordinate lists, deep parentheses,
+extreme exponents, NaN/infinity spellings, and multibyte text. All calls
+completed; the following `SELECT 42` succeeded. No SIGSEGV was observed.
+`geo-text-fuzz.py` generates the SQL and `geo-text-fuzz.out` records the run.

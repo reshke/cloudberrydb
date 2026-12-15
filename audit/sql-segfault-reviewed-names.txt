@@ -653,3 +653,5 @@ server-core-fireRIRrules-5000-nested-LIMIT-views-query-external-timeout-SIGKILL-
 server-core-fireRIRrules-simple-pass-through-view-chain-1000-success; depth2500-query-backend-SIGKILL-postmaster-recovery-no-SIGSEGV-inconclusive
 server-core-transformArrayExpr-nested-typed-ARRAY-empty-expression-depth3500-create-view-and-deparse-success-depth4500-catchable-stack-depth-error-depth8000-catchable-parser-memory-exhausted-no-SIGSEGV
 server-core-cdbpath-distribution-key-matching-1600-column-hash-keys-forced-merge-join-one-segment-EXPLAIN-Gather-Motion-followup42-no-SIGSEGV
+server-core-renametrig_partition-partition-chain-depth-1000-owner-created-and-renamed-trigger-1001-clones-select42-no-SIGSEGV; depth14000-trigger-creation-timeout-before-rename-inconclusive-not-counted
+server-core-geo-point-lseg-line-box-path-polygon-circle-text-input-pg_input_is_valid-2048-generated-strings-per-type-non-superuser-followup42-no-SIGSEGV

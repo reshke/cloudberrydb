@@ -1,0 +1,14 @@
+CREATE ROLE trigprobe;
+CREATE SCHEMA trigprobe AUTHORIZATION trigprobe;
+SET ROLE trigprobe;
+SET search_path = trigprobe, pg_catalog;
+CREATE FUNCTION trigfunc() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
+CREATE TABLE p0 (k int) PARTITION BY RANGE (k);
+DO $$ DECLARE i int; BEGIN FOR i IN 1..1000 LOOP IF i < 1000 THEN EXECUTE format('CREATE TABLE trigprobe.p%s PARTITION OF trigprobe.p%s FOR VALUES FROM (0) TO (10) PARTITION BY RANGE (k)', i, i-1); ELSE EXECUTE format('CREATE TABLE trigprobe.p%s PARTITION OF trigprobe.p%s FOR VALUES FROM (0) TO (10)', i, i-1); END IF; END LOOP; END $$;
+CREATE TRIGGER trigger_old AFTER INSERT ON p0 FOR EACH ROW EXECUTE FUNCTION trigfunc();
+ALTER TRIGGER trigger_old ON p0 RENAME TO trigger_new;
+SELECT count(*) FROM pg_trigger WHERE tgname IN ('trigger_old','trigger_new');
+SELECT 42;
+RESET ROLE;
+DROP SCHEMA trigprobe CASCADE;
+DROP ROLE trigprobe;

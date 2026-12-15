@@ -1,0 +1,6 @@
+
+PostgreSQL stand-alone backend 16.9
+backend> backend> backend> 2026-12-15 17:53:28.827368 MSK,,,p5,th-48858752,,,,3371,,cmd3,seg-10000,,,x3371,sx1,"FATAL","57P01","terminating connection due to administrator command",,,,,,"CREATE TRIGGER trigger_old AFTER INSERT ON p0 FOR EACH ROW EXECUTE FUNCTION trigfunc();
+",,"ProcessInterrupts","postgres.c",4244,
+2026-12-15 17:53:29.420384 MSK,,,p5,th-48858752,,,,0,,cmd3,seg-10000,,,,,"LOG","00000","checkpoint starting: shutdown immediate",,,,,,,,"LogCheckpointStart","xlog.c",6678,
+2026-12-15 17:53:29.434893 MSK,,,p5,th-48858752,,,,0,,cmd3,seg-10000,,,,,"LOG","00000","checkpoint complete: wrote 354 buffers (8.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.002 s, total=0.016 s; sync files=16, longest=0.001 s, average=0.001 s; distance=5104 kB, estimate=5104 kB; lsn=0/D670DE8, redo lsn=0/D670DE8",,,,,,,,"LogCheckpointEnd","xlog.c",6767,
