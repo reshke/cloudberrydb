@@ -10,3 +10,12 @@ byte for `EUC_CN`, `EUC_TW`, `EUC_JIS_2004`, `MULE_INTERNAL`, `GBK`, `UHC`,
 `GB18030`, and `JOHAB`. Per-input conversion errors were caught; the block
 completed and the same session returned `42` afterward. No SQL-reachable crash
 was observed. This is a negative probe, not a finding.
+
+## Datetime and numeric formatting
+
+Ran `datetime-number-format-fuzz.sql` on the same assert build. It made 20,000
+calls across `to_timestamp`, `to_date`, `to_number`, and timestamp `to_char`,
+using deterministic combinations of valid and malformed format tokens and
+inputs. Expected SQL errors were caught; the block completed and the same
+session returned `42`. No SQL-reachable crash was observed. This is a negative
+probe, not a finding.
