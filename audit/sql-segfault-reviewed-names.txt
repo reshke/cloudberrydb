@@ -655,3 +655,5 @@ server-core-transformArrayExpr-nested-typed-ARRAY-empty-expression-depth3500-cre
 server-core-cdbpath-distribution-key-matching-1600-column-hash-keys-forced-merge-join-one-segment-EXPLAIN-Gather-Motion-followup42-no-SIGSEGV
 server-core-renametrig_partition-partition-chain-depth-1000-owner-created-and-renamed-trigger-1001-clones-select42-no-SIGSEGV; depth14000-trigger-creation-timeout-before-rename-inconclusive-not-counted
 server-core-geo-point-lseg-line-box-path-polygon-circle-text-input-pg_input_is_valid-2048-generated-strings-per-type-non-superuser-followup42-no-SIGSEGV
+server-core-ruleutils-get_from_clause_item-left-deep-CROSS-JOIN-10000-and-15000-pg_get_viewdef-success-30000-create-view-stack-depth-error-no-SIGSEGV
+server-core-AOCS-bitmap-heap-scan-physical-attnum-1600-only-live-column-after-dropping-1599-columns-index-scan-count1-followup42-no-SIGSEGV
