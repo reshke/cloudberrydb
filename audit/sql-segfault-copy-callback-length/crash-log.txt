@@ -1,0 +1,33 @@
+2026-12-15 21:49:53.167694 MSK,,,p846315,th123456,,,2026-12-15 21:49:53 MSK,0,con40,cmd5,seg1,slice1,,,,"PANIC","XX000","Unexpected internal error: Segment process received signal SIGSEGV",,,,,,,0,,,,"1    0x558538adf650 postgres gp_backtrace + 0x50
+2    0x558538adf925 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7f54bb91d330 libc.so.6 <symbol not found> + 0xbb91d330
+4    0x5585385bc7a1 postgres <symbol not found> + 0x385bc7a1
+5    0x5585385bc960 postgres <symbol not found> + 0x385bc960
+6    0x5585385bd1e9 postgres CopyReadLineText + 0x99
+7    0x5585385bd718 postgres CopyReadLine + 0x28
+8    0x5585385be5f6 postgres NextCopyFromRawFieldsX + 0x56
+9    0x5585385bea2f postgres NextCopyFromX + 0x14f
+10   0x5585385bf395 postgres NextCopyFrom + 0x105
+11   0x7f54aa0dc5c8 ??:0
+12   0x7f54aa0d9f1c ??:0
+13   0x55853869cc9a postgres <symbol not found> + 0x3869cc9a
+14   0x558538681252 postgres <symbol not found> + 0x38681252
+15   0x5585386d74ea postgres <symbol not found> + 0x386d74ea
+16   0x558538681252 postgres <symbol not found> + 0x38681252
+17   0x5585386762f4 postgres <symbol not found> + 0x386762f4
+18   0x55853867710c postgres standard_ExecutorRun + 0x7ec
+19   0x558538677305 postgres ExecutorRun + 0xf5
+20   0x55853893f90a postgres <symbol not found> + 0x3893f90a
+21   0x558538941b2a postgres PortalRun + 0x29a
+22   0x55853893af45 postgres <symbol not found> + 0x3893af45
+23   0x55853893ec5b postgres PostgresMain + 0x210b
+24   0x55853887501b postgres <symbol not found> + 0x3887501b
+25   0x55853887609f postgres PostmasterMain + 0xfbf
+26   0x5585383c1918 postgres main + 0x5d8
+27   0x7f54bb9021ca libc.so.6 <symbol not found> + 0xbb9021ca
+28   0x7f54bb90228b libc.so.6 __libc_start_main + 0x8b
+29   0x5585383c6cf5 postgres _start + 0x25
+"
+2026-12-15 21:49:53.167767 MSK,,,p834641,th-1195572992,,,,0,,,seg1,,,,,"LOG","00000","server process (PID 846315) was terminated by signal 11: Segmentation fault","Failed process was running: SELECT * FROM public.ext_badproto_user",,,,,,0,,"postmaster.c",4278,
+2026-12-15 21:49:53.167773 MSK,,,p834641,th-1195572992,,,,0,,,seg1,,,,,"LOG","00000","terminating any other active server processes",,,,,,,0,,"postmaster.c",4071,
+2026-12-15 21:49:53.167777 MSK,,,p834641,th-1195572992,,,,0,,,seg1,,,,,"LOG","00000","all server processes terminated; reinitializing",,,,,,,0,,"postmaster.c",4551,

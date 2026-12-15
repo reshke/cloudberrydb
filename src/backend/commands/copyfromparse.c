@@ -354,6 +354,11 @@ CopyGetData(CopyFromState cstate, void *databuf, int minread, int maxread)
 		case COPY_CALLBACK:
 			bytesread = cstate->data_source_cb(databuf, minread, maxread,
 											   cstate->data_source_cb_extra);
+			if (bytesread < 0 || bytesread > maxread)
+				ereport(ERROR,
+						(errcode(ERRCODE_INTERNAL_ERROR),
+						 errmsg("COPY data source callback returned invalid byte count %d (maximum %d)",
+								bytesread, maxread)));
 			break;
 	}
 

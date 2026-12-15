@@ -2255,3 +2255,29 @@ NOTICE:  no privileges could be revoked
     DISTRIBUTED BY (id);
 ERROR:  permission denied for external protocol demoprot
 RESET ROLE;
+-- Test 105: reject a protocol reader that reports more bytes than requested
+-- The test UDF models a broken trusted protocol implementation. Its reported
+-- length must not make COPY read past the fixed-size input buffer.
+CREATE OR REPLACE FUNCTION invalid_read_size() RETURNS integer
+    LANGUAGE sql VOLATILE AS $$ SELECT 134217728::integer $$;
+CREATE TRUSTED PROTOCOL invalid_read_size_protocol
+    (readfunc = 'invalid_read_size');
+GRANT SELECT ON PROTOCOL invalid_read_size_protocol TO demoprot_nopriv;
+SET ROLE demoprot_nopriv;
+CREATE READABLE EXTERNAL TABLE ext_invalid_read_size (payload text)
+    LOCATION ('invalid_read_size_protocol://unused') FORMAT 'text';
+DO $$
+BEGIN
+    BEGIN
+        PERFORM 1 FROM ext_invalid_read_size;
+        RAISE EXCEPTION 'invalid callback test unexpectedly succeeded';
+    EXCEPTION WHEN internal_error THEN
+        RAISE NOTICE 'invalid callback length rejected';
+    END;
+END
+$$;
+NOTICE:  invalid callback length rejected
+RESET ROLE;
+DROP EXTERNAL TABLE ext_invalid_read_size;
+DROP PROTOCOL invalid_read_size_protocol;
+DROP FUNCTION invalid_read_size();
