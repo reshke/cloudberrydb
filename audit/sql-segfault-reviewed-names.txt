@@ -613,3 +613,5 @@ server-core-gist-int4range-40k-numrange-extremes-30k-point-nan-infinity-30k-buil
 server-core-rls-restricted-role-partitioned-table-subquery-policies-select-update-delete-jsonb-both-optimizers-no-crash
 server-core-partitioned-DML-resultRelations-CTE-update-delete-insert-on-conflict-merge-both-optimizers-no-crash
 server-core-splitupdate-5000-two-distribution-keys-large-varlena-array-update-null-key-update-and-orca-no-crash
+server-core-matview-concurrent-and-full-refresh-30k-groups-array-jsonb-update-delete-insert-no-crash
+server-core-hashjoin-high-skew-null-outer-anti-low-memory-spill-batches-planner-orca-and-8kb-varlena-full-join-no-crash
