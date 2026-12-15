@@ -617,3 +617,5 @@ server-core-matview-concurrent-and-full-refresh-30k-groups-array-jsonb-update-de
 server-core-hashjoin-high-skew-null-outer-anti-low-memory-spill-batches-planner-orca-and-8kb-varlena-full-join-no-crash
 server-core-cdbhash-nested-composite-distribution-key-dropped-attribute-arrays-null-20k-rows-eq-group-update-full-join-no-crash
 server-core-cdbhash-nested-composite-types-depths-100-250-500-insert-and-group-by-no-crash
+server-core-prepared-generic-plans-ordinary-partition-detach-attach-25-cycles-2x500-delayed-queries-observed-empty-partition-windows-no-crash
+server-core-prepared-generic-plans-8-create-drop-index-concurrently-and-12-reindex-concurrently-2400-executions-planner-orca-no-crash
