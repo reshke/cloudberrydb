@@ -595,3 +595,4 @@ server-core-csv-copy-from-stdin-4020-non-superuser-quote-delimiter-crlf-and-64k-
 server-core-array-text-input-6021-values-x10-builtin-array-types-pg-input-is-valid-no-sigsegv; FK-cascade-unreachable-in-Cloudberry; LO-from-bytea-get-put-73-offset-length-boundaries-no-sigsegv
 server-core-pg_snapshot-binary-COPY-33-malformed-and-boundary-cases-11-accepted-accessors-tested-followup-SELECT-42-no-SIGSEGV
 server-core-gp_acquire_sample_rows-user-owned-table-correct-and-mismatched-record-descriptors-catchable-errors-followup-SELECT-42-no-SIGSEGV
+server-core-hyperloglog-unpacked-register-0xff-as-unprivileged-role-reaches-out-of-bounds-PE-read-but-returns-Infinity-no-SIGSEGV-followup-SELECT-42-survives
