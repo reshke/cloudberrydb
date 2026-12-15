@@ -603,3 +603,6 @@ server-core-gporca-nested-derived-selects-depth-1000-complete; depth-1500-QD-SIG
 server-core-binary-COPY-range-multirange-receive-2400-malformed-payloads-1865-errors-535-accepted-distributed-scan-no-SIGSEGV
 server-core-binary-COPY-geometry-receive-point-lseg-box-line-path-polygon-circle-2800-payloads-1231-errors-distributed-output-scan-no-SIGSEGV
 server-core-hashaggregate-spill-200000-groups-1MB-statement_mem-planned-8-partitions-array_agg-min-sum-count-and-followup-42-no-crash
+server-core-stored-view-append-chain-500-EXPLAIN-1003nodes-and-limit1-execution-select42-no-crash
+server-core-cdbhash-maximum-1600-distribution-keys-all-nonnull-copy-insert-update-last-key-SplitUpdate-motion-select42-no-crash
+server-core-cdbtargeteddispatch-maximum-1600-distribution-key-equalities-one-row-found-select42-no-crash
