@@ -660,3 +660,4 @@ server-core-AOCS-bitmap-heap-scan-physical-attnum-1600-only-live-column-after-dr
 server-core-tsvector-binary-recv-272-copy-payloads-187-accepted-85-catchable-errors-strip-ts_filter-setweight-concat-array-send-ts_rank-ts_rank_cd-no-crash-followup42
 server-core-dbsize-db_dir_size-long-path-self-recursion-maxAllocatedDescs-328-error-and-followup42-no-segfault
 server-core-gp_matview_aux-extract_base_relids_from_jointree-deep-left-join-stack-depth-errors-and-3000-join-SIGKILL-inconclusive-no-SIGSEGV
+server-core-renametrig_partition-2000-level-range-partition-chain-unprivileged-create-and-rename-2001-cloned-triggers-followup42-no-crash

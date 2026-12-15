@@ -127,6 +127,15 @@ then returned `42`. Repeated at 3,000 and 6,000 levels with the same result.
 This exercises `EnableDisableTrigger()`'s partition walk; it did not produce a
 SQL-reachable crash.
 
+## Rename cloned triggers on a deep partition chain
+
+As a non-superuser owner, created a 2,000-level range-partition chain in the
+one-segment MPP cluster and created a row trigger on the root. Trigger creation
+cloned 2,001 triggers. `ALTER TRIGGER trigger_old ON p0 RENAME TO trigger_new`
+renamed all 2,001 successfully, and the next `SELECT 42` succeeded. The
+recursive helper `renametrig_partition()` has no local stack-depth check, but
+the tested SQL path did not crash at this depth. This is not a finding.
+
 ## Static-analyzer follow-ups
 
 The following checks ran against the cumulative branch at `c0f74fe7fda` on
