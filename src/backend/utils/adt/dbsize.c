@@ -175,6 +175,7 @@ db_dir_size(const char *path)
 	struct dirent *direntry;
 	DIR		   *dirdesc;
 	char		filename[MAXPGPATH * 2];
+	int			pathlen;
 
 	dirdesc = AllocateDir(path);
 
@@ -191,7 +192,12 @@ db_dir_size(const char *path)
 			strcmp(direntry->d_name, "..") == 0)
 			continue;
 
-		snprintf(filename, sizeof(filename), "%s/%s", path, direntry->d_name);
+		pathlen = snprintf(filename, sizeof(filename), "%s/%s", path,
+						direntry->d_name);
+		if (pathlen < 0 || pathlen >= (int) sizeof(filename))
+			ereport(ERROR,
+					(errcode(ERRCODE_PROGRAM_LIMIT_EXCEEDED),
+					 errmsg("path name too long")));
 		if (direntry->d_type == DT_DIR)
 		{
 			/**
