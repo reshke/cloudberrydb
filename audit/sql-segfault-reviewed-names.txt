@@ -641,3 +641,4 @@ server-core-binary-COPY-array-recv-sweep-357-pg_catalog-array-types-42-payloads-
 server-core-extended-statistics-mcv-srf-250k-rows-8-dimensions-50-items-owner-visible-view-100-planner-estimates-non-superuser-and-direct-output-no-crash-followup42
 server-core-string-to-table-srf-1200-unicode-control-null-separator-cases-plus-10x100k-fields-low-work_mem-non-superuser-no-crash-followup42
 server-core-pg_get_multixact_members-xid-boundary-eight-values-mxprobe-catchable-errors-followup42-valid-member-path-unverified-utility-mode-relation-exclusive-lock
+server-core-cdbpathlocus_for_insert-dropped-physical-cols-3-distribution-attnum4-insert-and-split-update-EXPLAIN-postgres-optimizer-one-segment-select42-no-crash

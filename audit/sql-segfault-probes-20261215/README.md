@@ -270,3 +270,14 @@ second query waited on that relation lock; no MultiXact was generated (the
 tuple retained `xmax = 0`, and `next_multixact_id` remained 1). The companion
 lock scripts are preserved for use in a full cluster, but the valid-member
 read path remains unverified here. This probe does not establish a crash.
+
+## INSERT planning with dropped physical attributes
+
+On the local one-segment MPP cluster, created a table distributed by its
+fourth physical attribute, dropped the first three attributes, and ran
+`EXPLAIN INSERT` from a randomly distributed source and `EXPLAIN UPDATE` of
+the distribution key with `optimizer=off`. The PostgreSQL planner produced
+Redistribute Motion plans for both INSERT and Split UPDATE. The following
+`SELECT 42` succeeded, the temporary schema was dropped, and the postmaster
+logs contained no `SIGSEGV` or `PANIC`. Reproducer:
+`cdb-path-attribute-slots.sql`. This probe did not reproduce a crash.
