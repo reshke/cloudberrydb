@@ -299,3 +299,19 @@ was returned unchanged because it exceeded the byte limit. `to_tsvector()`
 also ignores words beyond `MAXSTRLEN` (2,047 bytes). The same session returned
 `42`; no crash was observed. The SQL paths bound the recursive input, so this
 source-level candidate is not counted.
+
+## Geometry binary receive functions
+
+Ran [`geo-binary-recv-probe.c`](geo-binary-recv-probe.c) through libpq against
+the built-in `point`, `lseg`, `path`, `box`, `polygon`, `line`, and `circle`
+receivers. The 4,440 parameters included every truncated prefix of valid
+values, single-bit mutations, bounded random payloads, and malformed path or
+polygon point counts from signed boundaries through one million. The query
+also invoked each type's text output function. The server accepted 2,076
+values and returned ordinary input errors for 2,364; the same session then
+returned `42`. The coordinator's postmaster start time was unchanged, one
+primary segment remained configured, and the log had no new signal 11 or
+`PANIC`. No crash was observed.
+
+Repeat with `cc -O2 -Wall -Wextra -I/usr/include/postgresql
+geo-binary-recv-probe.c -lpq` against the local test endpoint.
