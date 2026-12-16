@@ -3102,6 +3102,24 @@ ExecEvalRow(ExprState *state, ExprEvalStep *op)
 {
 	HeapTuple	tuple;
 
+	/*
+	 * A named composite type can be altered while an expression state is
+	 * still in use, such as between FETCHes from an open cursor.  Do not
+	 * form a datum with the stale descriptor: its field layout may no longer
+	 * match the current definition of the type.
+	 */
+	if (op->d.row.tupdesc->tdtypeid != RECORDOID)
+	{
+		TypeCacheEntry *typentry = lookup_type_cache(
+			op->d.row.tupdesc->tdtypeid, TYPECACHE_TUPDESC);
+
+		if (unlikely(typentry->tupDesc_identifier != op->d.row.tupdesc_id))
+			ereport(ERROR,
+					(errcode(ERRCODE_DATATYPE_MISMATCH),
+					 errmsg("row type %s has changed",
+							format_type_be(op->d.row.tupdesc->tdtypeid))));
+	}
+
 	/* build tuple from evaluated field values */
 	tuple = heap_form_tuple(op->d.row.tupdesc,
 							op->d.row.elemvalues,
