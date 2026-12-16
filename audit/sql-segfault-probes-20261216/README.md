@@ -274,6 +274,18 @@ again ended in signal 9 while planning. The surviving catalog objects were
 dropped and verified absent. These are resource kills, not SIGSEGVs, and are
 excluded from the finding count.
 
+## Skip-level correlation through nested views
+
+Reviewed `QueryHasDistributedRelation()` in
+`src/backend/optimizer/plan/subselect.c`, which recursively follows view
+`RTE_SUBQUERY` entries without a local stack-depth check. With the legacy
+planner (`optimizer=off`), reproduced the existing skip-level-correlated
+subquery shape and placed its distributed base table behind a 1,000-view
+chain. Planning reached the normal `correlated subquery with skip-level
+correlations is not supported` error, then the same session returned `42`.
+The probe schema was dropped. The recursion is SQL-reachable at this depth,
+but no crash occurred; this candidate is not counted.
+
 ## Turkish Snowball recursive suffix chain
 
 Reviewed the generated `r_stem_suffix_chain_before_ki()` in
