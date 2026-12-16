@@ -245,3 +245,19 @@ was observed.
 
 Repeat with `cc -O2 tsearch-binary-recv-probe.c $(pkg-config --cflags --libs
 libpq)` against the local test endpoint.
+
+## CDB correlated-subquery pull-up recursion
+
+Reviewed `SubqueryToJoinWalker()` and `ProcessSubqueryToJoin_walker()` in
+`src/backend/cdb/cdbsubselect.c`; both manually traverse nested expressions
+or `JoinExpr` trees. Exercised the aggregate scalar-subquery pull-up path with
+correlated `AND` chains through 8,000 levels; each query planned, while 10,000
+and 12,000 levels returned the parser's ordinary `memory exhausted` error and
+the same connection returned `42`.
+
+Also generated nested inner-join trees inside the correlated aggregate
+subquery. Queries through 2,000 joins completed and returned zero rows. The
+5,000-join run with `statement_mem=512MB` ended when the backend was killed by
+signal 9; the postmaster recovered and the coordinator/segment control query
+succeeded. This is a resource kill, not a SIGSEGV, and is excluded from the
+finding count. No signal 11 or `PANIC` was recorded for these probes.
