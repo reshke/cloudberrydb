@@ -214,3 +214,18 @@ the log. No crash was observed.
 
 Repeat with `cc -O2 numeric-binary-recv-probe.c $(pkg-config --cflags --libs
 libpq)` against the local test endpoint.
+
+## Binary `int4range` receive at flag and length boundaries
+
+Ran [`range-binary-recv-probe.c`](range-binary-recv-probe.c) through libpq,
+sending 1,819 binary parameters to `SELECT pg_column_size($1::int4range),
+length(($1::int4range)::text)`. The cases included truncated valid values,
+single-bit mutations, random supported and unsupported flags, `INT32_MIN` and
+`INT32_MAX` endpoints, and bound lengths from negative and zero values through
+`INT32_MAX`. The server returned 970 ordinary input errors and accepted 849
+cases; the same connection then returned `42`. Postmaster start time remained
+`2026-12-15 14:34:26.996239+03`, segment 0 was reachable, and no new backend
+termination, signal 11, or `PANIC` appeared in the log. No crash was observed.
+
+Repeat with `cc -O2 range-binary-recv-probe.c $(pkg-config --cflags --libs
+libpq)` against the local test endpoint.
