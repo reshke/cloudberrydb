@@ -2037,6 +2037,22 @@ ExecInitExprRec(Expr *node, ExprState *state,
 				 */
 				scratch.opcode = EEOP_ROW;
 				scratch.d.row.tupdesc = tupdesc;
+				scratch.d.row.tupdesc_id = 0;
+				if (rowexpr->row_typeid != RECORDOID)
+				{
+					TypeCacheEntry *typentry;
+
+					/*
+					 * Keep track of the descriptor version used to form this
+					 * row.  The executor state can outlive a change to the named
+					 * composite type, for example when a cursor remains open
+					 * across ALTER TYPE.
+					 */
+					typentry = lookup_type_cache(rowexpr->row_typeid,
+											 TYPECACHE_TUPDESC);
+					Assert(typentry->tupDesc != NULL);
+					scratch.d.row.tupdesc_id = typentry->tupDesc_identifier;
+				}
 
 				/* space for the individual field datums */
 				scratch.d.row.elemvalues =

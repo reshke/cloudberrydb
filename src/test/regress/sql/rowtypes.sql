@@ -780,3 +780,16 @@ SELECT expanded_record_field_text(ROW(5, 'field')::expanded_comp, 1),
        expanded_record_field_text(ROW(5, 'field')::expanded_comp, 2);
 
 DROP TYPE expanded_comp;
+
+-- A ROW() expression for a named composite type must not use a stale
+-- descriptor if the type is altered while its cursor remains open.
+CREATE TYPE rowtypes_cursor_test AS (a int, b int);
+BEGIN;
+DECLARE c CURSOR FOR
+  SELECT (i, power(2, 30))::rowtypes_cursor_test
+  FROM generate_series(1, 10) i;
+FETCH c;
+ALTER TYPE rowtypes_cursor_test ALTER ATTRIBUTE b TYPE text;
+FETCH c;
+ROLLBACK;
+DROP TYPE rowtypes_cursor_test;
