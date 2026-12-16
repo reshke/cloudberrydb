@@ -197,3 +197,20 @@ counted.
 To repeat against a local test cluster, compile with `cc -O2
 array-binary-recv-probe.c $(pkg-config --cflags --libs libpq)` and run it with
 the test endpoint in its connection string.
+
+## Binary `numeric` receive with scale and weight boundaries
+
+Ran [`numeric-binary-recv-probe.c`](numeric-binary-recv-probe.c), sending
+1,713 binary `numeric` parameters through libpq to
+`SELECT pg_column_size($1::numeric), length(($1::numeric)::text)`. The cases
+covered truncated values, single-bit mutations, digit arrays with zero through
+31 digits, weights from `INT16_MIN` to `INT16_MAX`, scale values around the
+numeric mask boundary, valid and invalid signs/digits, and the maximum uint16
+digit count with a truncated payload. The server returned 985 ordinary input
+errors and accepted 728 cases; `SELECT 42` succeeded on the same connection.
+Postmaster start time remained `2026-12-15 14:34:26.996239+03`, segment 0 was
+reachable, and no new backend termination, signal 11, or `PANIC` appeared in
+the log. No crash was observed.
+
+Repeat with `cc -O2 numeric-binary-recv-probe.c $(pkg-config --cflags --libs
+libpq)` against the local test endpoint.
