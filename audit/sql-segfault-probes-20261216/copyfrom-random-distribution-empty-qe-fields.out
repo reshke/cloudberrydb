@@ -1,0 +1,11 @@
+\set ON_ERROR_STOP on
+CREATE TEMP TABLE copyfrom_random_empty_qe(v text) DISTRIBUTED RANDOMLY;
+CREATE TABLE
+\copy copyfrom_random_empty_qe FROM '/tmp/cb-copy-minimal.csv' WITH (FORMAT csv)
+COPY 1
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+

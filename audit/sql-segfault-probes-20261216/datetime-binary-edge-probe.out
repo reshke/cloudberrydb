@@ -1,0 +1,1 @@
+timestamp/timestamptz=13 edge values x 5 queries each; date=7 x 3; time=8 x 3; timetz=8 x 7 x 3; accepted=141 ordinary_errors=202; control=42

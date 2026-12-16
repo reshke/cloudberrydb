@@ -1,0 +1,13 @@
+SET
+SET
+SET
+ count 
+-------
+     0
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+

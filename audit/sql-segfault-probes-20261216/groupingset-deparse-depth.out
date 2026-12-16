@@ -1,0 +1,31 @@
+SET
+SET
+DEPTH_1000
+CREATE VIEW
+ length 
+--------
+     45
+(1 row)
+
+DEPTH_1200
+CREATE VIEW
+ length 
+--------
+     45
+(1 row)
+
+DEPTH_1500
+CREATE VIEW
+ length 
+--------
+     45
+(1 row)
+
+RESET
+ ?column? 
+----------
+       42
+(1 row)
+
+ SELECT 1 AS a
+  GROUP BY GROUPING SETS (());

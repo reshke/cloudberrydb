@@ -1,0 +1,12 @@
+\set ON_ERROR_STOP on
+CREATE TEMP TABLE copyfrom_utf8_boundary_probe(v text) DISTRIBUTED RANDOMLY;
+CREATE TABLE
+\copy copyfrom_utf8_boundary_probe FROM '/tmp/cb-copy-utf8-boundary.csv' WITH (FORMAT csv)
+psql:audit/sql-segfault-probes-20261216/copyfrom-utf8-boundary-probe.sql:3: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+FATAL:  Unexpected internal error (assert.c:46)
+DETAIL:  ("*output_ptr == '\0'", File: "copyfromparse.c", Line: 2232)
+CONTEXT:  COPY copyfrom_utf8_boundary_probe, line 1: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..."
+psql:audit/sql-segfault-probes-20261216/copyfrom-utf8-boundary-probe.sql:3: invalid socket
+psql:audit/sql-segfault-probes-20261216/copyfrom-utf8-boundary-probe.sql:3: error: connection to server was lost

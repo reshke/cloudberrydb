@@ -1,0 +1,40 @@
+SET
+CREATE TABLE
+DO
+CREATE INDEX
+CREATE TABLE
+INSERT 0 2
+SET
+SET
+SET
+                     QUERY PLAN                      
+-----------------------------------------------------
+ Merge Join
+   Merge Cond: (o.j = p.j)
+   ->  Sort
+         Sort Key: o.j
+         ->  Seq Scan on outer_t o
+   ->  Sort
+         Sort Key: p.j
+         ->  Bitmap Heap Scan on p_20 p
+               Filter: (i = 0)
+               ->  Bitmap Index Scan on p_leaf_j_idx
+ Optimizer: Postgres query optimizer
+(11 rows)
+
+                     QUERY PLAN                     
+----------------------------------------------------
+ Merge Join
+   Merge Cond: (p.j = o.j)
+   ->  Index Only Scan using p_leaf_j_idx on p_20 p
+   ->  Sort
+         Sort Key: o.j
+         ->  Seq Scan on outer_t o
+ Optimizer: Postgres query optimizer
+(7 rows)
+
+ ?column? 
+----------
+       42
+(1 row)
+

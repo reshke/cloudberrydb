@@ -1,0 +1,53 @@
+SET
+psql:audit/sql-segfault-probes-20261216/gist-point-index.sql:3: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause -- Using column named 'id' as the Apache Cloudberry data distribution key for this table.
+HINT:  The 'DISTRIBUTED BY' clause determines the distribution of data. Make sure column(s) chosen are the optimal data distribution key to minimize skew.
+CREATE TABLE
+INSERT 0 20000
+CREATE INDEX
+VACUUM
+ANALYZE
+SET
+ count 
+-------
+  9766
+(1 row)
+
+ count 
+-------
+   199
+(1 row)
+
+ count 
+-------
+  9334
+(1 row)
+
+  id   
+-------
+     3
+   205
+   104
+   811
+   609
+   710
+  3235
+  3033
+  3134
+  2932
+ 19900
+ 19799
+ 19698
+ 19597
+ 19496
+   508
+  2427
+  2326
+  2023
+  1821
+(20 rows)
+
+DELETE 1176
+UPDATE 608
+psql:audit/sql-segfault-probes-20261216/gist-point-index.sql:31: ERROR:  could not open file "base/5/213285": No such file or directory  (seg0 127.0.0.1:59202 pid=1883027)
+CONTEXT:  writing block 12 of relation base/5/213285
+while vacuuming index "gist_point_probe_idx" of relation "pg_temp_76.gist_point_probe"

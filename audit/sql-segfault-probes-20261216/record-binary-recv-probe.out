@@ -1,0 +1,13 @@
+Connection: local Cloudberry coordinator 127.0.0.1:59200, database postgres,
+role reshke. The harness created and dropped a temporary table with an
+int4/text/int4[]/bytea composite row type.
+
+Binary parameter calls to the prepared query `SELECT ($1).a` exercised
+record_recv with the valid composite payload, every truncated prefix, every
+single-bit mutation, field-count and field-length boundary mutations, and
+1,000 deterministic short random payloads.
+
+accepted=289 rejected=1516 connection_ok=1 final_select_ok=1
+
+No backend crash was observed. The caller session remained connected and its
+final `SELECT 42` succeeded.

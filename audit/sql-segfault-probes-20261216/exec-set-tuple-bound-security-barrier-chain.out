@@ -1,0 +1,28 @@
+SET
+SET
+SET
+CREATE SCHEMA
+CREATE TABLE
+INSERT 0 10
+CREATE VIEW
+DO
+                   QUERY PLAN                   
+------------------------------------------------
+ Limit
+   ->  Gather Motion 2:1  (slice1; segments: 2)
+         ->  Limit
+               ->  Seq Scan on base
+ Optimizer: Postgres query optimizer
+(5 rows)
+
+ a 
+---
+ 1
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+
+DROP SCHEMA

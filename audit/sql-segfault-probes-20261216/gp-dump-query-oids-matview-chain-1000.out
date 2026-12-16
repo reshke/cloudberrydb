@@ -1,0 +1,2125 @@
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:2: NOTICE:  schema "audit_mvdump_20261216" does not exist, skipping
+DROP SCHEMA
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:3: NOTICE:  role "audit_mvdump_20261216" does not exist, skipping
+DROP ROLE
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:4: NOTICE:  resource queue required -- using default resource queue "pg_default"
+CREATE ROLE
+CREATE SCHEMA
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:6: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause -- Using column named 'x' as the Apache Cloudberry data distribution key for this table.
+HINT:  The 'DISTRIBUTED BY' clause determines the distribution of data. Make sure column(s) chosen are the optimal data distribution key to minimize skew.
+CREATE TABLE
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:7: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:8: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:9: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:10: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:11: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:12: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:13: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:14: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:15: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:16: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:17: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:18: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:19: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:20: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:21: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:22: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:23: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:24: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:25: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:26: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:27: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:28: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:29: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:30: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:31: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:32: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:33: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:34: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:35: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:36: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:37: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:38: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:39: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:40: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:41: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:42: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:43: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:44: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:45: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:46: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:47: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:48: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:49: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:50: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:51: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:52: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:53: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:54: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:55: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:56: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:57: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:58: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:59: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:60: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:61: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:62: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:63: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:64: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:65: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:66: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:67: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:68: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:69: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:70: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:71: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:72: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:73: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:74: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:75: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:76: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:77: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:78: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:79: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:80: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:81: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:82: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:83: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:84: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:85: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:86: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:87: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:88: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:89: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:90: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:91: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:92: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:93: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:94: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:95: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:96: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:97: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:98: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:99: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:100: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:101: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:102: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:103: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:104: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:105: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:106: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:107: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:108: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:109: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:110: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:111: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:112: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:113: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:114: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:115: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:116: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:117: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:118: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:119: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:120: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:121: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:122: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:123: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:124: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:125: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:126: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:127: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:128: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:129: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:130: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:131: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:132: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:133: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:134: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:135: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:136: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:137: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:138: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:139: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:140: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:141: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:142: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:143: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:144: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:145: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:146: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:147: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:148: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:149: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:150: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:151: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:152: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:153: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:154: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:155: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:156: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:157: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:158: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:159: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:160: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:161: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:162: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:163: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:164: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:165: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:166: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:167: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:168: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:169: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:170: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:171: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:172: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:173: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:174: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:175: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:176: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:177: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:178: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:179: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:180: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:181: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:182: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:183: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:184: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:185: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:186: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:187: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:188: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:189: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:190: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:191: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:192: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:193: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:194: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:195: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:196: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:197: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:198: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:199: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:200: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:201: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:202: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:203: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:204: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:205: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:206: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:207: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:208: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:209: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:210: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:211: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:212: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:213: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:214: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:215: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:216: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:217: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:218: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:219: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:220: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:221: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:222: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:223: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:224: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:225: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:226: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:227: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:228: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:229: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:230: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:231: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:232: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:233: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:234: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:235: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:236: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:237: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:238: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:239: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:240: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:241: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:242: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:243: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:244: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:245: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:246: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:247: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:248: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:249: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:250: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:251: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:252: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:253: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:254: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:255: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:256: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:257: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:258: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:259: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:260: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:261: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:262: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:263: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:264: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:265: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:266: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:267: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:268: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:269: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:270: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:271: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:272: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:273: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:274: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:275: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:276: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:277: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:278: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:279: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:280: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:281: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:282: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:283: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:284: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:285: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:286: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:287: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:288: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:289: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:290: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:291: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:292: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:293: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:294: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:295: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:296: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:297: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:298: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:299: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:300: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:301: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:302: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:303: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:304: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:305: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:306: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:307: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:308: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:309: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:310: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:311: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:312: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:313: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:314: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:315: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:316: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:317: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:318: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:319: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:320: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:321: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:322: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:323: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:324: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:325: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:326: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:327: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:328: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:329: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:330: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:331: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:332: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:333: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:334: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:335: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:336: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:337: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:338: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:339: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:340: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:341: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:342: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:343: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:344: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:345: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:346: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:347: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:348: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:349: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:350: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:351: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:352: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:353: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:354: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:355: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:356: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:357: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:358: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:359: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:360: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:361: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:362: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:363: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:364: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:365: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:366: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:367: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:368: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:369: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:370: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:371: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:372: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:373: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:374: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:375: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:376: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:377: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:378: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:379: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:380: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:381: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:382: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:383: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:384: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:385: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:386: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:387: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:388: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:389: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:390: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:391: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:392: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:393: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:394: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:395: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:396: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:397: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:398: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:399: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:400: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:401: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:402: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:403: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:404: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:405: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:406: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:407: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:408: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:409: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:410: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:411: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:412: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:413: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:414: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:415: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:416: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:417: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:418: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:419: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:420: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:421: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:422: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:423: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:424: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:425: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:426: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:427: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:428: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:429: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:430: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:431: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:432: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:433: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:434: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:435: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:436: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:437: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:438: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:439: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:440: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:441: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:442: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:443: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:444: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:445: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:446: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:447: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:448: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:449: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:450: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:451: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:452: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:453: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:454: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:455: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:456: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:457: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:458: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:459: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:460: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:461: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:462: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:463: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:464: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:465: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:466: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:467: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:468: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:469: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:470: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:471: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:472: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:473: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:474: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:475: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:476: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:477: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:478: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:479: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:480: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:481: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:482: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:483: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:484: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:485: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:486: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:487: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:488: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:489: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:490: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:491: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:492: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:493: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:494: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:495: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:496: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:497: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:498: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:499: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:500: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:501: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:502: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:503: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:504: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:505: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:506: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:507: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:508: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:509: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:510: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:511: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:512: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:513: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:514: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:515: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:516: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:517: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:518: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:519: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:520: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:521: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:522: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:523: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:524: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:525: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:526: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:527: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:528: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:529: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:530: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:531: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:532: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:533: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:534: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:535: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:536: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:537: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:538: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:539: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:540: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:541: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:542: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:543: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:544: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:545: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:546: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:547: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:548: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:549: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:550: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:551: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:552: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:553: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:554: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:555: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:556: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:557: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:558: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:559: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:560: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:561: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:562: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:563: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:564: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:565: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:566: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:567: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:568: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:569: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:570: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:571: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:572: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:573: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:574: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:575: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:576: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:577: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:578: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:579: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:580: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:581: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:582: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:583: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:584: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:585: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:586: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:587: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:588: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:589: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:590: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:591: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:592: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:593: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:594: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:595: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:596: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:597: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:598: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:599: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:600: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:601: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:602: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:603: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:604: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:605: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:606: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:607: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:608: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:609: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:610: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:611: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:612: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:613: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:614: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:615: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:616: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:617: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:618: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:619: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:620: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:621: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:622: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:623: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:624: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:625: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:626: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:627: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:628: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:629: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:630: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:631: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:632: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:633: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:634: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:635: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:636: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:637: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:638: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:639: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:640: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:641: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:642: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:643: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:644: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:645: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:646: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:647: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:648: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:649: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:650: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:651: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:652: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:653: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:654: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:655: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:656: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:657: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:658: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:659: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:660: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:661: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:662: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:663: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:664: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:665: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:666: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:667: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:668: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:669: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:670: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:671: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:672: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:673: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:674: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:675: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:676: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:677: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:678: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:679: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:680: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:681: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:682: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:683: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:684: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:685: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:686: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:687: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:688: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:689: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:690: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:691: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:692: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:693: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:694: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:695: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:696: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:697: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:698: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:699: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:700: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:701: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:702: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:703: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:704: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:705: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:706: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:707: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:708: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:709: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:710: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:711: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:712: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:713: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:714: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:715: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:716: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:717: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:718: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:719: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:720: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:721: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:722: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:723: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:724: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:725: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:726: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:727: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:728: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:729: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:730: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:731: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:732: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:733: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:734: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:735: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:736: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:737: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:738: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:739: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:740: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:741: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:742: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:743: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:744: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:745: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:746: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:747: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:748: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:749: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:750: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:751: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:752: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:753: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:754: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:755: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:756: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:757: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:758: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:759: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:760: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:761: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:762: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:763: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:764: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:765: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:766: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:767: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:768: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:769: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:770: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:771: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:772: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:773: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:774: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:775: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:776: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:777: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:778: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:779: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:780: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:781: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:782: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:783: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:784: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:785: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:786: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:787: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:788: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:789: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:790: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:791: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:792: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:793: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:794: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:795: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:796: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:797: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:798: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:799: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:800: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:801: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:802: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:803: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:804: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:805: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:806: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:807: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:808: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:809: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:810: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:811: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:812: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:813: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:814: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:815: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:816: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:817: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:818: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:819: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:820: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:821: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:822: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:823: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:824: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:825: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:826: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:827: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:828: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:829: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:830: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:831: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:832: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:833: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:834: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:835: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:836: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:837: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:838: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:839: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:840: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:841: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:842: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:843: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:844: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:845: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:846: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:847: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:848: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:849: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:850: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:851: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:852: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:853: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:854: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:855: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:856: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:857: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:858: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:859: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:860: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:861: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:862: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:863: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:864: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:865: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:866: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:867: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:868: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:869: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:870: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:871: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:872: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:873: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:874: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:875: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:876: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:877: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:878: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:879: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:880: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:881: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:882: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:883: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:884: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:885: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:886: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:887: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:888: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:889: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:890: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:891: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:892: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:893: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:894: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:895: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:896: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:897: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:898: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:899: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:900: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:901: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:902: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:903: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:904: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:905: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:906: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:907: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:908: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:909: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:910: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:911: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:912: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:913: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:914: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:915: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:916: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:917: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:918: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:919: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:920: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:921: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:922: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:923: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:924: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:925: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:926: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:927: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:928: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:929: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:930: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:931: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:932: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:933: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:934: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:935: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:936: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:937: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:938: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:939: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:940: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:941: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:942: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:943: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:944: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:945: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:946: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:947: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:948: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:949: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:950: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:951: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:952: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:953: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:954: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:955: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:956: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:957: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:958: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:959: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:960: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:961: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:962: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:963: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:964: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:965: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:966: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:967: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:968: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:969: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:970: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:971: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:972: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:973: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:974: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:975: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:976: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:977: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:978: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:979: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:980: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:981: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:982: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:983: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:984: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:985: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:986: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:987: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:988: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:989: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:990: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:991: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:992: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:993: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:994: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:995: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:996: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:997: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:998: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:999: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:1000: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:1001: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:1002: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:1003: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:1004: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:1005: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:1006: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:1007: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 0
+GRANT
+GRANT
+SET
+            gp_dump_query_oids            
+------------------------------------------
+ {"relids": "20396,20392", "funcids": ""}
+(1 row)
+
+RESET
+psql:audit/sql-segfault-probes-20261216/gp-dump-query-oids-matview-chain-1000.sql:1013: NOTICE:  drop cascades to 1002 other objects
+DETAIL:  drop cascades to table audit_mvdump_20261216.base
+drop cascades to materialized view audit_mvdump_20261216.mv_0000
+drop cascades to materialized view audit_mvdump_20261216.mv_0001
+drop cascades to materialized view audit_mvdump_20261216.mv_0002
+drop cascades to materialized view audit_mvdump_20261216.mv_0003
+drop cascades to materialized view audit_mvdump_20261216.mv_0004
+drop cascades to materialized view audit_mvdump_20261216.mv_0005
+drop cascades to materialized view audit_mvdump_20261216.mv_0006
+drop cascades to materialized view audit_mvdump_20261216.mv_0007
+drop cascades to materialized view audit_mvdump_20261216.mv_0008
+drop cascades to materialized view audit_mvdump_20261216.mv_0009
+drop cascades to materialized view audit_mvdump_20261216.mv_0010
+drop cascades to materialized view audit_mvdump_20261216.mv_0011
+drop cascades to materialized view audit_mvdump_20261216.mv_0012
+drop cascades to materialized view audit_mvdump_20261216.mv_0013
+drop cascades to materialized view audit_mvdump_20261216.mv_0014
+drop cascades to materialized view audit_mvdump_20261216.mv_0015
+drop cascades to materialized view audit_mvdump_20261216.mv_0016
+drop cascades to materialized view audit_mvdump_20261216.mv_0017
+drop cascades to materialized view audit_mvdump_20261216.mv_0018
+drop cascades to materialized view audit_mvdump_20261216.mv_0019
+drop cascades to materialized view audit_mvdump_20261216.mv_0020
+drop cascades to materialized view audit_mvdump_20261216.mv_0021
+drop cascades to materialized view audit_mvdump_20261216.mv_0022
+drop cascades to materialized view audit_mvdump_20261216.mv_0023
+drop cascades to materialized view audit_mvdump_20261216.mv_0024
+drop cascades to materialized view audit_mvdump_20261216.mv_0025
+drop cascades to materialized view audit_mvdump_20261216.mv_0026
+drop cascades to materialized view audit_mvdump_20261216.mv_0027
+drop cascades to materialized view audit_mvdump_20261216.mv_0028
+drop cascades to materialized view audit_mvdump_20261216.mv_0029
+drop cascades to materialized view audit_mvdump_20261216.mv_0030
+drop cascades to materialized view audit_mvdump_20261216.mv_0031
+drop cascades to materialized view audit_mvdump_20261216.mv_0032
+drop cascades to materialized view audit_mvdump_20261216.mv_0033
+drop cascades to materialized view audit_mvdump_20261216.mv_0034
+drop cascades to materialized view audit_mvdump_20261216.mv_0035
+drop cascades to materialized view audit_mvdump_20261216.mv_0036
+drop cascades to materialized view audit_mvdump_20261216.mv_0037
+drop cascades to materialized view audit_mvdump_20261216.mv_0038
+drop cascades to materialized view audit_mvdump_20261216.mv_0039
+drop cascades to materialized view audit_mvdump_20261216.mv_0040
+drop cascades to materialized view audit_mvdump_20261216.mv_0041
+drop cascades to materialized view audit_mvdump_20261216.mv_0042
+drop cascades to materialized view audit_mvdump_20261216.mv_0043
+drop cascades to materialized view audit_mvdump_20261216.mv_0044
+drop cascades to materialized view audit_mvdump_20261216.mv_0045
+drop cascades to materialized view audit_mvdump_20261216.mv_0046
+drop cascades to materialized view audit_mvdump_20261216.mv_0047
+drop cascades to materialized view audit_mvdump_20261216.mv_0048
+drop cascades to materialized view audit_mvdump_20261216.mv_0049
+drop cascades to materialized view audit_mvdump_20261216.mv_0050
+drop cascades to materialized view audit_mvdump_20261216.mv_0051
+drop cascades to materialized view audit_mvdump_20261216.mv_0052
+drop cascades to materialized view audit_mvdump_20261216.mv_0053
+drop cascades to materialized view audit_mvdump_20261216.mv_0054
+drop cascades to materialized view audit_mvdump_20261216.mv_0055
+drop cascades to materialized view audit_mvdump_20261216.mv_0056
+drop cascades to materialized view audit_mvdump_20261216.mv_0057
+drop cascades to materialized view audit_mvdump_20261216.mv_0058
+drop cascades to materialized view audit_mvdump_20261216.mv_0059
+drop cascades to materialized view audit_mvdump_20261216.mv_0060
+drop cascades to materialized view audit_mvdump_20261216.mv_0061
+drop cascades to materialized view audit_mvdump_20261216.mv_0062
+drop cascades to materialized view audit_mvdump_20261216.mv_0063
+drop cascades to materialized view audit_mvdump_20261216.mv_0064
+drop cascades to materialized view audit_mvdump_20261216.mv_0065
+drop cascades to materialized view audit_mvdump_20261216.mv_0066
+drop cascades to materialized view audit_mvdump_20261216.mv_0067
+drop cascades to materialized view audit_mvdump_20261216.mv_0068
+drop cascades to materialized view audit_mvdump_20261216.mv_0069
+drop cascades to materialized view audit_mvdump_20261216.mv_0070
+drop cascades to materialized view audit_mvdump_20261216.mv_0071
+drop cascades to materialized view audit_mvdump_20261216.mv_0072
+drop cascades to materialized view audit_mvdump_20261216.mv_0073
+drop cascades to materialized view audit_mvdump_20261216.mv_0074
+drop cascades to materialized view audit_mvdump_20261216.mv_0075
+drop cascades to materialized view audit_mvdump_20261216.mv_0076
+drop cascades to materialized view audit_mvdump_20261216.mv_0077
+drop cascades to materialized view audit_mvdump_20261216.mv_0078
+drop cascades to materialized view audit_mvdump_20261216.mv_0079
+drop cascades to materialized view audit_mvdump_20261216.mv_0080
+drop cascades to materialized view audit_mvdump_20261216.mv_0081
+drop cascades to materialized view audit_mvdump_20261216.mv_0082
+drop cascades to materialized view audit_mvdump_20261216.mv_0083
+drop cascades to materialized view audit_mvdump_20261216.mv_0084
+drop cascades to materialized view audit_mvdump_20261216.mv_0085
+drop cascades to materialized view audit_mvdump_20261216.mv_0086
+drop cascades to materialized view audit_mvdump_20261216.mv_0087
+drop cascades to materialized view audit_mvdump_20261216.mv_0088
+drop cascades to materialized view audit_mvdump_20261216.mv_0089
+drop cascades to materialized view audit_mvdump_20261216.mv_0090
+drop cascades to materialized view audit_mvdump_20261216.mv_0091
+drop cascades to materialized view audit_mvdump_20261216.mv_0092
+drop cascades to materialized view audit_mvdump_20261216.mv_0093
+drop cascades to materialized view audit_mvdump_20261216.mv_0094
+drop cascades to materialized view audit_mvdump_20261216.mv_0095
+drop cascades to materialized view audit_mvdump_20261216.mv_0096
+drop cascades to materialized view audit_mvdump_20261216.mv_0097
+drop cascades to materialized view audit_mvdump_20261216.mv_0098
+and 902 other objects (see server log for list)
+DROP SCHEMA
+DROP ROLE

@@ -1,0 +1,12 @@
+out accepted=1010 rejected=0
+tree accepted=1010 rejected=0
+count accepted=1010 rejected=0
+rank accepted=1010 rejected=0
+rankcd accepted=1010 rejected=0
+match accepted=1010 rejected=0
+not accepted=1010 rejected=0
+and accepted=1010 rejected=0
+or accepted=1010 rejected=0
+rewrite accepted=1010 rejected=0
+phrase accepted=1010 rejected=0
+total accepted=11110 rejected=0 connection_ok=1

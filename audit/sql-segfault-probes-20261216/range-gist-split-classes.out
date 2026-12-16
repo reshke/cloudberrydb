@@ -1,0 +1,72 @@
+psql:audit/sql-segfault-probes-20261216/range-gist-split-classes.sql:24: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 30000
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+SET
+                                  QUERY PLAN                                   
+-------------------------------------------------------------------------------
+ Finalize Aggregate
+   ->  Gather Motion 1:1  (slice1; segments: 1)
+         ->  Partial Aggregate
+               ->  Index Scan using range_gist_probe_r_idx on range_gist_probe
+                     Index Cond: (r && '[-10,11)'::int4range)
+                     Filter: (r && '[-10,11)'::int4range)
+ Optimizer: GPORCA
+(7 rows)
+
+ count 
+-------
+  5636
+(1 row)
+
+ count 
+-------
+  5432
+(1 row)
+
+ count 
+-------
+  4261
+(1 row)
+
+                                   QUERY PLAN                                   
+--------------------------------------------------------------------------------
+ Finalize Aggregate
+   ->  Gather Motion 1:1  (slice1; segments: 1)
+         ->  Partial Aggregate
+               ->  Index Scan using range_gist_probe_mr_idx on range_gist_probe
+                     Index Cond: (mr && '[-10,11)'::int4range)
+                     Filter: (mr && '[-10,11)'::int4range)
+ Optimizer: GPORCA
+(7 rows)
+
+ count 
+-------
+  5554
+(1 row)
+
+ count 
+-------
+  5130
+(1 row)
+
+ count 
+-------
+  3204
+(1 row)
+
+DELETE 6000
+VACUUM
+REINDEX
+REINDEX
+ count 
+-------
+ 21855
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+

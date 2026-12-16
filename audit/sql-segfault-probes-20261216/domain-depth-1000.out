@@ -1,0 +1,117 @@
+CREATE SCHEMA
+DO
+CREATE TABLE
+CREATE VIEW
+ length 
+--------
+     80
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+
+psql:/tmp/domain-depth-1000.sql:16: NOTICE:  drop cascades to 1003 other objects
+DETAIL:  drop cascades to type audit_domain_depth_1000.d0
+drop cascades to type audit_domain_depth_1000.d1
+drop cascades to type audit_domain_depth_1000.d2
+drop cascades to type audit_domain_depth_1000.d3
+drop cascades to type audit_domain_depth_1000.d4
+drop cascades to type audit_domain_depth_1000.d5
+drop cascades to type audit_domain_depth_1000.d6
+drop cascades to type audit_domain_depth_1000.d7
+drop cascades to type audit_domain_depth_1000.d8
+drop cascades to type audit_domain_depth_1000.d9
+drop cascades to type audit_domain_depth_1000.d10
+drop cascades to type audit_domain_depth_1000.d11
+drop cascades to type audit_domain_depth_1000.d12
+drop cascades to type audit_domain_depth_1000.d13
+drop cascades to type audit_domain_depth_1000.d14
+drop cascades to type audit_domain_depth_1000.d15
+drop cascades to type audit_domain_depth_1000.d16
+drop cascades to type audit_domain_depth_1000.d17
+drop cascades to type audit_domain_depth_1000.d18
+drop cascades to type audit_domain_depth_1000.d19
+drop cascades to type audit_domain_depth_1000.d20
+drop cascades to type audit_domain_depth_1000.d21
+drop cascades to type audit_domain_depth_1000.d22
+drop cascades to type audit_domain_depth_1000.d23
+drop cascades to type audit_domain_depth_1000.d24
+drop cascades to type audit_domain_depth_1000.d25
+drop cascades to type audit_domain_depth_1000.d26
+drop cascades to type audit_domain_depth_1000.d27
+drop cascades to type audit_domain_depth_1000.d28
+drop cascades to type audit_domain_depth_1000.d29
+drop cascades to type audit_domain_depth_1000.d30
+drop cascades to type audit_domain_depth_1000.d31
+drop cascades to type audit_domain_depth_1000.d32
+drop cascades to type audit_domain_depth_1000.d33
+drop cascades to type audit_domain_depth_1000.d34
+drop cascades to type audit_domain_depth_1000.d35
+drop cascades to type audit_domain_depth_1000.d36
+drop cascades to type audit_domain_depth_1000.d37
+drop cascades to type audit_domain_depth_1000.d38
+drop cascades to type audit_domain_depth_1000.d39
+drop cascades to type audit_domain_depth_1000.d40
+drop cascades to type audit_domain_depth_1000.d41
+drop cascades to type audit_domain_depth_1000.d42
+drop cascades to type audit_domain_depth_1000.d43
+drop cascades to type audit_domain_depth_1000.d44
+drop cascades to type audit_domain_depth_1000.d45
+drop cascades to type audit_domain_depth_1000.d46
+drop cascades to type audit_domain_depth_1000.d47
+drop cascades to type audit_domain_depth_1000.d48
+drop cascades to type audit_domain_depth_1000.d49
+drop cascades to type audit_domain_depth_1000.d50
+drop cascades to type audit_domain_depth_1000.d51
+drop cascades to type audit_domain_depth_1000.d52
+drop cascades to type audit_domain_depth_1000.d53
+drop cascades to type audit_domain_depth_1000.d54
+drop cascades to type audit_domain_depth_1000.d55
+drop cascades to type audit_domain_depth_1000.d56
+drop cascades to type audit_domain_depth_1000.d57
+drop cascades to type audit_domain_depth_1000.d58
+drop cascades to type audit_domain_depth_1000.d59
+drop cascades to type audit_domain_depth_1000.d60
+drop cascades to type audit_domain_depth_1000.d61
+drop cascades to type audit_domain_depth_1000.d62
+drop cascades to type audit_domain_depth_1000.d63
+drop cascades to type audit_domain_depth_1000.d64
+drop cascades to type audit_domain_depth_1000.d65
+drop cascades to type audit_domain_depth_1000.d66
+drop cascades to type audit_domain_depth_1000.d67
+drop cascades to type audit_domain_depth_1000.d68
+drop cascades to type audit_domain_depth_1000.d69
+drop cascades to type audit_domain_depth_1000.d70
+drop cascades to type audit_domain_depth_1000.d71
+drop cascades to type audit_domain_depth_1000.d72
+drop cascades to type audit_domain_depth_1000.d73
+drop cascades to type audit_domain_depth_1000.d74
+drop cascades to type audit_domain_depth_1000.d75
+drop cascades to type audit_domain_depth_1000.d76
+drop cascades to type audit_domain_depth_1000.d77
+drop cascades to type audit_domain_depth_1000.d78
+drop cascades to type audit_domain_depth_1000.d79
+drop cascades to type audit_domain_depth_1000.d80
+drop cascades to type audit_domain_depth_1000.d81
+drop cascades to type audit_domain_depth_1000.d82
+drop cascades to type audit_domain_depth_1000.d83
+drop cascades to type audit_domain_depth_1000.d84
+drop cascades to type audit_domain_depth_1000.d85
+drop cascades to type audit_domain_depth_1000.d86
+drop cascades to type audit_domain_depth_1000.d87
+drop cascades to type audit_domain_depth_1000.d88
+drop cascades to type audit_domain_depth_1000.d89
+drop cascades to type audit_domain_depth_1000.d90
+drop cascades to type audit_domain_depth_1000.d91
+drop cascades to type audit_domain_depth_1000.d92
+drop cascades to type audit_domain_depth_1000.d93
+drop cascades to type audit_domain_depth_1000.d94
+drop cascades to type audit_domain_depth_1000.d95
+drop cascades to type audit_domain_depth_1000.d96
+drop cascades to type audit_domain_depth_1000.d97
+drop cascades to type audit_domain_depth_1000.d98
+drop cascades to type audit_domain_depth_1000.d99
+and 903 other objects (see server log for list)
+DROP SCHEMA

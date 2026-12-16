@@ -1,0 +1,18 @@
+SET
+SET
+DO
+ count | ?column? | ?column? | ?column? | ?column? | ?column? 
+-------+----------+----------+----------+----------+----------
+    10 | t        | t        | t        | t        | t
+(1 row)
+
+ count | ?column? | ?column? | ?column? | ?column? | ?column? 
+-------+----------+----------+----------+----------+----------
+     7 | t        | t        | t        | t        | t
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+

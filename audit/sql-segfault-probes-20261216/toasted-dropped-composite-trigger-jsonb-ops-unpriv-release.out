@@ -1,0 +1,46 @@
+SET
+CREATE TABLE
+ALTER TABLE
+INSERT 0 1
+ALTER TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+SET
+UPDATE 1
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  ERROR: SELECT jsonb_typeof(whole) FROM snap2 => invalid jsonb container type: 0x00000000
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  OK: SELECT whole ? 'b' FROM snap2
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  OK: SELECT whole ?| ARRAY['b'] FROM snap2
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  OK: SELECT whole @> '{}'::jsonb FROM snap2
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  OK: SELECT whole -> 'b' FROM snap2
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  OK: SELECT whole #> '{b}' FROM snap2
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  OK: SELECT whole #>> '{b}' FROM snap2
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  ERROR: SELECT jsonb_array_length(whole) FROM snap2 => cannot get array length of a non-array
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  ERROR: SELECT jsonb_object_keys(whole) FROM snap2 => unknown type of jsonb container
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  ERROR: SELECT jsonb_each(whole) FROM snap2 => cannot call jsonb_each on a non-object
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  ERROR: SELECT jsonb_each_text(whole) FROM snap2 => cannot call jsonb_each_text on a non-object
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  ERROR: SELECT jsonb_pretty(whole) FROM snap2 => unknown type of jsonb container
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  ERROR: SELECT jsonb_strip_nulls(whole) FROM snap2 => unknown type of jsonb container
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  ERROR: SELECT jsonb_set(whole, '{b}', '1'::jsonb) FROM snap2 => unknown type of jsonb container
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  ERROR: SELECT jsonb_path_query_first(whole, '$.b') FROM snap2 => invalid jsonb container type: 0x00000000
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  ERROR: SELECT hashjsonb(whole) FROM snap2 => function hashjsonb(jsonb) does not exist
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  ERROR: SELECT whole = whole FROM snap2 => unknown type of jsonb container
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  ERROR: SELECT whole < whole FROM snap2 => unknown type of jsonb container
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  ERROR: SELECT whole::text FROM snap2 => unknown type of jsonb container
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  ERROR: SELECT jsonb_send(whole) FROM snap2 => unknown type of jsonb container
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  OK: jsonb_ops GIN index
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger-jsonb-ops.sql:90: NOTICE:  OK: jsonb_path_ops GIN index
+DO
+ count 
+-------
+     1
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+

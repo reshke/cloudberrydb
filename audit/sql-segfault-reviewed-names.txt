@@ -560,6 +560,8 @@ server-core-json-and-jsonb-unique-key-window-aggregates-100-each-caught-duplicat
 server-core-unicode-normalization-expansion-u-fdfa-and-u-0344-nfc-nfd-nfkc-nfkd-no-crash-as-vulntest
 server-core-synthetic-ctid-zero-max-block-offset-equality-any-and-range-tid-scans-no-crash-as-vulntest
 server-core-generate-series-int32-int64-and-max-timestamp-boundaries-overflow-error-no-crash-as-vulntest
+server-core-gp-dump-query-oids-public-exec-4000-ordinary-view-chain-expands-without-SIGSEGV; direct-SELECT-4000-global-OOM-SIGKILL-at-3.9GiB-RSS-excluded
+server-core-lock-table-view-chain-10000-public-role-SELECT-and-LOCK-ACCESS-SHARE-succeeds-no-SIGSEGV
 server-core-merge-partition-update-move-delete-insert-generated-and-dropped-columns-rolled-back-no-crash; splitmerge-mpp-path-not-exercised
 server-core-jsonb-to-recordset-1600-column-descriptor-100-correlated-rescans-workmem-64kb-300-rows-correct-no-crash-as-vulntest; jsonb-populate-record-1601-nested-composite-fields-transactional-rollback-utility-mode-no-crash
 server-core-jsonb-path-query-50000-result-items-and-1000-correlated-four-item-rescans-no-crash; prepared-jsonb-populate-record-type-add-attribute-cache-invalidation-returns-updated-shape-no-crash
@@ -661,3 +663,93 @@ server-core-tsvector-binary-recv-272-copy-payloads-187-accepted-85-catchable-err
 server-core-dbsize-db_dir_size-long-path-self-recursion-maxAllocatedDescs-328-error-and-followup42-no-segfault
 server-core-gp_matview_aux-extract_base_relids_from_jointree-deep-left-join-stack-depth-errors-and-3000-join-SIGKILL-inconclusive-no-SIGSEGV
 server-core-renametrig_partition-2000-level-range-partition-chain-unprivileged-create-and-rename-2001-cloned-triggers-followup42-no-crash
+server-core-parse_collations-assign_collations_walker-nested-text-CASE-depth-1000-success-depth-2000-and-4000-memory-exhausted-followup42-no-SIGSEGV
+server-core-adjust_appendrel_attrs_multilevel-update-returning-on-1000-level-existing-partition-subtree-SIGKILL-after-11m-no-SIGSEGV-inconclusive-not-counted
+server-core-geo_ops-degenerate-polygon-point-count-repeated-points-NaN-Infinity-overlap-contain-distance-center-followup42-no-SIGSEGV
+server-core-geo_ops-minimal-open-closed-and-repeated-point-path_length-inter-distance-no-SIGSEGV-followup42-path_area-isclosed-isopen-not-SQL-registered
+server-core-deep-nested-domain-cast-source-review-getBaseTypeAndTypmod-and-load_domaintype_info-iterative-no-unbounded-recursion
+server-core-geo_ops-degenerate-line-lseg-box-circle-pair-matrix-NaN-Infinity-zero-length-and-small-radius-no-SIGSEGV-followup42
+server-core-gist-box-index-10000-point-infinite-nan-boxes-index-scan-delete-vacuum-reindex-no-SIGSEGV-followup42
+server-core-date-time-timetz-timestamp-timestamptz-binary-boundaries-invalid-extremes-timezone-conversion-formatting-no-SIGSEGV-followup42
+server-core-expanded-record-to_jsonb-dropped-column-external-toast-plpgsql-row-var-upstream-trace-shaped-cloudberry-probe-returns-true-followup42-no-crash
+server-core-brin-minmax-multi-numeric-50k-infinities-large-magnitudes-5000-inserts-summarize-delete-update-vacuum-reindex-no-SIGSEGV-followup42
+server-core-heap-toast-trigger-insert-to_jsonb-dropped-columns-100-rows-local-segment-utility-mode-no-SIGSEGV-followup42
+server-core-gist-inet-index-30000-mixed-ipv4-ipv6-mask-extremes-mixed-family-picksplits-index-only-query-update-vacuum-reindex-no-SIGSEGV-followup42
+server-core-toast-dropped-column-composite-PLpgSQL-after-update-trigger-unpriv-direct-segment-utility-SIGABRT-at-toast_save_datum-assert-corresponding-PG20-ASAN-heap_fill_tuple-OOB-needs-nonassert-confirmation-not-SIGSEGV
+server-core-toast-dropped-composite-coordinator-client-path-rejected-QE-temp-relation-access-before-toast-no-crash-unpriv-role-dropped-not-counted
+server-core-toast-dropped-composite-permanent-distributed-QE-path-rejected-nested-INSERT-before-toast-no-crash-unpriv-schema-and-role-dropped-not-counted
+server-core-array_agg-anyarray-partial-state-serialization-combine-4000-multidimensional-arrays-lowerbounds-null-bitmaps-32-groups-negative-probe-no-SIGSEGV-followup42
+server-core-varbit-shift-substring-overlay-getset-position-97-lengths-INT32-BOUNDARIES-all-9409-operand-pairs-no-crash-followup42
+server-core-ordered-set-percentile-disc-cont-multidimensional-fractions-nullbounds-NaN-Infinity-mode-hypothetical-rank-20k-no-crash-followup42
+server-core-date_bin-timestamp-and-interval-boundaries-extreme-days-infinities-zero-negative-month-stride-Sydney-DST-no-crash-followup42
+server-core-width_bucket-anyelement-anyarray-variable-width-text-1500x2053-byte-thresholds-nondefault-lowerbound-duplicates-numeric-float-infinity-NaN-empty-null-multidim-no-crash-followup42
+server-core-record_recv-malformed-binary-composite-int4-text-array-bytea-valid-truncations-bitflips-count-length-bounds-1000-deterministic-random-289-accepted-1516-catchable-errors-no-crash-followup42
+server-core-jsonb_recv-binary-parameter-valid-truncations-bitflips-nested-array-object-depth-2048-1200-random-malformed-1779-cases-43-accepted-1736-errors-no-crash-followup42
+server-core-xml-parser-xpath-document-malformation-depth4096-namespace-entity-encoding-XPath-errors-256KiB-text-64KiB-attribute-no-crash-followup42
+server-core-parallel-btree-ScalarArrayOpExpr-utility-segment-four-workers-requested-still-serial-index-scan-no-parallel-path-reached-not-counted
+server-core-EnableDisableTrigger-nested-partition-row-trigger-clone-disable-2000-levels-2001-clones-disabled-followup42-no-crash; 10000-level setup canceled at p7261 before trigger operation
+server-core-orca-maxSortGroupRef-walker-grouped-window-left-deep-group-expression-depth1000-1500-2500-success-max_stack_depth-6MB-depth10000-success-depth20000-stack-depth-error-followup42-no-SIGSEGV-not-counted
+server-core-cdb-ResourceOwnerWalker-nested-savepoint-chain-2000-40000-80000-100000-distributed-select-rollback-final42-followup42-and-segment-ok-no-crash-not-counted
+server-core-catalog-find_expr_references_walker-create-temp-view-left-deep-expression-depth10000-15000-20000-success-depth40000-stack-error-RTE-subquery-depth1500-success-depth3000-parser-memory-error-no-SIGSEGV-not-counted
+server-core-AppendOnlyStorageRead_Content-fragmented-large-content-row-AO-column-AO-ZSTD-and-uncompressed-boundaries-up-to-3MB-no-SIGSEGV-not-counted
+server-core-array-INT32-boundary-build-subscript-slice-assignment; int4range-int4multirange-boundary-matrix; 272640-encoding-conversion-inputs; JSONPath-text-5001-date-time-interval-18000-datetime-numeric-format-20000-all-followup42-no-crash
+server-core-pg_partition_tree-and-ancestors-and-root-unprivileged-1001-level-range-partition-chain-correct-results-followup42-cleanup-no-SIGSEGV
+server-core-clang-static-analyzer-arrayfuncs-array_userfuncs-numeric-cdbpath-cdbmutate-cdbsubselect-arraybitmap-false-positive-numeric-float4_numeric-and-round_var-false-positives-SQL-boundary-probe-no-crash
+server-core-clang-varlena-text_position_next_internal-skiptablemask-uninitialized-warning-not-real-when-needle-length-exceeds-haystack-loop-skipped-text-slice-position-boundaries-no-crash
+server-core-clang-spgdoinsert-PageSetLSN-null-warning-contradicts-offnumParent-initialized-invalid-and-parent-buffer-guard-point-spgist-null-inserts-and-index-scans-no-crash; spgscan-analyzer-no-warnings
+server-core-spgist-text_ops-20000-long-common-prefix-keys-up-to-1500-byte-actual-bitmap-index-scan-delete-vacuum-reindex-followup42-no-crash; spgtextproc-clang-analyzer-no-warnings
+server-core-toast-dropped-composite-trigger-release-build-unpriv-gp_role-utility-update-stores-invalid-jsonb-zero-container-header-20-jsonb-ops-and-two-GIN-indexes-catchable-errors-or-success-followup42-release-server-alive-no-SIGSEGV-not-counted
+server-core-formatting-numeric-to_char-200-calls-NaN-Infinity-4k-digit-values-4k-format-masks-locale-tokens-Roman-numerals-multibyte-quoted-literals-145-success-55-catchable-errors-followup42-no-crash
+server-core-tsearch-ts_headline-360-empty-stopword-punctuation-phrase-prefix-negated-query-cases-jsonb-highlightall-maxfragments-maxwords-int32max-empty-input-fallback-no-crash-followup42
+server-core-rangetypes_gist-range-multirange-split-classes-30000-empty-unbounded-equal-bound-flags-sparse-giST-forced-scans-delete-vacuum-reindex-followup42-no-crash
+server-core-rangetypes_spgist-range-empty-only-root-15000-duplicates-then-30000-empty-unbounded-equal-bound-flag-mixed-values-forced-bitmap-scans-overlap-contains-element-contained-by-adjacent-before-after-delete-update-vacuum-reindex-no-crash-followup42
+server-core-rangetypes_spgist-generic-date-timestamp-numeric-18000-ranges-empty-unbounded-infinities-nan-boundflags-adjacency-before-after-forced-index-scans-delete-update-vacuum-reindex-no-crash-followup42
+server-core-tsrank-ts_rank-ts_rank_cd-1024-query-vector-normalization-combinations-weighted-positions-1-2-2047-prefix-phrase-distance-16383-2047-lexemes-64-duplicate-prefix-operands-no-crash-followup42
+server-core-partition-pruning-empty-partitioned-subtree-defaults-null-keys-force-generic-plan-static-and-dynamic-pruning-enabled-disabled-delete-update-no-crash-followup42
+server-core-matrix_add-pivot_accum-core-arrays-int2-int4-multidimensional-different-lowerbounds-10000-pivot-rows-null-duplicate-missing-label-empty-input-no-crash-followup42
+server-core-gp_percentile_cont-interval-two-row-ordered-window-prior-signal11-repro-now-null-state-guarded-both-results-null-followup42-prior-fix-verified-not-new
+server-core-gp_percentile_cont-interval-window-total_rows-peer_count-int64-min-max-overflow-cases-followup42-no-crash
+server-core-AOCS-drop-3-alternating-columns-add-2-update-delete-12000-original-4000-appended-zstd-vacuum-full-analyze-final-scan-no-SIGSEGV-followup42
+server-core-fireRIRrules-4000-nested-LIMIT-views-final-SELECT-backend-signal9-Killed-postmaster-recovers-SIGKILL-cause-unconfirmed-not-SIGSEGV-not-counted
+server-core-pgoutput-pending-concurrent-partition-detach-empty-ancestors-source-candidate-unverified-on-normal-QD-WAL-path-not-counted
+server-core-ruleutils-has_dangerous_join_using-set_using_names-left-deep-4000-using-full-join-pg_get_viewdef-success;depth8000-stack-depth-error-during-create-view-no-SIGSEGV
+server-core-statistics-mcv_get_match_bitmap-alternating-AND-OR-depth-1000-and-3000-postgres-planner-EXPLAIN-depth4500-parser-memory-exhausted-followup42-no-SIGSEGV
+server-core-tsearch-LexizeExec-thesaurus-fallback-recursion-1000-and-3000-complete-5000-statement-timeout-60s-followup42-after-restart-no-SIGSEGV-not-counted
+server-core-regex-regcomp-removecaptures-freesubre-nested-noncapturing-groups-300-800-1500-5000-success-10000-too-complex-followup42-no-SIGSEGV
+server-core-COPY-random-distribution-no-QD-fields-8KiB-text-and-CSV-assertion-abort-SIGABRT-in-cassert-build-nonassert-crash-unverified-not-counted
+server-core-AssignWriterGangFirst-InventorySliceTree-markbit_dep_children-nested-correlated-subquery-slices-7-at-depth5-502-at-depth500-runaway-cleaner-high-VMEM-SIGABRT-not-SIGSEGV
+server-core-ExecSupportsBackwardScan-through-plpgsql-RETURN-QUERY-nested-LIMIT-depth100-and500-success-depth1000-OOM-SIGKILL-not-SIGSEGV
+server-core-GEQO-merge_clump-unreachable-geqo-settings-defunct-in-Cloudberry-build-100-relation-EXPLAIN-no-path
+server-core-complex-pg_cpow_n-INT_MIN-power-base1-returns-1-base2-underflow-no-recursive-crash
+server-core-ExecSquelchNode-nested-LIMIT-views-depth1200-returns-row-and42-depth4000-backend-SIGKILL-after-2m-no-SIGSEGV-not-counted
+server-core-COPY-BINARY-3-column-framing-field-count-length-flags-extension-truncation-bitflip-1000-random-1429-cases-followup42-no-crash
+server-core-optimizer-recurse_pushdown_safe-recurse_push_qual-left-deep-UNION-ALL-2500-success-10000-stack-depth-error-followup42-no-SIGSEGV
+server-core-optimizer-setop-pushdown-left-deep-UNION-ALL-20000-max-stack-6MB-no-SIGSEGV; nodeRead-pg_get_viewdef-left-deep-expression-depth20000-created-at-7MB-deparse-at-2MB-stack-depth-error-followup42-no-SIGSEGV
+server-core-optimizer-create_bitmap_subplan-nested-boolean-depth40-40-independent-random-indexed-columns-EXPLAIN-Postgres-planner-only-shallow-bitmap-tree-deeper-clauses-rechecked-filter-no-SIGSEGV-followup42
+server-core-geo_ops-text-input-point-box-lseg-line-path-polygon-circle-6475-malformed-boundary-and-seeded-random-strings-catchable-errors-or-success-followup42-no-SIGSEGV
+server-core-network_text_input-inet-cidr-macaddr-macaddr8-2348-malformed-boundary-and-seeded-random-strings-catchable-errors-or-success-followup42-no-SIGSEGV
+server-core-tsearch-tsvector-tsquery-to_tsquery-plainto_tsquery-phraseto_tsquery-websearch_to_tsquery-10626-malformed-boundary-and-seeded-random-inputs-catchable-errors-or-success-followup42-no-SIGSEGV
+server-core-regex-SQL-operators-regexp_match-regexp_replace-regexp_split_to_table-6460-calls-1615-malformed-boundary-and-seeded-random-patterns-catchable-errors-or-success-followup42-no-SIGSEGV
+server-core-COPY-CSV-FROM-STDIN-distributed-table-1729-individual-malformed-empty-delimiter-quoted-random-boundary-records-script-final42-QD-no-SIGSEGV-log
+server-core-ExecSetTupleBound-security-barrier-view-chain-1200-planner-flattens-to-one-base-scan-does-not-reach-deep-recursion-not-counted
+server-core-reduce_outer_joins_pass2-nested-left-joins-1000-EXPLAIN-segment-terminated-signal9-no-signal11-backtrace-unresolved-not-counted-post-query-health42
+server-core-logical-decoding-ReorderBufferTXN-subtransactions-flat-under-toplevel-serialize-cleanup-truncate-only-one-level-recursion-candidate-rejected
+server-core-xml-xpath-deep-union-terms-1000-to-16000-build-without-libxml-unsupported-feature-not-SQL-reachable-not-counted
+server-core-TransactionIdDidAbort-pg_subtrans-overflowed-subxid-cache-pg_xact_status-12000-nested-savepoint-releases-read-in-progress-followup42-no-SIGSEGV; depth100000-rejected-by-default-lock-table-before-recursion
+server-core-ExecSupportsMarkRestore-nested-partition-depth20-forced-merge-join-planner-flattens-to-leaf-no-deep-AppendPath-unreached
+server-core-dependency-find_expr_references_walker-CREATE-VIEW-nested-CASE-depth-150-to-1500-success-depth-2000-to-5000-parser-memory-exhausted-followup42-no-SIGSEGV-not-counted
+server-core-ri-trigger-cascade-depth-1000-on-update-cascade-unavailable-cloudberry-warns-FK-not-enforced-update-root-only-followup42-not-sql-reachable
+server-core-ruleutils-get_rule_groupingset-nested-GROUPING-SETS-depth1000-1200-1500-CREATE-VIEW-pg_get_viewdef-flattened-to-GROUP-BY-GROUPING-SETS-empty-45-bytes-followup42-not-deep-deparser
+server-core-binary-recv-pg_snapshot-inet-cidr-bit-varbit-macaddr-macaddr8-uuid-tid-json-pg_lsn-xid-xid8-money-4741-valid-truncated-bitflip-random-protocol-cases-no-SIGSEGV; XML-disabled-build-excluded
+server-core-domains-domain_recv-nested-domain-chain-domainBaseType-flattened-by-getBaseTypeAndTypmod-iterative-no-recursive-chain-candidate-rejected
+server-core-complex_type-input-5000-deterministic-malformed-special-float-Unicode-space-cases-arithmetic-matrix-dotproduct-array-boundaries-followup42-no-SIGSEGV
+server-core-proisstrict-false-PG_GETARG-null-scan-448-catalog-entries-4-candidates-only-byval-OID-or-int64-no-unguarded-pointer
+server-core-tsquery-binary-recv-1010-handcrafted-and-random-prefix-trees-11110-readonly-consumer-calls-including-negative-and-large-phrase-distances-no-SIGSEGV
+server-core-tsvector-binary-recv-300-values-4200-readonly-consumer-calls-leading-zero-position-duplicate-lexemes-unsorted-input-lexemes-no-SIGSEGV; upstream-tsvector_delete-fix-already-present
+server-core-deadlock-DeadLockCheckRecurse-and-FindLockCycleRecurse-recursion-bounded-by-MaxBackends
+server-core-storage-file-fd-walkdir-only-server-managed-datadir-callers-not-SQL-path
+server-core-geqo-print_plan_recursive-callsite-under-NOT_USED-not-SQL-reachable
+server-core-cdbsreh-gp_read_error_log-serialized-tuple-header-server-generated-no-SQL-only-malformed-header-path
+server-core-toast-dropped-composite-coordinator-alternatives-BEFORE-UPDATE-composite-function-and-INSERT-SELECT-complete-without-segfault
+server-core-Memoize-lateral-cache-eviction-rescan-work_mem-64kB-10100-rows-9990-hits-110-misses-68-evictions-no-crash-utility-mode
+server-core-int2vector-oidvector-binary-recv-valid-truncations-bitflips-deterministic-random-as-pg_read_all_data-output-functions-followup42-coordinator-start-time-unchanged-segments-0-1-no-SIGSEGV

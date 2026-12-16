@@ -1,0 +1,21 @@
+ array_length | width_bucket | width_bucket | width_bucket | width_bucket 
+--------------+--------------+--------------+--------------+--------------
+         1500 |            1 |          750 |         1500 |         1500
+(1 row)
+
+ width_bucket | width_bucket | width_bucket | width_bucket 
+--------------+--------------+--------------+--------------
+            3 |            3 |            3 |            3
+(1 row)
+
+ width_bucket 
+--------------
+            0
+(1 row)
+
+DO
+ ?column? 
+----------
+       42
+(1 row)
+

@@ -1,0 +1,20 @@
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+INSERT 0 100
+CREATE FUNCTION
+CREATE TRIGGER
+UPDATE 100
+ copied_rows | values_match 
+-------------+--------------
+         100 | t
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+

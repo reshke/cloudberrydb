@@ -1,0 +1,14 @@
+psql:audit/sql-segfault-probes-20261216/copyfrom-boundary-probe.sql:2: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause -- Using column named 'v' as the Apache Cloudberry data distribution key for this table.
+HINT:  The 'DISTRIBUTED BY' clause determines the distribution of data. Make sure column(s) chosen are the optimal data distribution key to minimize skew.
+CREATE TABLE
+COPY 26
+ count |   sum   |  max   
+-------+---------+--------
+    26 | 1572842 | 131073
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+

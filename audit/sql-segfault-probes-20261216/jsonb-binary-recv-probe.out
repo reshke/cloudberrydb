@@ -1,0 +1,11 @@
+Connection: local Cloudberry coordinator 127.0.0.1:59200, database postgres,
+role reshke. Binary bind parameters exercised jsonb_recv and jsonb parsing.
+
+Input matrix: valid nested JSON, every truncated prefix, every single-bit
+mutation, nested arrays and objects at depths 0 through 2,048, and 1,200
+deterministic short malformed byte strings.
+
+cases=1779 accepted=43 ordinary_errors=1736 connection_ok=1 control=42
+
+No backend crash was observed; the connection remained usable and the final
+`SELECT 42` succeeded.

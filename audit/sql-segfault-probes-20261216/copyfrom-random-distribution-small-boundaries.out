@@ -1,0 +1,17 @@
+\set ON_ERROR_STOP on
+SELECT 42 AS before_copy;
+ before_copy 
+-------------
+          42
+(1 row)
+
+CREATE TEMP TABLE copyfrom_random_small_boundary(v text) DISTRIBUTED RANDOMLY;
+CREATE TABLE
+\copy copyfrom_random_small_boundary FROM '/tmp/cb-copy-ascii-sizes.csv' WITH (FORMAT csv)
+psql:audit/sql-segfault-probes-20261216/copyfrom-random-distribution-small-boundaries.sql:4: FATAL:  Unexpected internal error (assert.c:46)
+DETAIL:  ("*output_ptr == '\0'", File: "copyfromparse.c", Line: 2232)
+CONTEXT:  COPY copyfrom_random_small_boundary, line 11: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..."
+psql:audit/sql-segfault-probes-20261216/copyfrom-random-distribution-small-boundaries.sql:4: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+psql:audit/sql-segfault-probes-20261216/copyfrom-random-distribution-small-boundaries.sql:4: error: connection to server was lost

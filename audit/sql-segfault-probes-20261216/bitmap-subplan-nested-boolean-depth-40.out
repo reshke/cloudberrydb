@@ -1,0 +1,68 @@
+SET
+SET
+SET
+SET
+SET
+SELECT 100000
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+                                                                                                                                                                                                                                                                                                                                                               QUERY PLAN                                                                                                                                                                                                                                                                                                                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate
+   ->  Gather Motion 2:1  (slice1; segments: 2)
+         ->  Partial Aggregate
+               ->  Bitmap Heap Scan on bm_nested
+                     Recheck Cond: ((c0 < 500) OR (c1 < 500))
+                     Filter: ((c0 < 500) OR ((c1 < 500) AND ((c2 < 500) OR ((c3 < 500) AND ((c4 < 500) OR ((c5 < 500) AND ((c6 < 500) OR ((c7 < 500) AND ((c8 < 500) OR ((c9 < 500) AND ((c10 < 500) OR ((c11 < 500) AND ((c12 < 500) OR ((c13 < 500) AND ((c14 < 500) OR ((c15 < 500) AND ((c16 < 500) OR ((c17 < 500) AND ((c18 < 500) OR ((c19 < 500) AND ((c20 < 500) OR ((c21 < 500) AND ((c22 < 500) OR ((c23 < 500) AND ((c24 < 500) OR ((c25 < 500) AND ((c26 < 500) OR ((c27 < 500) AND ((c28 < 500) OR ((c29 < 500) AND ((c30 < 500) OR ((c31 < 500) AND ((c32 < 500) OR ((c33 < 500) AND ((c34 < 500) OR ((c35 < 500) AND ((c36 < 500) OR ((c37 < 500) AND ((c38 < 500) OR (c39 < 500))))))))))))))))))))))))))))))))))))))))
+                     ->  BitmapOr
+                           ->  Bitmap Index Scan on bm_nested_c0_idx
+                                 Index Cond: (c0 < 500)
+                           ->  Bitmap Index Scan on bm_nested_c1_idx
+                                 Index Cond: (c1 < 500)
+ Optimizer: Postgres query optimizer
+(12 rows)
+
+ ?column? 
+----------
+       42
+(1 row)
+

@@ -1,0 +1,70 @@
+CREATE SCHEMA
+CREATE TABLE
+INSERT 0 40000
+CREATE INDEX
+CREATE INDEX
+SET
+SET
+                                  QUERY PLAN                                   
+-------------------------------------------------------------------------------
+ Finalize Aggregate
+   ->  Gather Motion 1:1  (slice1; segments: 1)
+         ->  Partial Aggregate
+               ->  Bitmap Heap Scan on points
+                     Recheck Cond: (p <@ '(1000,1000),(-1000,-1000)'::box)
+                     ->  Bitmap Index Scan on points_kd_spgist
+                           Index Cond: (p <@ '(1000,1000),(-1000,-1000)'::box)
+ Optimizer: Postgres query optimizer
+(8 rows)
+
+ count 
+-------
+ 32869
+(1 row)
+
+DROP INDEX
+                                  QUERY PLAN                                   
+-------------------------------------------------------------------------------
+ Finalize Aggregate
+   ->  Gather Motion 1:1  (slice1; segments: 1)
+         ->  Partial Aggregate
+               ->  Bitmap Heap Scan on points
+                     Recheck Cond: (p <@ '(1000,1000),(-1000,-1000)'::box)
+                     ->  Bitmap Index Scan on points_quad_spgist
+                           Index Cond: (p <@ '(1000,1000),(-1000,-1000)'::box)
+ Optimizer: Postgres query optimizer
+(8 rows)
+
+ count 
+-------
+ 32869
+(1 row)
+
+CREATE INDEX
+                             QUERY PLAN                             
+--------------------------------------------------------------------
+ Limit
+   ->  Gather Motion 1:1  (slice1; segments: 1)
+         Merge Key: ((p <-> '(0,0)'::point))
+         ->  Limit
+               ->  Index Only Scan using points_kd_spgist on points
+                     Index Cond: (p IS NOT NULL)
+                     Order By: (p <-> '(0,0)'::point)
+ Optimizer: Postgres query optimizer
+(8 rows)
+
+ count 
+-------
+   100
+(1 row)
+
+DELETE 13333
+VACUUM
+REINDEX
+ ?column? 
+----------
+       42
+(1 row)
+
+psql:audit/sql-segfault-probes-20261216/spgist-point-skew.sql:47: NOTICE:  drop cascades to table spgist_core_probe_20261216.points
+DROP SCHEMA

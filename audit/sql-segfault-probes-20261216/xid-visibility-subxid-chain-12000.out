@@ -1,0 +1,6 @@
+ top_xid 
+---------
+   98125
+(1 row)
+
+psql:audit/sql-segfault-probes-20261216/xid-visibility-subxid-chain-12000.sql:12007: ERROR:  canceling statement due to user request

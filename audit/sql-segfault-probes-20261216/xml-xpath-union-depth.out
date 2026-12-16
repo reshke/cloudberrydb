@@ -1,0 +1,35 @@
+SET
+                                                                                                             version                                                                                                             
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:50 (with assert checking)
+(1 row)
+
+psql:audit/sql-segfault-probes-20261216/xml-xpath-union-depth.sql:4: ERROR:  unsupported XML feature
+LINE 1: ...rdinality(xpath(repeat('/r/a | ', 999) || '/r/a', '<r><a>x</...
+                                                             ^
+DETAIL:  This functionality requires the server to be built with libxml support.
+psql:audit/sql-segfault-probes-20261216/xml-xpath-union-depth.sql:5: ERROR:  unsupported XML feature
+LINE 1: ...dinality(xpath(repeat('/r/a | ', 1999) || '/r/a', '<r><a>x</...
+                                                             ^
+DETAIL:  This functionality requires the server to be built with libxml support.
+psql:audit/sql-segfault-probes-20261216/xml-xpath-union-depth.sql:6: ERROR:  unsupported XML feature
+LINE 1: ...dinality(xpath(repeat('/r/a | ', 3999) || '/r/a', '<r><a>x</...
+                                                             ^
+DETAIL:  This functionality requires the server to be built with libxml support.
+psql:audit/sql-segfault-probes-20261216/xml-xpath-union-depth.sql:7: ERROR:  unsupported XML feature
+LINE 1: ...dinality(xpath(repeat('/r/a | ', 7999) || '/r/a', '<r><a>x</...
+                                                             ^
+DETAIL:  This functionality requires the server to be built with libxml support.
+psql:audit/sql-segfault-probes-20261216/xml-xpath-union-depth.sql:8: ERROR:  unsupported XML feature
+LINE 1: ...inality(xpath(repeat('/r/a | ', 11999) || '/r/a', '<r><a>x</...
+                                                             ^
+DETAIL:  This functionality requires the server to be built with libxml support.
+psql:audit/sql-segfault-probes-20261216/xml-xpath-union-depth.sql:9: ERROR:  unsupported XML feature
+LINE 1: ...inality(xpath(repeat('/r/a | ', 15999) || '/r/a', '<r><a>x</...
+                                                             ^
+DETAIL:  This functionality requires the server to be built with libxml support.
+ ?column? 
+----------
+       42
+(1 row)
+

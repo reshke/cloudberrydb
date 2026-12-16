@@ -1,0 +1,8 @@
+2026-12-16 19:19:06.383    MSK [2474126] LOG:  starting PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+2026-12-16 19:19:06.383    MSK [2474126] LOG:  listening on IPv4 address "127.0.0.1", port 59798
+2026-12-16 19:19:06.385    MSK [2474126] LOG:  listening on Unix socket "/tmp/.s.PGSQL.59798"
+2026-12-16 19:19:06.387    MSK [2474129] LOG:  database system was shut down at 2026-12-16 19:19:06 MSK
+2026-12-16 19:19:06.388    MSK [2474129] LOG:  latest completed transaction id is 925 and next transaction id is 926
+2026-12-16 19:19:06.390    MSK [2474126] LOG:  PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)
+2026-12-16 19:19:06.390    MSK [2474126] LOG:  database system is ready to accept connections
+2026-12-16 19:19:06.390    MSK [2474126]         DETAIL:  PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)

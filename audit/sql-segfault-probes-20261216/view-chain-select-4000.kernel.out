@@ -1,0 +1,3 @@
+2026-12-16 12:57:35.133938 MSK,,,p2126628,th167276800,,,,0,,,seg-1,,,,,"LOG","00000","server process (PID 2150670) was terminated by signal 9: Killed","Failed process was running: SELECT count(*) FROM audit_viewselect_20261216.v_4000;",,,,,,0,,"postmaster.c",4278,
+[Wed Dec 16 12:57:29 2026] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=/,mems_allowed=0,global_oom,task_memcg=/user.slice/user-76026.slice/user@76026.service,task=postgres,pid=2150670,uid=76026
+[Wed Dec 16 12:57:29 2026] Out of memory: Killed process 2150670 (postgres) total-vm:4398028kB, anon-rss:3937468kB, file-rss:956kB, shmem-rss:55236kB, UID:76026 pgtables:8104kB, oom_score_adj:0

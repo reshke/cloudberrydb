@@ -1,0 +1,13 @@
+SET
+SET
+DO
+ attempted_datetime_input_calls 
+--------------------------------
+                          18000
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+

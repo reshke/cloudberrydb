@@ -1,0 +1,13 @@
+SET
+SET
+DO
+ attempted_format_calls 
+------------------------
+                  20000
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+

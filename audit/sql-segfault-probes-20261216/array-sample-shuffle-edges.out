@@ -1,0 +1,16 @@
+SET
+DO
+psql:audit/sql-segfault-probes-20261216/array-sample-shuffle-edges.sql:41: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause -- Using column named 'id' as the Apache Cloudberry data distribution key for this table.
+HINT:  The 'DISTRIBUTED BY' clause determines the distribution of data. Make sure column(s) chosen are the optimal data distribution key to minimize skew.
+CREATE TABLE
+INSERT 0 1
+ array_dims | cardinality 
+------------+-------------
+ [1:128]    |          17
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+

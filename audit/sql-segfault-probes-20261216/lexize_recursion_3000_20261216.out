@@ -1,0 +1,20 @@
+psql:audit/sql-segfault-probes-20261216/lexize_recursion_3000_20261216.sql:2: NOTICE:  text search configuration "public.lexize_recursion_3000_20261216_cfg" does not exist, skipping
+DROP TEXT SEARCH CONFIGURATION
+psql:audit/sql-segfault-probes-20261216/lexize_recursion_3000_20261216.sql:3: NOTICE:  text search dictionary "public.lexize_recursion_3000_20261216_dict" does not exist, skipping
+DROP TEXT SEARCH DICTIONARY
+CREATE TEXT SEARCH DICTIONARY
+CREATE TEXT SEARCH CONFIGURATION
+ALTER TEXT SEARCH CONFIGURATION
+SET
+ ?column? 
+----------
+ t
+(1 row)
+
+DROP TEXT SEARCH CONFIGURATION
+DROP TEXT SEARCH DICTIONARY
+ ?column? 
+----------
+       42
+(1 row)
+

@@ -1,0 +1,90 @@
+psql:audit/sql-segfault-probes-20261216/range-spgist-subtype-extremes.sql:14: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 6000
+CREATE INDEX
+psql:audit/sql-segfault-probes-20261216/range-spgist-subtype-extremes.sql:30: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 6000
+CREATE INDEX
+psql:audit/sql-segfault-probes-20261216/range-spgist-subtype-extremes.sql:47: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 6000
+CREATE INDEX
+SET
+SET
+                                    QUERY PLAN                                     
+-----------------------------------------------------------------------------------
+ Finalize Aggregate
+   ->  Gather Motion 1:1  (slice1; segments: 1)
+         ->  Partial Aggregate
+               ->  Bitmap Heap Scan on date_spg
+                     Recheck Cond: (r && '[2001-01-01,2001-06-02)'::daterange)
+                     ->  Bitmap Index Scan on date_spg_idx
+                           Index Cond: (r && '[2001-01-01,2001-06-02)'::daterange)
+ Optimizer: Postgres query optimizer
+(8 rows)
+
+ count 
+-------
+  1775
+(1 row)
+
+ count 
+-------
+    10
+(1 row)
+
+                                           QUERY PLAN                                            
+-------------------------------------------------------------------------------------------------
+ Finalize Aggregate
+   ->  Gather Motion 1:1  (slice1; segments: 1)
+         ->  Partial Aggregate
+               ->  Bitmap Heap Scan on timestamp_spg
+                     Recheck Cond: (r @> '2001-01-01 00:00:00'::timestamp without time zone)
+                     ->  Bitmap Index Scan on timestamp_spg_idx
+                           Index Cond: (r @> '2001-01-01 00:00:00'::timestamp without time zone)
+ Optimizer: Postgres query optimizer
+(8 rows)
+
+ count 
+-------
+  1802
+(1 row)
+
+ count 
+-------
+  1282
+(1 row)
+
+                            QUERY PLAN                             
+-------------------------------------------------------------------
+ Finalize Aggregate
+   ->  Gather Motion 1:1  (slice1; segments: 1)
+         ->  Partial Aggregate
+               ->  Bitmap Heap Scan on numeric_spg
+                     Recheck Cond: (r && '[-10,10]'::numrange)
+                     ->  Bitmap Index Scan on numeric_spg_idx
+                           Index Cond: (r && '[-10,10]'::numrange)
+ Optimizer: Postgres query optimizer
+(8 rows)
+
+ count 
+-------
+  2276
+(1 row)
+
+ count 
+-------
+  1800
+(1 row)
+
+DELETE 666
+UPDATE 461
+VACUUM
+VACUUM
+VACUUM
+REINDEX
+REINDEX
+REINDEX
+ ?column? 
+----------
+       42
+(1 row)
+

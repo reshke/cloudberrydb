@@ -1,0 +1,10 @@
+psql:/home/reshke/cloudberry/.worktrees/sql-segfault-search-next-30/audit/sql-segfault-probes-20261216/multixact-valid-members-setup.sql:1: NOTICE:  schema "mx_valid_members_probe" does not exist, skipping
+DROP SCHEMA
+psql:/home/reshke/cloudberry/.worktrees/sql-segfault-search-next-30/audit/sql-segfault-probes-20261216/multixact-valid-members-setup.sql:2: NOTICE:  role "mx_valid_members_reader" does not exist, skipping
+DROP ROLE
+CREATE ROLE
+CREATE SCHEMA
+CREATE TABLE
+INSERT 0 1
+GRANT
+GRANT

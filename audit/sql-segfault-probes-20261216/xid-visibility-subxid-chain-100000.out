@@ -1,0 +1,7 @@
+ top_xid 
+---------
+     930
+(1 row)
+
+psql:audit/sql-segfault-probes-20261216/xid-visibility-subxid-chain-100000.sql:100005: ERROR:  out of shared memory
+HINT:  You might need to increase max_locks_per_transaction.

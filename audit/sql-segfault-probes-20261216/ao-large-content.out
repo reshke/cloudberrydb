@@ -1,0 +1,48 @@
+CREATE SCHEMA
+CREATE TABLE
+INSERT 0 8
+   id    | octet_length |               md5                
+---------+--------------+----------------------------------
+   32767 |        32767 | a879f161ef42321ce1ea11996bf2bde5
+   32768 |        32768 | 1b7507b848d1352902033fb55b8f0cc4
+   32769 |        32769 | 5724f27f0a493182457b5e03308a75bc
+   65535 |        65535 | e0361a746f5a715ca74b2b3d9a34da7e
+   65536 |        65536 | 60c465e99399c4c818a56e556c9dc606
+   65537 |        65537 | 14353c9439b10097fe5c66412aed0163
+ 1048576 |      1048576 | 3784de23efab7a2074c9ec66901e39e5
+ 3000000 |      3000000 | a60809a0702319b61fd4252bc57e4292
+(8 rows)
+
+ count |   sum   
+-------+---------
+     8 | 4343488
+(1 row)
+
+CREATE TABLE
+INSERT 0 8
+   id    | octet_length |               md5                
+---------+--------------+----------------------------------
+   32767 |        32767 | a879f161ef42321ce1ea11996bf2bde5
+   32768 |        32768 | 1b7507b848d1352902033fb55b8f0cc4
+   32769 |        32769 | 5724f27f0a493182457b5e03308a75bc
+   65535 |        65535 | e0361a746f5a715ca74b2b3d9a34da7e
+   65536 |        65536 | 60c465e99399c4c818a56e556c9dc606
+   65537 |        65537 | 14353c9439b10097fe5c66412aed0163
+ 1048576 |      1048576 | 3784de23efab7a2074c9ec66901e39e5
+ 3000000 |      3000000 | a60809a0702319b61fd4252bc57e4292
+(8 rows)
+
+ count |   sum   
+-------+---------
+     8 | 4343488
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+
+psql:audit/sql-segfault-probes-20261216/ao-large-content.sql:32: NOTICE:  drop cascades to 2 other objects
+DETAIL:  drop cascades to table ao_large_20261216.t
+drop cascades to table ao_large_20261216.c
+DROP SCHEMA

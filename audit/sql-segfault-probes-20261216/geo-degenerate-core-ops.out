@@ -1,0 +1,25 @@
+ pairs | intersections | intersecting | distance_result 
+-------+---------------+--------------+-----------------
+    25 |            21 |           21 | t
+(1 row)
+
+ pairs | intersections | intersecting | distance_result 
+-------+---------------+--------------+-----------------
+    36 |             8 |            8 | t
+(1 row)
+
+ pairs | overlaps | distance_result 
+-------+----------+-----------------
+    25 |       10 | t
+(1 row)
+
+ pairs | overlaps | contains | distance_result 
+-------+----------+----------+-----------------
+    36 |       24 |       14 | t
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+

@@ -50,6 +50,18 @@ explaining the outer view. A 1,000-view chain completed planning and produced
 and the probe transaction rolled back. No SIGSEGV or backtrace was recorded.
 This is a resource kill/inconclusive probe, not a finding.
 
+A separate 4,000-view chain using `LIMIT 100` without `ORDER BY` was created
+successfully as an unprivileged role. Re-running the final `SELECT` with direct
+postmaster logging showed the backend was killed by signal 9 while executing
+`SELECT * FROM v4000`; the postmaster completed recovery and logged that it
+was ready again. The cause of SIGKILL is not established (OOM cannot be
+confirmed), and no signal 11 was recorded. This is not counted as a SIGSEGV.
+Reproduction, client output, and server log:
+[`firerir-nested-limit-views-4000.sql`](firerir-nested-limit-views-4000.sql),
+[`firerir-nested-limit-views-4000.out`](firerir-nested-limit-views-4000.out),
+and
+[`firerir-nested-limit-views-4000.server.log`](firerir-nested-limit-views-4000.server.log).
+
 Also reviewed `markbit_dep_children()`, which recursively walks the dispatcher
 slice dependency graph. A short nested aggregate-view chain executed with eight
 dependent slices. A 50-level chain failed before dispatch because the segment
@@ -70,6 +82,32 @@ lookup. A 1,000-view chain with `LIMIT 1000000` at each level retained 1,002
 postmaster recovered and the transactional DDL rolled back. No SIGSEGV or
 backtrace was recorded, so this is a resource kill/inconclusive probe, not a
 finding.
+
+## CDB dispatcher cleanup with deeply nested savepoints
+
+`CdbResourceOwnerWalker()` recursively visits a `ResourceOwner` tree without
+a stack-depth check, and distributed query cleanup invokes it on abort. Ran a
+distributed `SELECT count(*) FROM gp_dist_random('pg_class')` inside
+transactions with 2,000, 40,000, and 80,000 nested `SAVEPOINT s` commands,
+then rolled each transaction back. Each distributed query returned 19,123;
+the 80,000-savepoint case completed without a backend crash, and coordinator
+and segment health checks succeeded afterward. This path is not a confirmed
+finding.
+
+Retried the same sequence with 100,000 savepoints in one libpq
+multi-statement request to remove per-command client round trips. It completed
+in 767 seconds; the final `SELECT 42` succeeded, and a separate distributed
+segment query also returned successfully. No crash was observed.
+
+## Catalog dependency walker on deep view trees
+
+`find_expr_references_walker()` has no local stack-depth check. `CREATE TEMP
+VIEW` with a left-deep arithmetic expression completed at depths 10,000,
+15,000, and 20,000 with `max_stack_depth` raised to 6MB/7MB; depth 40,000
+returned the ordinary stack-depth error before view creation. A view with
+1,500 nested `RTE_SUBQUERY`s also completed at the default limit. At 3,000
+levels the parser returned `memory exhausted` before view creation. No crash
+was observed; this is not counted as a finding.
 
 ## JSONPath text parser
 
@@ -180,6 +218,16 @@ levels the query parsed and planned. At 5,000 levels it returned
 reachable, and the log showed no new backend termination, signal 11, or
 `PANIC`. This is not a crash finding. Source review also shows
 `flatten_grouping_sets()` calls `check_stack_depth()` before recursing.
+
+Also reviewed `get_rule_groupingset()` in `ruleutils.c`, which recursively
+deparses grouping-set nodes. Created views containing 1,000, 1,200, and 1,500
+nested `GROUPING SETS` wrappers and called `pg_get_viewdef()` as an unprivileged
+role. Each deparsed definition was only 45 bytes; the stored query had been
+flattened to `GROUP BY GROUPING SETS (())` during parse transformation. Thus the
+SQL input does not reach deep recursion in the deparser. The session returned
+`42`; this candidate is not counted. Probe and output:
+[`groupingset-deparse-depth.sql`](groupingset-deparse-depth.sql) and
+[`groupingset-deparse-depth.out`](groupingset-deparse-depth.out).
 
 ## Binary `int4[]` receive path
 
@@ -351,3 +399,1061 @@ and role were dropped and verified absent; the coordinator postmaster start
 time was unchanged, and the corresponding log interval contained no signal
 11 or `PANIC`. The bounded probe found no crash. Reproducer:
 [`partition-tree-depth.sql`](partition-tree-depth.sql).
+
+## CASE expression collation walker
+
+Reviewed the unguarded recursive `assign_collations_walker()` path in
+`src/backend/parser/parse_collate.c` using nested text-valued `CASE` expressions.
+A chain of 1,000 `CASE WHEN true THEN <previous> ELSE 'y' END` expressions
+returned `x`; depths 2,000 and 4,000 stopped with the parser's ordinary
+`memory exhausted` error near `WHEN`. `SELECT 42` succeeded after each probe.
+No `SIGSEGV` or `PANIC` was observed. This is a negative probe, not a finding.
+
+## Deep partition UPDATE translation
+
+Reviewed `adjust_appendrel_attrs_multilevel()` with the existing
+1,000-level partition subtree, using:
+
+```sql
+SET optimizer=off;
+SET statement_timeout='60s';
+EXPLAIN (COSTS OFF)
+UPDATE sqlseg_rentrig_10000_20261216.p8340
+SET k = k + 1 WHERE k = 0 RETURNING k;
+```
+
+The coordinator backend was terminated by `SIGKILL` after about 11 minutes
+while planning. The postmaster recovered; the log contains no `SIGSEGV` or
+backtrace. This is an inconclusive resource-kill probe, not a finding, and is
+excluded from the target count. `SET statement_timeout` and `EXPLAIN` were sent
+in one `psql -c` query message, so the timeout setting did not govern that
+`EXPLAIN` statement.
+
+## Degenerate polygon operators
+
+Exercised core polygon operators on one-point, two-point, repeated-point, and
+`NaN`/`Infinity` polygon literals, including `poly_overlap`, `poly_contain`,
+`poly_distance`, `poly_contain_pt`, and `poly_center`. All accepted inputs
+returned values, and the same session returned `42` afterward. `area(polygon)`
+was also tried but is not a defined function; that ordinary lookup error is not
+part of the probe result. No `SIGSEGV` or `PANIC` was observed. This is a
+negative probe, not a finding.
+
+## Minimal path operators
+
+Exercised SQL-callable `path_length`, `path_inter`, and `path_distance` on
+closed and open one-point paths, repeated points, and two paths sharing an
+endpoint. Calls returned ordinary values (`0`, `false`, or `NULL` as
+appropriate), and the session returned `42` afterward. `path_area`,
+`path_isclosed`, and `path_isopen` are not registered SQL functions in this
+build, so their C implementations are not reachable by direct SQL. No
+`SIGSEGV` or `PANIC` was observed. This is a negative probe, not a finding.
+
+## Nested domain cast path review
+
+Reviewed the existing 2,000-level domain-chain candidate. The earlier probe
+created the nested domains but did not cast a value to the deepest domain.
+Source inspection shows the likely deep paths are iterative: `getBaseTypeAndTypmod()`
+walks `pg_type.typbasetype` in a loop, and `load_domaintype_info()` walks the
+domain ancestry in a loop while collecting constraints. `findoprnd`-style
+recursive execution is not involved in this case. This invalidates the
+suspected unbounded C recursion; no crash candidate was confirmed.
+
+## `tsvector` text input and duplicate-lexeme merge
+
+Ran [`tsvector-text-input.sql`](tsvector-text-input.sql), which submitted
+10,000 generated text inputs to `pg_input_is_valid(..., 'tsvector')`. It
+accepted 9,000 and rejected 1,000 through ordinary input validation; the same
+session then returned `42`. This includes quoted and escaped lexemes,
+position-list boundaries, control characters, empty input, and malformed
+positions. No crash was observed.
+
+The parser's `uniqueentry()` path also merges 1,000 duplicate lexemes with
+overlapping position lists. It returned one `same` lexeme with the 256
+distinct positions allowed by the type, and `SELECT 42` succeeded afterward.
+No `SIGSEGV` or `PANIC` was observed; these are negative probes, not findings.
+
+## Degenerate line, segment, box, and circle operators
+
+Ran [`geo-degenerate-core-ops.sql`](geo-degenerate-core-ops.sql) over pairs of
+zero-length segments, intersecting/parallel/degenerate lines, point-sized and
+infinite/NaN boxes, and zero/tiny/infinite/NaN circles. The 25 line pairs, 36
+segment pairs, 25 box pairs, and 36 circle pairs all returned ordinary values;
+the session then returned `42`. No crash was observed. A negative-radius
+circle was rejected by the input routine and was excluded from the matrix.
+
+## GiST box index build and maintenance
+
+Built a GiST index over 10,000 boxes including point-sized, infinite, and NaN
+boxes. Forced index scans for overlap/containment predicates, deleted 588
+rows, vacuumed, reindexed, repeated an indexed scan, and then ran `SELECT 42`.
+All steps returned normally. No `SIGSEGV` or `PANIC` was observed; this is a
+negative probe, not a finding. Reproducer: [`gist-box-index.sql`](gist-box-index.sql).
+
+## Binary date/time boundary paths
+
+Submitted exact binary boundary values for `date`, `time`, `timetz`,
+`timestamp`, and `timestamptz` through libpq, then exercised textual output,
+calendar extraction, date truncation, timezone conversion, and formatting. The
+probe covered timestamp sentinels and `MIN_TIMESTAMP`/`END_TIMESTAMP` edges,
+invalid and endpoint dates/times, and invalid/extreme `timetz` offsets. There
+were 141 successful results and 202 ordinary range or timezone errors; the
+connection remained usable and `SELECT 42` succeeded. No crash was observed.
+Reproducer: [`datetime-binary-edge-probe.c`](datetime-binary-edge-probe.c).
+
+## Toasted expanded-record conversion
+
+Ran [`expanded-record-toasted-field.sql`](expanded-record-toasted-field.sql)
+with a dropped physical column, an externally toasted field, a PL/pgSQL row
+variable, and `to_jsonb(record)`. The function returned the expected `true`,
+and the backend returned `42` afterward. The normal Cloudberry build showed no
+crash. This does not substitute for an ASan run of the separate upstream trace;
+it is only a negative SQL crash probe here.
+
+## BRIN minmax-multi numeric serialization and maintenance
+
+Built a `numeric_minmax_multi_ops` BRIN index over 50,000 values including
+NaN, infinities, and large positive/negative magnitudes, then forced bitmap
+range scans. Added 5,000 more rows, ran `brin_summarize_new_values`, deleted
+and updated rows, vacuumed, reindexed, and repeated the scan. The default
+`values_per_range` setting was used because this Cloudberry build does not
+accept that reloption explicitly. Every command completed and `SELECT 42`
+returned. No crash was observed; this is a negative probe, not a finding.
+Reproducer: [`brin-minmax-multi-numeric.sql`](brin-minmax-multi-numeric.sql).
+
+## Heap tuple copy from a TOASTed row trigger
+
+Ran [`toast-trigger-heap-copy.sql`](toast-trigger-heap-copy.sql) directly on
+the local segment in utility mode because QE-side PL/pgSQL triggers cannot run
+non-SELECT statements. The test used two tables with dropped physical columns,
+100 externally toasted rows, and an AFTER UPDATE trigger that inserted the
+updated row into a second table and converted `NEW` to JSONB. All 100 rows
+matched; `SELECT 42` succeeded. No crash was observed. This is a negative
+probe, not a finding.
+
+## GiST network index build and scan
+
+Built a GiST `inet_ops` index over 30,000 IPv4/IPv6 values with mask lengths
+from `/0` through `/32` and `/128`, including family boundaries, all-zero/all-
+one addresses, and IPv6 loopback. Forced indexed subnetwork, overlap,
+ordering, and equality scans, vacuumed, deleted and updated rows, reindexed,
+and scanned again. The included-column equality scan returned the expected
+rows; the session returned `42`. No crash was observed. This is a negative
+probe, not a finding. Reproducer: [`gist-inet-index.sql`](gist-inet-index.sql).
+
+## Toasting a dropped-column composite inside an UPDATE trigger
+
+Reproduced an adjacent core crash candidate using
+[`toasted-dropped-composite-trigger.sql`](toasted-dropped-composite-trigger.sql)
+on the local Cloudberry 3.0.0-devel PG16.9 assert build. The test creates a
+row with a dropped physical column and a large `EXTERNAL`-storage text value,
+passes that composite row through PL/pgSQL from an `AFTER UPDATE` trigger, then
+inserts both the toasted field and `to_jsonb(row)` into another table. The
+`UPDATE` aborts the segment backend at the assertion
+`VARATT_EXTERNAL_IS_COMPRESSED(toast_pointer)` in `toast_save_datum()`;
+the log stack passes through `toast_tuple_externalize()`,
+`heap_toast_insert_or_update()`, and `heap_insert()`. The same failure
+reproduced as a non-superuser (`rolsuper = false`) connected directly to the
+segment with `gp_role=utility` in the startup options. The client received
+`FATAL`, the segment postmaster recovered, and both the coordinator and
+segment subsequently returned `42`.
+
+The upstream PostgreSQL 20 ASan run of the corresponding workload reported a
+31-byte heap-buffer-overflow read in `heap_fill_tuple()` immediately past a
+20,144-byte allocation; the captured log is
+[`postgres20-toasted-composite-asan.log`](postgres20-toasted-composite-asan.log).
+Cloudberry's assert build emitted `SIGABRT`, not `SIGSEGV`. Replayed the SQL
+as an unprivileged `gp_role=utility` session on a separate Cloudberry 16.9
+release build (`3.0.0-devel+dev.9205.g0f2e42ba6de`), whose heap and TOAST
+sources match this search branch. The update completed but wrote a JSONB value
+with an invalid zero container header. A sweep of 20 JSONB operators,
+serializers, and both GIN opclasses returned catchable errors or completed;
+the session reached `42`, and the server log has no signal 11, `PANIC`, or
+process termination. This confirms data corruption in this direct utility
+mode repro, but not a SQL-reachable segfault, so it remains outside the
+30-SIGSEGV count. The direct-segment endpoint requirement also remains
+relevant to production reachability. Captured assert-build client output and
+server stack are in
+[`toasted-dropped-composite-trigger-unpriv.out`](toasted-dropped-composite-trigger-unpriv.out)
+and
+[`toasted-dropped-composite-trigger-server.log`](toasted-dropped-composite-trigger-server.log).
+Tried the same test as a temporary non-superuser through the coordinator.
+That normal dispatched path stopped before toast processing because the QE
+trigger could not read the temporary source relation; the role was then
+dropped. See
+[`toasted-dropped-composite-trigger-coordinator-unpriv.out`](toasted-dropped-composite-trigger-coordinator-unpriv.out).
+This does not establish an ordinary coordinator-client repro for the data
+corruption; the test remains an uncounted direct-segment candidate.
+Also tried permanent distributed tables owned by a non-superuser so the QE
+could read the trigger's source row. The nested PL/pgSQL `INSERT` was rejected
+before toast processing with `function cannot execute on a QE slice because it
+issues a non-SELECT statement`. The test schema and role were removed. The
+captured result is
+[`toasted-dropped-composite-trigger-distributed-unpriv.out`](toasted-dropped-composite-trigger-distributed-unpriv.out).
+
+Follow-up attempts used only coordinator-dispatched statements on permanent
+distributed tables: a `BEFORE UPDATE` trigger copied `NEW` to a `%ROWTYPE`
+variable and stored `to_jsonb(row)` back into the updated tuple; direct
+`UPDATE ... SET whole = to_jsonb(row)` and an SQL wrapper taking the composite
+as an argument were tried; and a top-level `INSERT ... SELECT` stored both the
+large text field and the serialized composite in another distributed table.
+All three paths completed as the non-superuser, returned the expected roughly
+20 KB values, and the coordinator and segment log showed no SIGSEGV or PANIC.
+A trigger SPI `SELECT` from a separate distributed source relation failed
+cleanly with the QE relation-access error before reaching TOAST. Each test was
+rolled back, the test role/schema are absent, and a subsequent `SELECT 42`
+succeeded. The assert failure/data corruption therefore remains limited to
+the direct-segment utility path tested earlier; this is not counted as an
+ordinary coordinator SQL crash.
+
+## `array_agg(anyarray)` partial-state combination
+
+Ran [`array-agg-array-combine.sql`](array-agg-array-combine.sql) over 4,000
+two-dimensional arrays with lower bounds `[0:1][5:7]`, alternating populated
+and all-NULL element bitmaps. `EXPLAIN` confirmed the
+`Streaming Partial HashAggregate` → `Gather Motion` → `Finalize HashAggregate`
+path, exercising serialization/deserialization and state combination. The
+final array had dimensions `[1:4000][0:1][5:7]` and 24,000 elements; grouped
+partial aggregates returned 32 groups totaling 24,000 elements. Mismatched
+dimensionality and empty input arrays raised their expected catchable errors,
+and the session returned `42`. No crash was observed; this is a negative
+probe, not a finding.
+
+## Variable-bit operators at signed-integer boundaries
+
+Ran [`varbit-operator-edge-probe.sql`](varbit-operator-edge-probe.sql) over
+bit strings of every length from 0 to 96. It exercised both shifts at
+`INT32_MIN`/`INT32_MAX` and byte boundaries, substring and overlay with
+extreme starts and lengths, `get_bit`/`set_bit` at and outside the valid
+range, and all 9,409 pairs of generated strings through `position()`. The
+DO block completed and `SELECT 42` succeeded. Invalid ranges were caught as
+ordinary SQL errors; no crash was observed.
+
+## Ordered-set aggregate percentile arrays and hypothetical rows
+
+Ran [`ordered-set-aggregate-edge-probe.sql`](ordered-set-aggregate-edge-probe.sql)
+over 20,000 rows containing NULL, infinities, NaN, duplicate text values, and
+distinct sort keys. `percentile_disc` preserved a 2-D fraction array's
+`[0:1][2:3]` bounds and NULL entry; `percentile_cont` preserved `[0:2]` bounds.
+`mode`, `rank`, `percent_rank`, and `cume_dist` with a hypothetical row all
+returned. Empty fraction arrays returned an empty result array, and invalid or
+NaN fractions raised catchable range errors. The follow-up `SELECT 42`
+succeeded; no crash was observed.
+
+## `date_bin` timestamp and interval boundaries
+
+Ran [`date-bin-boundary-probe.sql`](date-bin-boundary-probe.sql) over finite
+timestamp endpoints and infinities, extreme positive/negative day fields,
+subsecond intervals, zero/negative strides, and a month-containing stride.
+Expected range and feature errors were caught. Four `timestamptz` samples
+around Sydney's DST transitions binned successfully. `SELECT 42` succeeded;
+no crash was observed.
+
+## `width_bucket(anyelement, anyarray)` variable-width bounds
+
+Ran [`width-bucket-array-variable-probe.sql`](width-bucket-array-variable-probe.sql)
+against the local assert build. The probe passed 1,500 text thresholds of
+2,053 bytes each through the variable-width comparison path, including the
+first, middle, last, and above-all buckets. It also checked a non-default
+array lower bound, duplicate thresholds, numeric and float infinities/NaNs,
+an empty array, and catchable NULL/multidimensional-array errors. The query
+completed and the same session returned `42`; no crash was observed.
+
+## Malformed binary composite input
+
+Ran [`record-binary-recv-probe.c`](record-binary-recv-probe.c) against the
+local coordinator using binary bind parameters to a temporary composite type
+with `int4`, `text`, `int4[]`, and `bytea` fields. The harness sent a valid
+record, every truncated prefix, every single-bit mutation, field-count and
+field-length boundary mutations, and 1,000 deterministic short random
+payloads through `record_recv`. It accepted 289 values and rejected 1,516
+with ordinary SQL errors. The caller stayed connected and its final
+`SELECT 42` succeeded; no crash was observed. Details are in
+[`record-binary-recv-probe.out`](record-binary-recv-probe.out).
+
+## Binary JSONB receive and nested parser limits
+
+Ran [`jsonb-binary-recv-probe.c`](jsonb-binary-recv-probe.c) using binary
+parameters on the local coordinator. It sent valid nested JSON, every
+truncated prefix, every single-bit mutation, nested arrays and objects at
+depths through 2,048, and 1,200 deterministic malformed byte strings through
+`jsonb_recv`. Of 1,779 calls, 43 succeeded and 1,736 returned ordinary SQL
+errors; the same session returned `42` afterward. No crash was observed.
+Captured counts are in
+[`jsonb-binary-recv-probe.out`](jsonb-binary-recv-probe.out).
+
+## XML parser and XPath input boundaries
+
+Ran [`xml-parser-xpath-probe.sql`](xml-parser-xpath-probe.sql) on the local
+coordinator. It exercised well-formed and malformed XML, document nesting
+through 4,096 levels, XML namespaces/entities/encoding boundaries, XPath
+syntax and result operations, and a bounded 256-KiB text node with a 64-KiB
+attribute. Per-input errors were caught; the block completed and the same
+session returned `42`. No crash was observed. Output:
+[`xml-parser-xpath-probe.out`](xml-parser-xpath-probe.out).
+
+## Parallel B-tree ScalarArrayOpExpr reachability
+
+Retried the earlier parallel-index candidate directly on the utility segment
+with `enable_parallel=on`, four requested workers, and zero parallel costs.
+`EXPLAIN ANALYZE` still selected a serial `Index Scan` (no PostgreSQL `Gather`
+or `Parallel Index Scan`) over 500,000 rows, then returned `42`. This confirms
+that the utility endpoint does not reach the parallel worker path; it is not a
+negative test of that path and is not counted as a finding. Captured plan:
+[`parallel-btree-scalar-array-utility.out`](parallel-btree-scalar-array-utility.out).
+
+## Partitioned-table row-trigger enable/disable recursion
+
+`EnableDisableTrigger()` recursively visits partition children for row
+triggers and has no local `check_stack_depth()`. Created a 2,000-level nested
+range-partition chain as its owner, created a row trigger on the root, and ran
+`ALTER TABLE p0 DISABLE TRIGGER row_clone`. The command cloned and disabled all
+2,001 trigger rows; the session then returned `42`, and the test schema and
+role were dropped. No crash was observed. The complete bounded probe is
+[`enable-disable-trigger-depth-2000.sql`](enable-disable-trigger-depth-2000.sql)
+and its output is
+[`enable-disable-trigger-depth-2000.out`](enable-disable-trigger-depth-2000.out).
+
+A 10,000-level setup was attempted separately but canceled after about ten
+minutes while creating partition `p7261`; the trigger operation was never
+reached. Its files are retained as an incomplete probe. This does not confirm
+a crash and is not counted as a finding; deeper recursion remains unverified.
+
+## ORCA grouped-window `maxSortGroupRef_walker()` recursion
+
+Source review found that `maxSortGroupRef_walker()` recursively traverses
+grouping expressions without a local `check_stack_depth()`. A grouped-window
+query (`SELECT count(*) OVER () ... GROUP BY ...`) reached the ORCA
+grouped-window transformation with left-deep arithmetic group expressions.
+Depths 1,000, 1,500, and 2,500 completed. With `max_stack_depth` raised to
+6MB, depth 10,000 completed; depth 20,000 returned the ordinary
+`stack depth limit exceeded` error at both 6MB and 7MB. The 5,000-depth query
+at the default 2MB limit also returned that error. Follow-up coordinator and
+segment queries succeeded. No SIGSEGV was observed; this is not counted as a
+finding.
+
+## Append-only large-content reader recursion
+
+Reviewed `AppendOnlyStorageRead_Content()`, which recursively calls itself
+while copying fragmented large AO content. Ran
+[`ao-large-content.sql`](ao-large-content.sql) against row and column AO tables
+with uncompressed payload lengths around block boundaries and up to 3 MB.
+Ran [`ao-compressed-large-content.sql`](ao-compressed-large-content.sql) with
+Zstandard compression and the same sizes. All rows round-tripped with matching
+lengths and hashes; both scripts reached `SELECT 42` and dropped their schemas.
+No crash was observed. The recursive call only processes a small content
+fragment, so this is not counted as a finding. Outputs:
+[`ao-large-content.out`](ao-large-content.out) and
+[`ao-compressed-large-content.out`](ao-compressed-large-content.out).
+
+## Array, range, conversion and parser boundary probes
+
+Ran the remaining bounded SQL probes on the coordinator. Array construction,
+subscripting, slicing and assignment at `INT_MIN`/`INT_MAX` bounds completed;
+the range/multirange boundary matrix, including empty and infinite bounds,
+completed; and 272,640 encoding conversion inputs returned normally or raised
+catchable errors. The text parsers also completed 5,001 JSONPath inputs, 18,000
+date/time/interval casts and 20,000 datetime/numeric formatting calls. Every
+script reached its final `SELECT 42`; no crash was observed. Captured outputs:
+[`array-int32-boundary.out`](array-int32-boundary.out),
+[`range-multirange-boundary.out`](range-multirange-boundary.out),
+[`conversion-edge-matrix.out`](conversion-edge-matrix.out),
+[`jsonpath-text-parser-fuzz.out`](jsonpath-text-parser-fuzz.out),
+[`datetime-input-fuzz.out`](datetime-input-fuzz.out), and
+[`datetime-number-format-fuzz.out`](datetime-number-format-fuzz.out).
+
+## Partition catalog tree functions at depth 1,000
+
+As an unprivileged schema owner, created a 1,001-relation nested range
+partition chain and called `pg_partition_tree()`, `pg_partition_ancestors()`
+and `pg_partition_root()` on its endpoints. The functions returned the
+expected 1,001-relation counts and root; the session then returned `42` and
+dropped the temporary schema and role. No crash was observed. Output:
+[`partition-tree-depth.out`](partition-tree-depth.out).
+
+## Array and numeric static-analyzer candidates
+
+Ran Clang Static Analyzer on `arrayfuncs.c`, `array_userfuncs.c`, `numeric.c`,
+`cdbpath.c`, `cdbmutate.c` and `cdbsubselect.c`. The reported array bitmap path
+requires `newhasnulls` to be true while `newarray->dataoffset` is zero, contrary
+to the assignment immediately before the branch. The numeric warnings require
+an invalid parse of a finite `float4` formatting result or an out-of-range
+`round_var()` digit index; the relevant bounds make both paths unreachable.
+Exercised numeric `round()`/`trunc()` with scale limits and numeric variance /
+standard-deviation aggregates over zero, finite extremes, NaN and infinities;
+all returned normally and the session reached `42`. No crash candidate was
+confirmed. Probe: [`numeric-round-aggregate-edges.sql`](numeric-round-aggregate-edges.sql).
+
+Clang also flagged `text_position_next_internal()` reading an uninitialized
+Boyer–Moore skip-table mask. The mask is initialized whenever the needle can
+enter that branch (`haystack_len >= needle_len > 1`); a longer needle makes the
+search loop empty before the mask is read. Exercised `position`, `replace`,
+`split_part`, `left`, `right`, `substring` and `overlay` with multibyte and
+8-KiB inputs plus `INT_MIN`/`INT_MAX` positions and lengths. The session
+returned `42`; no crash was observed. Probe:
+[`text-position-slice-boundaries.sql`](text-position-slice-boundaries.sql).
+
+## SP-GiST point index paths
+
+Built `quad_point_ops` and `kd_point_ops` indexes over 40,000 point rows with
+many duplicates, nulls, collinear values and coordinates up to `1e300`. Forced
+the PostgreSQL planner and verified bitmap scans through each opclass, then a
+KNN index-only scan through `kd_point_ops`. Delete, vacuum, reindex and cleanup
+completed; the session returned `42`. No crash was observed. Clang's
+`spgdoinsert.c` null-page warning was inconsistent with the code's initialized
+`offnumParent`/`parent.buffer` guard and did not reproduce with indexed NULLs.
+Probe and plan: [`spgist-point-skew.sql`](spgist-point-skew.sql) and
+[`spgist-point-skew.out`](spgist-point-skew.out).
+
+Also built a SP-GiST `text_ops` index over 20,000 long strings with 32- to
+1,500-byte shared prefixes, searched the index by ranges, then deleted rows,
+vacuumed and reindexed. The forced plan used `Bitmap Index Scan` and the session
+returned `42`; no crash was observed. Clang reported no warnings in
+`spgtextproc.c`. Probe: [`spgist-text-long-prefix.sql`](spgist-text-long-prefix.sql)
+and [`spgist-text-long-prefix.out`](spgist-text-long-prefix.out).
+
+## BRIN minmax-multi over boundary values
+
+Ran [`brin-minmax-multi-edge-types.sql`](brin-minmax-multi-edge-types.sql)
+against the local assert-build cluster. Built BRIN `minmax_multi` indexes for
+15 supported types: float4/float8, date/timestamp/timestamptz, time/timetz,
+interval, inet, macaddr/macaddr8, uuid, numeric, oid, and pg_lsn. Each column
+had 2,400 values with NaN/infinities where supported, date/time infinities,
+both address families, and values distributed across small page ranges. The
+probe ran ordered scans, predicates, `VACUUM`, and `REINDEX`; it finished with
+`SELECT 42`. No SQL-reachable crash was observed. This is a negative probe.
+
+## COPY FROM CSV read-buffer boundaries
+
+Generated 26 valid CSV rows with payload sizes around 32 KiB, 64 KiB, and
+128 KiB, including quotes, delimiters, backslashes, CR, and LF inside fields.
+Loaded them with `COPY FROM` into a temporary text table. All rows loaded and
+the measured payload total matched the generator; `SELECT 42` succeeded. No
+SQL-reachable crash was observed. Reproduce by running
+[`copyfrom-boundary-probe.py`](copyfrom-boundary-probe.py) followed by
+[`copyfrom-boundary-probe.sql`](copyfrom-boundary-probe.sql); the generator's
+CSV file is temporary and is removed after the run.
+
+## Numeric `to_char` long-format paths
+
+Ran [`numeric-to-char-format-edges.sql`](numeric-to-char-format-edges.sql)
+against the local assert-build cluster. It made 200 calls across zero,
+negative values, tiny and large numerics, NaN/infinities, 4,096-digit values,
+4,096-character digit masks, repeated locale tokens, Roman numerals, and
+multibyte quoted literals. 145 formats returned normally and 55 raised
+catchable format/value errors; the following `SELECT 42` succeeded. No
+SQL-reachable crash was observed. This is a negative probe.
+
+## `ts_headline` word-list and fragment boundaries
+
+Ran [`ts-headline-boundary-matrix.sql`](ts-headline-boundary-matrix.sql) on
+the assert-build cluster. The matrix exercised 360 combinations of empty,
+punctuation-only, stopword-only, HTML-like, single-word, repeated-word, and
+phrase-containing text with empty, plain, phrase, prefix, negated, and
+boolean `tsquery` values. It covered default selection, `HighlightAll`,
+`MaxFragments`, and the largest accepted `MaxWords` value. The JSONB headline
+path and empty-input fragment fallback also returned normally. The session
+completed; no SQL-reachable crash was observed. This is a negative probe.
+
+## GiST range and multirange split classes
+
+Built GiST indexes over 30,000 `int4range` values and corresponding sparse
+`int4multirange` values. Inputs included empty ranges, empty multiranges,
+unbounded endpoints, equal bounds, all four bound-flag combinations, and
+disjoint multiranges. Forced index scans for overlap and containment, then
+deleted rows, vacuumed, and reindexed both indexes. The scans used the expected
+GiST indexes and the session finished with `SELECT 42`; no SQL-reachable crash
+was observed. Probe: [`range-gist-split-classes.sql`](range-gist-split-classes.sql).
+
+## SP-GiST range empty and bound classes
+
+Created an SP-GiST index over 15,000 duplicate empty ranges first, then
+inserted 30,000 additional values spanning empty, unbounded, equal-bound, and
+all four inclusivity combinations. This exercises the empty-only root path,
+later non-empty insertion, and mixed range splits. With the PostgreSQL planner
+and sequential scans disabled, `EXPLAIN` confirmed SP-GiST bitmap index scans
+for overlap, contains-element, contained-by, adjacent, before, and after.
+Delete, update, vacuum, and reindex completed, followed by `SELECT 42`. No
+SQL-reachable crash was observed. Probe:
+[`range-spgist-empty-and-bound-classes.sql`](range-spgist-empty-and-bound-classes.sql).
+
+Also built SP-GiST indexes for 6,000 values each of `daterange`, `tsrange`,
+and `numrange`, including subtype infinities, unbounded and empty ranges,
+duplicate bounds, inclusivity variants, and numeric NaN. PostgreSQL planner
+plans confirmed bitmap index scans for overlap and element containment. The
+probe also exercised adjacency and before searches, then delete, update,
+vacuum, and reindex. It finished with `SELECT 42`; no crash was observed.
+Probe: [`range-spgist-subtype-extremes.sql`](range-spgist-subtype-extremes.sql).
+
+## Text-search ranking document representation
+
+Ran 1,024 `ts_rank`/`ts_rank_cd` combinations over empty and positionless
+vectors, weighted vectors with positions 1/2/2047, and a 2,047-lexeme vector.
+Queries included empty, boolean, negated, prefix, phrase, and distance-16,383
+forms; all 32 normalization masks and custom weights were covered. Also ranked
+a 2,047-lexeme vector against a 64-way duplicate prefix query. Every call
+returned, and the session reached `SELECT 42`; no crash was observed. Probe:
+[`tsrank-docrep-position-edges.sql`](tsrank-docrep-position-edges.sql).
+
+## Partition pruning with empty subpartition branches
+
+Built a nested range/list partition tree with default partitions and a
+partitioned child that deliberately has no leaves. Inserted rows into every
+reachable branch, including NULL and default cases. A forced generic prepared
+plan removed six subplans for an absent key; queries with pruning enabled and
+disabled returned the same count. A join-driven dynamic partition selector,
+delete, update, and final scan also completed. The session reached
+`SELECT 42`; no SQL-reachable crash was observed. Probe:
+[`partition-pruning-empty-branches.sql`](partition-pruning-empty-branches.sql).
+
+## Core matrix and pivot aggregates
+
+Exercised `sum()` over `int2[]`/`int4[]` values, including two-dimensional
+arrays with different lower bounds, then called the matrix transition
+function directly with non-default lower bounds and an empty array. Ran
+`pivot_sum` over 10,000 rows and checked duplicate/NULL labels plus a missing
+label. Results were returned with the expected shapes and the session reached
+`SELECT 42`; no crash was observed. Probe:
+[`matrix-and-pivot-aggregate-edges.sql`](matrix-and-pivot-aggregate-edges.sql).
+
+## AOCS drop/add-column compaction path
+
+Created a compressed AOCS table with 12,000 rows, deleted and updated rows,
+dropped three alternating columns, added two columns, inserted 4,000 new rows,
+then updated/deleted again and ran `VACUUM FULL` plus `ANALYZE`. The final
+aggregate scan returned 10,909 rows and the session reached `SELECT 42`; no
+crash was observed. The probe dropped its temporary schema. Script:
+[`aocs-drop-add-column-compaction.sql`](aocs-drop-add-column-compaction.sql).
+
+## Verification of prior interval-percentile crash fix
+
+Replayed the exact two-row `gp_percentile_cont(interval)` window query from
+the previous crash log. It returned two NULL rows and the session reached
+`SELECT 42`; the old NULL-state interpolation crash did not recur on this
+branch. This verifies a prior fix and is not counted as a new finding. Probe:
+[`gp-percentile-cont-interval-prior-crash.sql`](gp-percentile-cont-interval-prior-crash.sql).
+
+Also exercised `gp_percentile_cont(interval)` with `total_rows` and
+`peer_count` at both signed 64-bit extremes. Both window queries returned
+without a crash and the session reached `SELECT 42`. Probe:
+[`gp-percentile-window-count-boundaries.sql`](gp-percentile-window-count-boundaries.sql).
+
+## Deep ordinary-view rewrite through `gp_dump_query_oids`
+
+Confirmed `gp_dump_query_oids(text)` has `PUBLIC EXECUTE` by checking it under
+a temporary NOLOGIN role. A 1,000-view chain and a 4,000-view chain both
+expanded through this function and returned dependency lists (lengths 6,040
+and 24,040); no SIGSEGV occurred. A separate direct `SELECT count(*)` over a
+4,000-view chain caused a global OOM kill: the kernel killed the backend at
+about 3.9 GiB RSS with SIGKILL, and the postmaster reinitialized. This is
+resource exhaustion, not a confirmed memory-safety crash, so it is excluded
+from the SQL-segfault count. The test schema and role were removed after
+recovery. Probe files:
+[`gp-dump-query-oids-view-chain-1000.sql`](gp-dump-query-oids-view-chain-1000.sql),
+[`gp-dump-query-oids-view-chain-4000.sql`](gp-dump-query-oids-view-chain-4000.sql),
+[`view-chain-select-4000.sql`](view-chain-select-4000.sql),
+[`view-chain-select-4000.kernel.out`](view-chain-select-4000.kernel.out).
+
+An 8,000-level materialized-view chain did not exercise recursive expansion:
+the result remained the empty dependency object, so it is not evidence about
+deep rewrite behavior. Its setup and output are retained for audit only.
+
+## Recursive `LOCK TABLE` over nested views
+
+`LockViewRecurse()` in `src/backend/commands/lockcmds.c` has no explicit stack
+depth check. Created ordinary view chains of 1,000, 4,000, and 10,000 levels,
+granted a temporary NOLOGIN role `SELECT` on the views, and ran
+`LOCK TABLE <top_view> IN ACCESS SHARE MODE` in a transaction. Each lock,
+commit, and follow-up `SELECT 42` succeeded; no signal or server recovery was
+observed. The probe did not reproduce a SQL-reachable SIGSEGV. Scripts and
+outputs: [`lock-view-chain-1000.sql`](lock-view-chain-1000.sql),
+[`lock-view-chain-4000.sql`](lock-view-chain-4000.sql),
+[`lock-view-chain-10000.sql`](lock-view-chain-10000.sql).
+
+## `pgoutput` with a partition pending concurrent detach
+
+Compared `src/backend/replication/pgoutput/pgoutput.c` with PostgreSQL commit
+`00e61be2ff8`. Cloudberry still tests `relispartition` before calling
+`get_partition_ancestors()` and passes the result to `llast_oid()`. PostgreSQL
+changed this because a canceled `DETACH PARTITION ... CONCURRENTLY` leaves the
+partition flag set while `get_partition_ancestors()` returns an empty list.
+The upstream reproducer uses `pgoutput`, a `FOR ALL TABLES` publication, and a
+change to the pending partition. I did not establish that ordinary coordinator
+SQL in Cloudberry can deliver this relation's local WAL to `pgoutput`; no SQL
+crash was reproduced, so this is not counted as a finding. I temporarily
+changed the isolated cluster's `wal_level` to `logical` while checking the
+prerequisites, then restored `replica`; the cluster answered `SELECT 42` after
+restart.
+
+## Recursive MCV selectivity over nested Boolean expressions
+
+Reviewed `mcv_get_match_bitmap()` in `src/backend/statistics/mcv.c`, which
+recurses into nested AND/OR/NOT clauses without a local stack-depth check.
+Created two-column MCV statistics and ran `EXPLAIN` with alternating nested
+AND/OR predicates at depths 1,000 and 3,000 using the Postgres planner. Both
+plans completed and each script reached `SELECT 42`. At depth 4,500, parsing
+stopped with the expected `memory exhausted` error before planning; the
+temporary table was removed and the cluster returned `42`. No SIGSEGV or
+backend restart occurred. These are negative probes, not findings. Scripts
+and outputs:
+[`mcv-match-recursion-depth-1000.sql`](mcv-match-recursion-depth-1000.sql),
+[`mcv-match-recursion-depth-3000.sql`](mcv-match-recursion-depth-3000.sql),
+[`mcv-match-recursion-depth-4500.sql`](mcv-match-recursion-depth-4500.sql).
+
+## Deep JOIN USING deparse recursion
+
+Reviewed the unguarded `has_dangerous_join_using()` and `set_using_names()`
+walks in `src/backend/utils/adt/ruleutils.c`. A 4,000-join left-deep tree with
+`USING` and a bottom `FULL JOIN` was created and deparsed by `pg_get_viewdef()`;
+the result was 234,891 bytes and the session reached `SELECT 42`. At depth
+8,000, `CREATE VIEW` stopped with the ordinary `stack depth limit exceeded`
+before `pg_get_viewdef()` ran. Neither probe produced a SIGSEGV. Scripts and
+outputs:
+[`ruleutils-using-join-depth-4000.sql`](ruleutils-using-join-depth-4000.sql),
+[`ruleutils-using-join-depth-8000.sql`](ruleutils-using-join-depth-8000.sql).
+
+## Thesaurus fallback recursion in `LexizeExec()`
+
+Reviewed the recursive fallback/reprocessing paths in
+`src/backend/tsearch/ts_parse.c`. With a thesaurus rule containing repeated
+`alpha` lexemes and a final `omega`, inputs of 1,000 and 3,000 `alpha` tokens
+followed by `beta` completed and reached `SELECT 42`. At 5,000 tokens, the
+`to_tsvector()` call hit the configured 60-second `statement_timeout`; it did
+not produce a SIGSEGV. The psql script stopped on that expected error before
+its inline follow-up query. After the demo cluster was restarted, a separate
+connection returned `SELECT 42`, and the temporary dictionary/configuration
+were dropped. The coordinator log's later immediate shutdown was caused by
+administrative removal of its PID lock during cleanup, not by the SQL probe.
+This is a negative probe, not a finding. Scripts and output:
+[`lexize-recursion-1000-20261216.sql`](lexize-recursion-1000-20261216.sql),
+[`lexize_recursion_3000_20261216.sql`](lexize_recursion_3000_20261216.sql),
+[`lexize_recursion_5000_20261216.sql`](lexize_recursion_5000_20261216.sql).
+
+## Nested regex cleanup recursion
+
+Reviewed `removecaptures()` and `freesubre()` in `src/backend/regex/regcomp.c`;
+they recursively walk the parsed regex tree without their own stack check, while
+the parser checks depth in `subre()`. Boolean regex matches with nested
+noncapturing groups at depths 300, 800, 1,500, and 5,000 succeeded. Depth
+10,000 was rejected with `regular expression is too complex`, and the same
+session reached `SELECT 42`. This is a negative probe, not a finding. Scripts
+and outputs:
+[`regex-nested-groups-recursive-cleanup.sql`](regex-nested-groups-recursive-cleanup.sql),
+[`regex-nested-groups-recursive-cleanup-depth.sql`](regex-nested-groups-recursive-cleanup-depth.sql).
+
+## COPY with no QD-side fields: assertion abort, not counted as SIGSEGV
+
+An 8 KiB single-column input row to a `DISTRIBUTED RANDOMLY` table aborts the
+coordinator in both CSV and text formats on this `--enable-cassert` build. The
+server reports `copyfromparse.c:2232` for CSV and `copyfromparse.c:2014` for
+text, then records signal 6 (`Aborted`). A sweep through 1,023–8,193-byte rows
+first aborted on the 8,192-byte row. A short one-byte row passed once, but the
+source still has the same unguarded pointer decrement when no QD fields are
+parsed; the allocator-layout threshold was not isolated.
+
+The source path is concrete: `InitCopyFromDispatchSplit()` leaves
+`first_qe_processed_field` at zero for random distribution, so the QD-side
+`CopyReadAttributesCSV()` / `CopyReadAttributesText()` loop immediately stops
+without parsing any field. Both functions then unconditionally decrement
+`output_ptr` and inspect the byte before `attribute_buf.data`. The 8 KiB
+allocation makes the assertion fail. This is a SQL-reachable assertion abort
+and out-of-bounds pointer operation in an assert-enabled build; a crash in a
+non-assert build has not been demonstrated, so it is recorded separately and
+not counted toward the SIGSEGV goal. After each abort the postmaster recovered;
+a fresh connection returned `SELECT 42`.
+
+Reproduction inputs are generated by
+[`copyfrom-random-distribution-8k-generate.py`](copyfrom-random-distribution-8k-generate.py);
+the size sweep uses
+[`copyfrom-random-distribution-size-sweep.py`](copyfrom-random-distribution-size-sweep.py).
+The psql scripts and outputs are
+[`copyfrom-random-distribution-8k.sql`](copyfrom-random-distribution-8k.sql),
+[`copyfrom-random-distribution-8k.out`](copyfrom-random-distribution-8k.out),
+[`copyfrom-random-distribution-text-8k.sql`](copyfrom-random-distribution-text-8k.sql),
+and [`copyfrom-random-distribution-text-8k.out`](copyfrom-random-distribution-text-8k.out).
+The server's verbatim FATAL stack and signal records are in
+[`copyfrom-random-distribution-8k.server.log`](copyfrom-random-distribution-8k.server.log).
+
+## Cloudberry recursive slice walkers and SPI backward-scan walk
+
+Reviewed `AssignWriterGangFirst()`, `InventorySliceTree()`, and
+`markbit_dep_children()` in the distributed dispatch path. A PL/pgSQL
+`RETURN QUERY` with five nested correlated subqueries over a temporary
+distributed table produced seven slices and returned `42`. At 500 levels,
+the plan produced 502 slices but the test hit the cluster VMEM runaway guard
+at about 7.5 GiB; segment workers logged `runaway_cleaner.c:83` assertion
+failures and exited with signal 6. The coordinator and both segments recovered
+and returned `42`. This is a resource/`SIGABRT` result, not a SIGSEGV.
+
+Also reviewed `ExecSupportsBackwardScan()`, which recursively follows plan
+nodes and is called by SPI for PL/pgSQL `RETURN QUERY`. Nested `LIMIT 1 OFFSET
+0` subqueries at depths 100 and 500 returned `42`. At depth 1,000, the
+coordinator backend was killed by signal 9 while executing the function; no
+signal 11 was recorded, and the function was dropped after recovery. This is
+an OOM/resource kill, not a SIGSEGV.
+
+## GEQO `merge_clump()` candidate
+
+`merge_clump()` is recursive in `src/backend/optimizer/geqo/geqo_eval.c`, but
+the Cloudberry 3.0 test build reports the `geqo` family of settings as
+defunct and ignores them. A 100-relation `EXPLAIN` completed with
+`GEQO_DONE`; this did not exercise the GEQO code and is not a finding.
+
+## Complex-power `INT_MIN` candidate
+
+Reviewed `pg_cpow_n()` in `src/backend/utils/adt/complex_type.c`. The SQL
+`power(complex(2.0, 0.0), complex(-2147483648.0, 0.0))` returned the ordinary
+floating-point underflow error. With a base of `1.0`, it returned `1 - 0i`
+and the same backend returned `42`, demonstrating that this build did not
+enter the suspected unbounded recursion for `INT_MIN`. Not a SIGSEGV finding.
+
+## Executor squelching of deeply nested `LIMIT` plans
+
+Reviewed `ExecSquelchNode()`, which recursively visits plan children without
+a local stack-depth check. A 1,200-view chain, with each view adding `LIMIT 1`
+over a two-row temporary table, produced 1,200 `Limit` nodes. Executing the
+outer query returned one row and drove the `LIMIT` end-of-window squelch path
+through the nested plan; the following `SELECT 42` succeeded. At 4,000
+levels, the query connection was lost after about two minutes. The coordinator
+log records the backend terminated by signal 9 while processing the query,
+then cluster recovery; a fresh connection returned `42`. No signal 11 or
+backtrace was recorded, and the 4,000-level run did not confirm that execution
+reached the squelch path. This is resource/inconclusive evidence, not a
+SIGSEGV finding.
+
+Reproducer scripts and captured outcomes:
+[`exec-squelch-deep-limits-1200.sql`](exec-squelch-deep-limits-1200.sql),
+[`exec-squelch-deep-limits-1200.out`](exec-squelch-deep-limits-1200.out),
+[`exec-squelch-deep-limits-4000.sql`](exec-squelch-deep-limits-4000.sql),
+[`exec-squelch-deep-limits-4000.out`](exec-squelch-deep-limits-4000.out), and
+[`exec-squelch-deep-limits-4000.server.log`](exec-squelch-deep-limits-4000.server.log).
+
+## Binary `COPY FROM` framing and tuple input
+
+Ran [`copyfrom-binary-fuzz.c`](copyfrom-binary-fuzz.c) against a temporary
+three-column table through SQL `COPY ... FROM STDIN BINARY`. The deterministic
+corpus included malformed field counts and lengths, header flag and extension
+boundaries, every truncated prefix and single-bit mutation of a valid stream,
+and 1,000 seeded random binary bodies. Of 1,429 COPY commands, 106 were
+accepted and 1,323 returned errors; the same connection completed `SELECT 42`.
+No crash was observed. Output: [`copyfrom-binary-fuzz.out`](copyfrom-binary-fuzz.out).
+
+## Set-operation qual-pushdown recursion
+
+Reviewed `recurse_pushdown_safe()` and `recurse_push_qual()` in
+`optimizer/path/allpaths.c`, which recursively traverse a set-operation tree
+without their own stack-depth check. A 2,500-arm left-deep `UNION ALL` under
+an outer filter returned zero rows and then `42`. At 10,000 arms the ordinary
+2 MiB stack-depth guard raised `ERROR: stack depth limit exceeded`; the same
+session then returned `42`. Neither run produced a SIGSEGV. Scripts and
+outputs: [`setop-pushdown-depth-2500.sql`](setop-pushdown-depth-2500.sql),
+[`setop-pushdown-depth-2500.out`](setop-pushdown-depth-2500.out),
+[`setop-pushdown-depth-10000.sql`](setop-pushdown-depth-10000.sql), and
+[`setop-pushdown-depth-10000.out`](setop-pushdown-depth-10000.out).
+At 20,000 arms with `max_stack_depth = 6MB`, the query also returned zero rows
+and `42`, without a crash: [`setop-pushdown-depth-20000.sql`](setop-pushdown-depth-20000.sql)
+and [`setop-pushdown-depth-20000.out`](setop-pushdown-depth-20000.out).
+
+## Deserializing a deep stored view expression
+
+Created a temporary view whose target expression is a 20,000-deep left-
+associated `a + a + ...` tree while `max_stack_depth` was 7 MiB, then lowered
+the setting to 2 MiB and called `pg_get_viewdef()`. The call returned the
+ordinary `stack depth limit exceeded` error; the same session then returned
+`42`. No SIGSEGV was observed. This does not isolate whether the guard fired
+while reading the stored node tree or during deparsing, so it is recorded as a
+negative candidate only. Probe: [`node-read-deep-view-20000.sql`](node-read-deep-view-20000.sql)
+and [`node-read-deep-view-20000.out`](node-read-deep-view-20000.out).
+
+## Nested bitmap planner recursion
+
+Reviewed `create_bitmap_subplan()` and `bitmap_subplan_mark_shared()` in
+`optimizer/plan/createplan.c`. A 40-level alternating AND/OR predicate over
+independent indexed columns was planned with the PostgreSQL optimizer and
+bitmap scans forced on. `EXPLAIN` produced a shallow bitmap tree; remaining
+clauses stayed in the heap-scan filter. The follow-up `SELECT 42` succeeded.
+No SIGSEGV was observed, and this did not demonstrate unbounded recursion in
+the plan built for this query. Probe and output:
+[`bitmap-subplan-nested-boolean-depth-40.sql`](bitmap-subplan-nested-boolean-depth-40.sql)
+and [`bitmap-subplan-nested-boolean-depth-40.out`](bitmap-subplan-nested-boolean-depth-40.out).
+
+## Built-in geometric text input fuzzing
+
+Ran 6,475 deterministic malformed and boundary strings through the built-in
+`point`, `box`, `lseg`, `line`, `path`, `polygon`, and `circle` input functions.
+The corpus covered delimiter imbalance and nesting, malformed numeric forms,
+large exponents, NaN/infinities, long comma runs, and seeded random punctuation.
+Every input either returned a catchable input error or a value; the same session
+then returned `42`. No SIGSEGV was observed. Probe and output:
+[`geometry-text-input-fuzz.sql`](geometry-text-input-fuzz.sql) and
+[`geometry-text-input-fuzz.out`](geometry-text-input-fuzz.out).
+
+## Built-in network and MAC text input fuzzing
+
+Ran 2,348 deterministic malformed and boundary strings through `inet`, `cidr`,
+`macaddr`, and `macaddr8` input. Inputs covered IPv4/IPv6 compression and masks,
+long numeric prefixes and octets, mixed delimiters, overlong hex MAC fields,
+whitespace, and seeded random punctuation. Every conversion either succeeded
+or raised a catchable error; the same session then returned `42`. No SIGSEGV
+was observed. Probe and output:
+[`network-text-input-fuzz.sql`](network-text-input-fuzz.sql) and
+[`network-text-input-fuzz.out`](network-text-input-fuzz.out).
+
+## Text-search input parser fuzzing
+
+Ran 10,626 deterministic malformed and boundary strings through direct
+`tsvector` and `tsquery` casts and the `to_tsquery`, `plainto_tsquery`,
+`phraseto_tsquery`, and `websearch_to_tsquery` parsers. The corpus included
+quoted/escaped lexemes, malformed and oversized positions, operator and weight
+syntax, nested parentheses/unary operators, long tokens, and seeded random
+text. Errors were caught per input; the session completed with `SELECT 42`.
+No SIGSEGV was observed. Probe and output:
+[`tsearch-text-input-fuzz.sql`](tsearch-text-input-fuzz.sql) and
+[`tsearch-text-input-fuzz.out`](tsearch-text-input-fuzz.out).
+
+## SQL regular-expression parser and execution fuzzing
+
+Ran 6,460 calls across `~`, `regexp_match`, `regexp_replace`, and
+`regexp_split_to_table` using 1,615 deterministic patterns. The corpus covered
+malformed delimiters and escapes, invalid ranges, capture references, nested
+operators, large quantifiers, long tokens, and seeded random metacharacters.
+Pattern errors were caught per call; the session finished with `SELECT 42`.
+No SIGSEGV was observed. Probe and output:
+[`regex-text-input-fuzz.sql`](regex-text-input-fuzz.sql) and
+[`regex-text-input-fuzz.out`](regex-text-input-fuzz.out).
+
+## Distributed CSV COPY malformed-record boundaries
+
+Ran 1,729 individual CSV `COPY FROM STDIN` inputs with malformed quoting,
+empty fields, delimiters, and seeded boundary/random records into a temporary
+distributed table. The psql script completed and its final `SELECT 42`
+succeeded; the QD log has no signal-11 termination for this run. No SIGSEGV was
+observed. Probe and captured successful-command output:
+[`copyfrom-csv-malformed-boundaries.sql`](copyfrom-csv-malformed-boundaries.sql)
+and [`copyfrom-csv-malformed-boundaries.out`](copyfrom-csv-malformed-boundaries.out).
+
+## Executor tuple-bound propagation through security-barrier views
+
+Created a 1,200-view `security_barrier` chain and ran `EXPLAIN` plus a limited
+select. The planner flattened the chain to a `Limit` over `Gather Motion` and a
+single base-table scan, so this did not exercise deep `ExecSetTupleBound`
+recursion. The probe refutes this particular route to that function; it is not
+a negative test of a deep plan. SQL and output:
+[`exec-set-tuple-bound-security-barrier-chain.sql`](exec-set-tuple-bound-security-barrier-chain.sql)
+and [`exec-set-tuple-bound-security-barrier-chain.out`](exec-set-tuple-bound-security-barrier-chain.out).
+
+## Deep nested outer-join planner recursion
+
+An `EXPLAIN` of 1,000 nested `LEFT JOIN`s using two-row `VALUES` inputs lost
+its connection when segment 1 terminated the backend with signal 9 while
+planning. The log records no signal 11 and no stack trace; the cause is
+unresolved, so this is excluded from the SIGSEGV count. The coordinator and
+segment recovered, and a subsequent `SELECT 42` succeeded. Probe and captured
+output:
+[`deep-outer-join-tree-reduce-outer-joins.sql`](deep-outer-join-tree-reduce-outer-joins.sql)
+and [`deep-outer-join-tree-reduce-outer-joins.out`](deep-outer-join-tree-reduce-outer-joins.out).
+
+## Logical-decoding subtransaction recursion
+
+Reviewed `ReorderBufferSerializeTXN()`, `ReorderBufferCleanupTXN()`, and
+`ReorderBufferTruncateTXN()` in `src/backend/replication/logical/reorderbuffer.c`.
+Although serialization recursively visits children, `ReorderBufferAssignChild()`
+always attaches known subtransactions directly to the top-level transaction and
+asserts that a child has no subtransactions of its own. Cleanup and truncation
+also assert this invariant. SQL-created savepoint depth therefore does not
+produce a deep transaction tree for these calls. A temporary `wal_level=logical`
+cluster only reached slot-creation and basic decoding smoke tests; no crash was
+observed or claimed. This candidate was rejected by the source invariant and
+was not counted.
+
+## Deep XPath union expression candidate
+
+Tried 1,000 through 16,000 repeated XPath union terms using SQL `xpath()` calls
+on the debug Cloudberry build. This build has no libxml support: every call
+returned `ERROR: unsupported XML feature`, and the same session then returned
+`42`. The candidate is not SQL-reachable in this build and was not counted.
+Probe and output: [`xml-xpath-union-depth.sql`](xml-xpath-union-depth.sql) and
+[`xml-xpath-union-depth.out`](xml-xpath-union-depth.out).
+
+## Subtransaction visibility recursion candidate
+
+Reviewed `TransactionIdDidCommit()` and `TransactionIdDidAbort()` in
+`src/backend/access/transam/transam.c`. The unprivileged SQL function
+`pg_xact_status()` reaches `TransactionIdIsInProgress()`, which can call
+`TransactionIdDidAbort()` recursively while walking `pg_subtrans` for an
+overflowed subxid cache. A 12,000-level nested-savepoint probe released the
+children, queried the deepest subxid from a second unprivileged connection, and
+received `in progress`; the reader then returned `42` with no SIGSEGV. A
+100,000-level attempt stopped at insertion with `out of shared memory` from
+the default lock table before reaching the status query. This candidate did
+not produce a crash under the default configuration and was not counted.
+Artifacts: [`xid-visibility-subxid-chain-12000.sql`](xid-visibility-subxid-chain-12000.sql),
+[`xid-visibility-subxid-chain-12000.out`](xid-visibility-subxid-chain-12000.out),
+[`xid-visibility-subxid-chain-12000-reader.out`](xid-visibility-subxid-chain-12000-reader.out),
+and [`xid-visibility-subxid-chain-100000.out`](xid-visibility-subxid-chain-100000.out).
+
+## Mark/restore recursion through a nested partition path
+
+Reviewed `ExecSupportsMarkRestore()` in `src/backend/executor/execAmi.c`,
+which recursively follows unary `AppendPath` and `ProjectionPath` nodes without
+a stack-depth check. A 20-level one-child partition hierarchy was joined using
+a forced merge join, both with and without a partition filter. The planner
+flattened both paths to the leaf table (`p_20`), so the probe did not exercise
+a deep unary `AppendPath`. The same session returned `42`; this is an
+unreached candidate, not a crash finding. Probe and output:
+[`exec-supports-markrestore-nested-partition-smoke.sql`](exec-supports-markrestore-nested-partition-smoke.sql)
+and [`exec-supports-markrestore-nested-partition-smoke.out`](exec-supports-markrestore-nested-partition-smoke.out).
+
+## Dependency walker on deeply nested CASE expressions
+
+Reviewed `find_expr_references_walker()` in `src/backend/catalog/dependency.c`,
+which recursively follows expression nodes while recording object dependencies
+for a view. `CREATE VIEW` statements with 150 through 1,500 nested `CASE`
+expressions succeeded. Depths 2,000 through 5,000 stopped in parsing with
+`ERROR: memory exhausted at or near "true"`; no SIGSEGV occurred. The backend
+remained responsive and returned `42` afterward. This path was not counted.
+Probe and output:
+[`dependency-walker-case-depth.sql`](dependency-walker-case-depth.sql),
+[`dependency-walker-case-depth.out`](dependency-walker-case-depth.out),
+[`dependency-walker-case-depth-large.sql`](dependency-walker-case-depth-large.sql),
+and [`dependency-walker-case-depth-large.out`](dependency-walker-case-depth-large.out).
+
+## Cascading foreign-key trigger chain
+
+Attempted a 1,000-table `ON UPDATE CASCADE` chain as an ordinary role to test
+recursive RI-trigger execution. Cloudberry emitted `WARNING: referential
+integrity (FOREIGN KEY) constraints are not supported in Apache Cloudberry,
+will not be enforced` for each constraint. Updating the root table affected
+only that row, and the same session returned `42`. The RI cascade path is not
+SQL-reachable in this build and was not counted.
+
+## Binary receive matrix: snapshot, network, bit strings, and scalar types
+
+Ran [`binary-recv-matrix-probe.c`](binary-recv-matrix-probe.c) against a
+temporary Cloudberry 3.0.0-devel assert build (`3a1ba4e1fd1`, PostgreSQL
+16.9). For `pg_snapshot`, `inet`, `cidr`, `bit`, `varbit`, `macaddr`,
+`macaddr8`, `uuid`, `tid`, `json`, `pg_lsn`, `xid`, `xid8`, and `money`, the
+libpq harness sent a valid seed, every truncated prefix, every single-bit
+mutation, and 256 deterministic short random payloads. Bit-string random
+lengths were capped at 8,192 bits to avoid artificial large allocations. Of
+4,741 total payloads across the 14 supported types, 743 were accepted and
+3,998 returned ordinary SQL errors. The prepared-query loop completed, its
+final `SELECT 42` succeeded, and the server log showed no new backend
+termination, signal 11, or `PANIC`.
+The tested receiver source files are unchanged between the installed build
+revision and this search branch. No SIGSEGV was observed; this is a negative
+probe, not a finding.
+
+The same harness attempted 293 `xml_recv` payloads, but all returned
+`unsupported XML feature`: this build was configured without libxml, so that
+receiver is not exercised and is excluded from the result. Per-type counts are
+in [`binary-recv-matrix-probe.out`](binary-recv-matrix-probe.out).
+Captured server log:
+[`binary-recv-matrix-probe.server.txt`](binary-recv-matrix-probe.server.txt).
+
+## Nested domain receive recursion candidate
+
+Reviewed `domain_recv()` as a possible stack-overflow path for a SQL-created
+chain of domains. `domain_state_setup()` obtains `typentry->domainBaseType`,
+which `lookup_type_cache()` fills using `getBaseTypeAndTypmod()`. That helper
+iteratively follows `typbasetype` to the ultimate non-domain type, so
+`domain_recv()` calls the underlying receiver directly rather than recursing
+once per domain level. This candidate is not reachable as a recursive receive
+chain and was rejected without a runtime probe.
+
+## Complex type input and arithmetic boundaries
+
+Ran [`complex-type-boundary-probe.sql`](complex-type-boundary-probe.sql) on
+the assert build. It tried 5,000 deterministic malformed text inputs, special
+floating-point values and Unicode-space separators, then exercised the
+complex arithmetic/transcendental functions across the boundary-value matrix
+and `dotproduct()` with ordinary, NULL-containing, empty, and non-1-based
+arrays. Expected input and arithmetic errors were caught; the script reached
+`SELECT 42`. The server log has no signal 11, backend termination, or `PANIC`.
+No SQL-reachable SIGSEGV was observed. Script, output, and server log:
+[`complex-type-boundary-probe.sql`](complex-type-boundary-probe.sql),
+[`complex-type-boundary-probe.out`](complex-type-boundary-probe.out), and
+[`complex-type-boundary-probe.server.txt`](complex-type-boundary-probe.server.txt).
+
+## Explicitly non-strict built-in C functions and NULL arguments
+
+Cross-checked the 448 `pg_proc.dat` entries explicitly marked
+`proisstrict = false` against their core C implementations. After excluding
+pseudo-type-only entry points, only four functions read an argument index
+without an explicit `PG_ARGISNULL` check: `pg_resgroup_get_status(oid)`,
+`gp_foreign_server_id(oid)`, `get_ao_distribution(regclass)`, and the final
+`int8` peer-count argument of `gp_percentile_disc_transition()`. The first
+three pass a by-value OID to catalog/relation APIs; the percentile function
+uses the unchecked argument only as an `int64`. No unguarded pointer argument
+was found in this pass, so these did not produce a memory-safety candidate.
+
+## Binary `tsquery` receive and execution
+
+Ran [`tsquery-binary-probe.c`](tsquery-binary-probe.c) against the local
+Cloudberry cluster. It sent 10 hand-built phrase queries with distances from
+`-32768` through `32767`, plus 1,000 deterministic prefix trees, through
+binary `tsquery` parameters. Each value was passed to ten read-only SQL paths:
+output/deparse, `querytree`, `numnode`, `ts_rank`, `ts_rank_cd`, vector match,
+boolean operators, `ts_rewrite()`, and `tsquery_phrase()`. All 11,110 calls
+completed, the libpq connection remained healthy, and no SQL-reachable SIGSEGV
+was observed.
+The binary receiver accepts out-of-range phrase distances; this probe did not
+find a crash in consumers exercised here. Results:
+[`tsquery-binary-probe.out`](tsquery-binary-probe.out).
+
+## Binary `tsvector` receive and consumers
+
+Ran [`tsvector-binary-probe.c`](tsvector-binary-probe.c) against the same
+cluster. It sent 300 payloads, including a leading zero position, duplicate
+lexemes, unsorted input lexemes, and position data stored in a different order
+from sorted `WordEntry`s. The values reached 14 read-only operations including
+`unnest`, `tsvector_to_array`, `ts_delete`, `ts_filter`, concatenation,
+`ts_rank`, `ts_rank_cd`, and `@@`. All 4,200 calls completed on one connection;
+no SQL-reachable SIGSEGV was observed. The branch already contains the
+upstream `tsvector_delete()` allocation fix, so this does not identify a new
+finding. Results: [`tsvector-binary-probe.out`](tsvector-binary-probe.out).
+
+## Recursive backend helper source sweep
+
+Reviewed several directly recursive backend helpers that were not covered by
+the SQL-depth probes above. `DeadLockCheckRecurse()` stops at
+`maxCurConstraints == MaxBackends`; `FindLockCycleRecurse()` terminates on
+already visited processes and its visited-process and detail arrays are sized
+to `MaxBackends`. Their recursion depth is therefore bounded by configured
+backend capacity, not by an unbounded SQL expression. `walkdir()` in
+`src/backend/storage/file/fd.c` only receives server-managed data-directory
+paths from cleanup/startup and fsync callers, not a path supplied by SQL.
+`print_plan_recursive()` is reached only from `print_plan()`, whose sole call
+site in `geqo_main.c` is under `#ifdef NOT_USED`. These paths did not yield a
+new SQL-reachable SIGSEGV candidate.
+
+Also reviewed the core `gp_read_error_log()` reader. Its on-disk tuple length
+comes from the server-owned error-log file; SQL COPY input controls row fields
+but not the serialized tuple length or CRC. A corrupted file can make the
+reader allocate based on a bad length before the CRC check, but no SQL-only
+path to forge that file header was found. This is not counted as a finding.
+
+## Memoize eviction and rescan
+
+Ran a non-superuser lateral join in a connection-local utility session with
+`work_mem = '64kB'`. The plan included a `Memoize` node and reported 9,990
+cache hits, 110 misses, 68 evictions, and no overflows while scanning 10,100
+outer rows; a following `SELECT 42` succeeded. The transaction was rolled
+back. This exercised the cache-eviction path without a crash and is not a new
+finding.
+
+## Binary `int2vector` and `oidvector` receive
+
+Extended-query protocol probes sent binary parameters declared as the built-in
+`int2vector` and `oidvector` types, then selected each value so both the
+receiver and text output function ran. For each type the probe used a valid
+one-element vector, every truncated prefix, every single-bit mutation, and
+256 deterministic short random payloads. It ran after `SET ROLE
+pg_read_all_data`, whose permissions are non-superuser; `PUBLIC` also has
+`USAGE` on both types. The `int2vector` run accepted 36 payloads and rejected
+455; `oidvector` accepted 52 and rejected 457. A subsequent `SELECT 42`
+succeeded, and the postmaster start time was unchanged while both segments
+returned from `gp_dist_random('gp_id')`. No SQL-reachable crash was observed.
+This closes the vector receive-path review without a new finding. Harness and
+results: [`binary-recv-matrix-probe.c`](binary-recv-matrix-probe.c) and
+[`binary-recv-matrix-probe.out`](binary-recv-matrix-probe.out).

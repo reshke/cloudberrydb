@@ -1,0 +1,22 @@
+SET statement_timeout = '15s';
+SET
+SELECT 'a' ~ (repeat('(?:', 5000) || 'a' || repeat(')', 5000)) AS regex_5000;
+ regex_5000 
+------------
+ t
+(1 row)
+
+SELECT 42 AS after_5000;
+ after_5000 
+------------
+         42
+(1 row)
+
+SELECT 'a' ~ (repeat('(?:', 10000) || 'a' || repeat(')', 10000)) AS regex_10000;
+psql:audit/sql-segfault-probes-20261216/regex-nested-groups-recursive-cleanup-depth.sql:4: ERROR:  invalid regular expression: regular expression is too complex
+SELECT 42 AS after_10000;
+ after_10000 
+-------------
+          42
+(1 row)
+

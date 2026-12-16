@@ -1,0 +1,51 @@
+SET
+CREATE TABLE
+INSERT 0 20000
+CREATE INDEX
+VACUUM
+ANALYZE
+SET
+ count 
+-------
+  9766
+(1 row)
+
+ count 
+-------
+   199
+(1 row)
+
+ count 
+-------
+  9334
+(1 row)
+
+  id   
+-------
+     3
+   205
+   104
+   811
+   609
+   710
+  3235
+  3033
+  3134
+  2932
+ 19900
+ 19799
+ 19698
+ 19597
+ 19496
+   508
+  2427
+  2326
+  2023
+  1821
+(20 rows)
+
+DELETE 1176
+UPDATE 608
+psql:audit/sql-segfault-probes-20261216/gist-point-index.sql:31: ERROR:  could not open file "base/5/213287": No such file or directory
+CONTEXT:  writing block 12 of relation base/5/213287
+while vacuuming index "gist_point_probe_idx" of relation "pg_temp_04.gist_point_probe"

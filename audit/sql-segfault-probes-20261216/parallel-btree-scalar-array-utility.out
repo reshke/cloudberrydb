@@ -1,0 +1,27 @@
+SET
+SET
+SET
+SET
+SET
+SET
+SET
+SET
+SELECT 500000
+CREATE INDEX
+ANALYZE
+                                            QUERY PLAN                                            
+--------------------------------------------------------------------------------------------------
+ Aggregate (actual rows=1 loops=1)
+   ->  Index Scan using parallel_sa_probe_k_idx on parallel_sa_probe (actual rows=500000 loops=1)
+         Index Cond: (k = ANY ('{0,1,2,3,0,1,NULL}'::integer[]))
+ Planning Time: 0.337 ms
+   (slice0)    Executor memory: 227K bytes (seg0).
+ Optimizer: Postgres query optimizer
+ Execution Time: 49.570 ms
+(7 rows)
+
+ ?column? 
+----------
+       42
+(1 row)
+

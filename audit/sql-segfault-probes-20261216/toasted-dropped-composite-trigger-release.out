@@ -1,0 +1,14 @@
+SET
+CREATE TABLE
+ALTER TABLE
+INSERT 0 1
+ALTER TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+SET
+UPDATE 1
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger.sql:40: ERROR:  unknown type of jsonb container (jsonb_util.c:1032)

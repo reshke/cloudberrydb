@@ -1,0 +1,4 @@
+psql:audit/sql-segfault-probes-20261216/deep-outer-join-tree-reduce-outer-joins.sql:1011: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+psql:audit/sql-segfault-probes-20261216/deep-outer-join-tree-reduce-outer-joins.sql:1011: error: connection to server was lost

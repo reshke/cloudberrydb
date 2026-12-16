@@ -1,0 +1,8 @@
+psql:audit/sql-segfault-probes-20261216/ruleutils-using-join-depth-8000.sql:2: NOTICE:  view "ruleutils_using_8000_20261216" does not exist, skipping
+DROP VIEW
+psql:audit/sql-segfault-probes-20261216/ruleutils-using-join-depth-8000.sql:3: NOTICE:  table "ruleutils_using_base_20261216" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+SET
+psql:audit/sql-segfault-probes-20261216/ruleutils-using-join-depth-8000.sql:6: ERROR:  stack depth limit exceeded
+HINT:  Increase the configuration parameter "max_stack_depth" (currently 2048kB), after ensuring the platform's stack depth limit is adequate.

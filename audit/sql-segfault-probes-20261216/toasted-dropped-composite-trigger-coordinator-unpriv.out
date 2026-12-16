@@ -1,0 +1,13 @@
+Role: segprobe_20261216_unpriv (rolsuper=false, entered with SET ROLE)
+Endpoint: local coordinator 127.0.0.1:59200
+
+The saved trigger reproducer did not reach toast_tuple_externalize() through a
+normal coordinator-dispatched UPDATE. The backend returned this error while
+the QE trigger tried to read its temporary source table:
+
+ERROR: function cannot execute on a QE slice because it accesses relation
+       "pg_temp_146.src" (seg0 127.0.0.1:59202 pid=1916429)
+
+The temporary role was dropped after the probe. No crash occurred on this
+path. This leaves the previous direct-segment utility-mode reproduction
+separate from ordinary coordinator SQL reachability.

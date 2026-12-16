@@ -1,0 +1,13 @@
+Role: segprobe_20261216_unpriv (rolsuper=false, entered with SET ROLE)
+Endpoint: local coordinator 127.0.0.1:59200
+Tables: permanent tables owned by the test role in
+        sqlseg_toast_probe_20261216
+
+The coordinator dispatched UPDATE to segment 0. The trigger could read its
+distributed source row, but Cloudberry rejected its nested INSERT before
+toast processing:
+
+ERROR: function cannot execute on a QE slice because it issues a non-SELECT
+       statement (seg0 127.0.0.1:59202 pid=1917730)
+
+No crash occurred. The schema and role were removed after the probe.

@@ -1,0 +1,17 @@
+\set ON_ERROR_STOP on
+SELECT 42 AS before_copy;
+ before_copy 
+-------------
+          42
+(1 row)
+
+CREATE TEMP TABLE copyfrom_random_text_8k(v text) DISTRIBUTED RANDOMLY;
+CREATE TABLE
+\copy copyfrom_random_text_8k FROM '/tmp/cb-copy-minimal-text-8k.txt' WITH (FORMAT text)
+psql:audit/sql-segfault-probes-20261216/copyfrom-random-distribution-text-8k.sql:4: FATAL:  Unexpected internal error (assert.c:46)
+DETAIL:  ("*output_ptr == '\0'", File: "copyfromparse.c", Line: 2014)
+CONTEXT:  COPY copyfrom_random_text_8k, line 1: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..."
+psql:audit/sql-segfault-probes-20261216/copyfrom-random-distribution-text-8k.sql:4: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+psql:audit/sql-segfault-probes-20261216/copyfrom-random-distribution-text-8k.sql:4: error: connection to server was lost

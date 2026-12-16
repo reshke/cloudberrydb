@@ -1,0 +1,18 @@
+DEPTH_1500
+CREATE VIEW
+DEPTH_2000
+psql:audit/sql-segfault-probes-20261216/dependency-walker-case-depth-large.sql:5: ERROR:  memory exhausted at or near "true"
+LINE 1: ...CASE WHEN true THEN CASE WHEN true THEN CASE WHEN true THEN ...
+                                                             ^
+DEPTH_3000
+psql:audit/sql-segfault-probes-20261216/dependency-walker-case-depth-large.sql:7: ERROR:  memory exhausted at or near "true"
+LINE 1: ...CASE WHEN true THEN CASE WHEN true THEN CASE WHEN true THEN ...
+                                                             ^
+DEPTH_4000
+psql:audit/sql-segfault-probes-20261216/dependency-walker-case-depth-large.sql:9: ERROR:  memory exhausted at or near "true"
+LINE 1: ...CASE WHEN true THEN CASE WHEN true THEN CASE WHEN true THEN ...
+                                                             ^
+DEPTH_5000
+psql:audit/sql-segfault-probes-20261216/dependency-walker-case-depth-large.sql:11: ERROR:  memory exhausted at or near "true"
+LINE 1: ...CASE WHEN true THEN CASE WHEN true THEN CASE WHEN true THEN ...
+                                                             ^

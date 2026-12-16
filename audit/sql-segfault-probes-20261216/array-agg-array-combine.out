@@ -1,0 +1,30 @@
+SET
+CREATE TABLE
+INSERT 0 4000
+                     QUERY PLAN                      
+-----------------------------------------------------
+ Finalize HashAggregate
+   Group Key: ((id % 32))
+   ->  Gather Motion 1:1  (slice1; segments: 1)
+         ->  Streaming Partial HashAggregate
+               Group Key: (id % 32)
+               ->  Seq Scan on array_agg_array_probe
+ Optimizer: Postgres query optimizer
+(7 rows)
+
+     array_dims     | array_length | array_length | array_length | array_lower | array_lower | cardinality | a | a |  a   
+--------------------+--------------+--------------+--------------+-------------+-------------+-------------+---+---+------
+ [1:4000][0:1][5:7] |         4000 |            2 |            3 |           0 |           5 |       24000 |   | 2 | 4000
+(1 row)
+
+ count |  sum  
+-------+-------
+    32 | 24000
+(1 row)
+
+DO
+ ?column? 
+----------
+       42
+(1 row)
+

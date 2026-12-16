@@ -1,0 +1,29 @@
+psql:audit/sql-segfault-probes-20261216/aocs-drop-add-column-compaction.sql:2: NOTICE:  schema "sql_segfault_aocs_probe" does not exist, skipping
+DROP SCHEMA
+CREATE SCHEMA
+CREATE TABLE
+INSERT 0 12000
+DELETE 4000
+UPDATE 1600
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+INSERT 0 4000
+UPDATE 1714
+DELETE 1091
+VACUUM
+ANALYZE
+ count |    sum    | max 
+-------+-----------+-----
+ 10909 | 241233636 | 546
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+
+psql:audit/sql-segfault-probes-20261216/aocs-drop-add-column-compaction.sql:42: NOTICE:  drop cascades to table sql_segfault_aocs_probe.t
+DROP SCHEMA

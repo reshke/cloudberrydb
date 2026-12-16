@@ -1,0 +1,18 @@
+psql:audit/sql-segfault-probes-20261216/tsrank-docrep-position-edges.sql:25: NOTICE:  text-search query doesn't contain lexemes: ""
+LINE 8:     VALUES (''::tsquery),
+                    ^
+ cases | rank_results | rank_cd_results | rank_cd_sum 
+-------+--------------+-----------------+-------------
+  1024 |         1024 |            1024 |  1018.05817
+(1 row)
+
+ ts_rank_cd | ts_rank  
+------------+----------
+      204.7 | 124.4402
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+

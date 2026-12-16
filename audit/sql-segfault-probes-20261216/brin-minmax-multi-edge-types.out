@@ -1,0 +1,57 @@
+SET
+SET
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:45: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause. Creating a NULL policy entry.
+SELECT 2400
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:97: NOTICE:  tested f8, min -0.3333333333333333, max NaN, qualifying rows 1487
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:97: NOTICE:  tested f4, min -0.33333334, max NaN, qualifying rows 1487
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:97: NOTICE:  tested d, min -infinity, max infinity, qualifying rows 2400
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:97: NOTICE:  tested ts, min -infinity, max infinity, qualifying rows 2400
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:97: NOTICE:  tested tstz, min -infinity, max infinity, qualifying rows 2400
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:97: NOTICE:  tested t, min 00:01:27, max 23:59:49, qualifying rows 2400
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:97: NOTICE:  tested tz, min 00:01:27+03, max 23:59:49+03, qualifying rows 2400
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:97: NOTICE:  tested iv, min -00:00:01, max 00:23:20, qualifying rows 1402
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:97: NOTICE:  tested ip, min 192.0.2.1/32, max 2001:db8::ff/128, qualifying rows 2400
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:97: NOTICE:  tested mac, min 00:01:00:00:00:01, max 09:60:00:00:09:60, qualifying rows 2400
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:97: NOTICE:  tested mac8, min 00:00:00:01:00:00:00:01, max 00:00:09:60:00:00:09:60, qualifying rows 2400
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:97: NOTICE:  tested u, min 0004d0b5-9e19-461f-f126-e3a08a814c33, max ffeed84c-7cb1-ae7b-f4ec-4bd78275bb98, qualifying rows 2400
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:97: NOTICE:  tested n, min -0.14285714285714285714, max NaN, qualifying rows 1487
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:97: NOTICE:  tested o, min 100000, max 99900000, qualifying rows 2400
+psql:audit/sql-segfault-probes-20261216/brin-minmax-multi-edge-types.sql:97: NOTICE:  tested lsn, min 1/8, max FF/7F8, qualifying rows 2400
+DO
+VACUUM
+REINDEX
+ count 
+-------
+  2057
+(1 row)
+
+ count 
+-------
+  2400
+(1 row)
+
+ count 
+-------
+  2400
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+

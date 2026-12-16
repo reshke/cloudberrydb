@@ -1,0 +1,11 @@
+psql:audit/sql-segfault-probes-20261216/mcv-match-recursion-depth-4500.sql:2: NOTICE:  table "mcv_recursion_4500_20261216" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+INSERT 0 1000
+CREATE STATISTICS
+ANALYZE
+SET
+SET
+psql:audit/sql-segfault-probes-20261216/mcv-match-recursion-depth-4500.sql:9: ERROR:  memory exhausted at or near "b"
+LINE 1: ... 1 AND (b = 1 OR (a = 1 AND (b = 1 OR (a = 1 AND (b = 1 OR (...
+                                                             ^

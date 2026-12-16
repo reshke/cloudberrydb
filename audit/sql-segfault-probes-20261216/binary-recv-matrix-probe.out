@@ -1,0 +1,19 @@
+post-probe SELECT 42: ok
+pg_snapshot: accepted=68 rejected=441
+inet: accepted=42 rejected=287
+cidr: accepted=36 rejected=293
+bit: accepted=21 rejected=290
+varbit: accepted=21 rejected=290
+macaddr: accepted=49 rejected=262
+macaddr8: accepted=70 rejected=259
+uuid: accepted=133 rejected=268
+tid: accepted=50 rejected=261
+json: accepted=12 rejected=308
+xml: accepted=0 rejected=293
+pg_lsn: accepted=70 rejected=259
+xid: accepted=36 rejected=257
+xid8: accepted=67 rejected=262
+money: accepted=68 rejected=261
+int2vector: accepted=36 rejected=455
+oidvector: accepted=52 rejected=457
+post-probe cluster health: start_time=2026-12-16 14:31:50.265757+03 segments={0,1}

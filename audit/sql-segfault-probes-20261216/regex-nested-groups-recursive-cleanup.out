@@ -1,0 +1,38 @@
+SET statement_timeout = '15s';
+SET
+SELECT 'a' ~ (repeat('(?:', 300) || 'a' || repeat(')', 300)) AS regex_300;
+ regex_300 
+-----------
+ t
+(1 row)
+
+SELECT 42 AS after_300;
+ after_300 
+-----------
+        42
+(1 row)
+
+SELECT 'a' ~ (repeat('(?:', 800) || 'a' || repeat(')', 800)) AS regex_800;
+ regex_800 
+-----------
+ t
+(1 row)
+
+SELECT 42 AS after_800;
+ after_800 
+-----------
+        42
+(1 row)
+
+SELECT 'a' ~ (repeat('(?:', 1500) || 'a' || repeat(')', 1500)) AS regex_1500;
+ regex_1500 
+------------
+ t
+(1 row)
+
+SELECT 42 AS final_followup;
+ final_followup 
+----------------
+             42
+(1 row)
+

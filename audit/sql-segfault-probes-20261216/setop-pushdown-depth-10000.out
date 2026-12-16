@@ -1,0 +1,9 @@
+SET
+SET
+psql:audit/sql-segfault-probes-20261216/setop-pushdown-depth-10000.sql:3: ERROR:  stack depth limit exceeded
+HINT:  Increase the configuration parameter "max_stack_depth" (currently 2048kB), after ensuring the platform's stack depth limit is adequate.
+ ?column? 
+----------
+       42
+(1 row)
+

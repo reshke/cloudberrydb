@@ -1,0 +1,11 @@
+SET
+SET
+psql:audit/sql-segfault-probes-20261216/exec-squelch-deep-limits-4000.sql:4: NOTICE:  Table doesn't have 'DISTRIBUTED BY' clause -- Using column named 'a' as the Apache Cloudberry data distribution key for this table.
+HINT:  The 'DISTRIBUTED BY' clause determines the distribution of data. Make sure column(s) chosen are the optimal data distribution key to minimize skew.
+CREATE TABLE
+INSERT 0 2
+DO
+psql:audit/sql-segfault-probes-20261216/exec-squelch-deep-limits-4000.sql:17: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+psql:audit/sql-segfault-probes-20261216/exec-squelch-deep-limits-4000.sql:17: error: connection to server was lost

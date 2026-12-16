@@ -1,0 +1,23 @@
+SET
+CREATE TABLE
+ALTER TABLE
+INSERT 0 1
+ALTER TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+SET
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger.sql:38: FATAL:  Unexpected internal error (assert.c:46)
+DETAIL:  ("VARATT_EXTERNAL_IS_COMPRESSED(toast_pointer)", File: "toast_internals.c", Line: 193)
+CONTEXT:  SQL statement "INSERT INTO pg_temp.snap2 (big, whole)
+    VALUES (p.b, to_jsonb(p))"
+PL/pgSQL function pg_temp_04.snapshot(src) line 3 at SQL statement
+SQL statement "SELECT pg_temp.snapshot(r)"
+PL/pgSQL function pg_temp_04.bump() line 6 at PERFORM
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger.sql:38: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+psql:audit/sql-segfault-probes-20261216/toasted-dropped-composite-trigger.sql:38: error: connection to server was lost

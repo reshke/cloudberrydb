@@ -1,0 +1,1 @@
+psql: error: connection to server on socket "/tmp/.s.PGSQL.59600" failed: FATAL:  no pg_hba.conf entry for host "[local]", user "mx_valid_members_reader", database "postgres", no encryption

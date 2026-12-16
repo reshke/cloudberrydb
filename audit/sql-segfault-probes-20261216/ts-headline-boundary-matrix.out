@@ -1,0 +1,18 @@
+psql:audit/sql-segfault-probes-20261216/ts-headline-boundary-matrix.sql:32: NOTICE:  text-search query doesn't contain lexemes: ""
+LINE 11:     VALUES (''::tsquery),
+                     ^
+ cases | output_bytes 
+-------+--------------
+   360 |        16576
+(1 row)
+
+ length 
+--------
+     58
+(1 row)
+
+ ts_headline 
+-------------
+ 
+(1 row)
+

@@ -1,0 +1,8 @@
+SET
+psql:audit/sql-segfault-probes-20261216/conversion-edge-matrix.sql:57: NOTICE:  conversion boundary calls attempted: 272640
+DO
+ ?column? 
+----------
+       42
+(1 row)
+

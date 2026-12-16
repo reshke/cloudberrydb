@@ -1,0 +1,17 @@
+out accepted=300 rejected=0
+array accepted=300 rejected=0
+unnest accepted=300 rejected=0
+length accepted=300 rejected=0
+strip accepted=300 rejected=0
+weight accepted=300 rejected=0
+delete_one accepted=300 rejected=0
+delete_many accepted=300 rejected=0
+filter accepted=300 rejected=0
+concat accepted=300 rejected=0
+rank accepted=300 rejected=0
+rankcd accepted=300 rejected=0
+match accepted=300 rejected=0
+equal accepted=300 rejected=0
+total accepted=4200 rejected=0 connection_ok=1
+GIN index plan uses index=1 accepted=9 rejected=0
+GiST index plan uses index=1 accepted=9 rejected=0
