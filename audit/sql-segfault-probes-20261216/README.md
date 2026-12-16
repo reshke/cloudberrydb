@@ -229,3 +229,19 @@ termination, signal 11, or `PANIC` appeared in the log. No crash was observed.
 
 Repeat with `cc -O2 range-binary-recv-probe.c $(pkg-config --cflags --libs
 libpq)` against the local test endpoint.
+
+## Binary text-search type receivers
+
+Ran [`tsearch-binary-recv-probe.c`](tsearch-binary-recv-probe.c), sending
+2,446 binary `tsvector` and `tsquery` parameters over libpq. It exercised
+truncated values, single-bit mutations, bounded random vectors/operators,
+position counts through and beyond `MAXNUMPOS`, and unary `tsquery` depths up
+to 4,096. Calls also exercised vector-to-array conversion, `numnode()`, and
+tsquery text output. The server returned 1,130 ordinary input errors and
+accepted 1,316 cases; the same session then returned `42`. Postmaster start
+time remained `2026-12-15 14:34:26.996239+03`, segment 0 was reachable, and no
+new backend termination, signal 11, or `PANIC` appeared in the log. No crash
+was observed.
+
+Repeat with `cc -O2 tsearch-binary-recv-probe.c $(pkg-config --cflags --libs
+libpq)` against the local test endpoint.
