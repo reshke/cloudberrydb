@@ -1457,3 +1457,22 @@ returned from `gp_dist_random('gp_id')`. No SQL-reachable crash was observed.
 This closes the vector receive-path review without a new finding. Harness and
 results: [`binary-recv-matrix-probe.c`](binary-recv-matrix-probe.c) and
 [`binary-recv-matrix-probe.out`](binary-recv-matrix-probe.out).
+
+## Stale ROW descriptor after ALTER TYPE
+
+An open cursor keeps its executor expression state across `ALTER TYPE`. The
+next `FETCH` forms a named composite using the old descriptor; `record_out`
+then interprets the tuple using the new descriptor and passes the old integer
+Datum to `text_to_cstring`, crashing the coordinator.
+
+The SQL reproducer is
+[`rowtype-stale-descriptor.sql`](rowtype-stale-descriptor.sql). On the
+unfixed build, the second `FETCH` terminated the backend with SIGSEGV. The
+verbatim PANIC backtrace and postmaster log are in
+[`rowtype-stale-descriptor-crash.log`](rowtype-stale-descriptor-crash.log).
+
+A rebuilt backend from this search branch returned
+`ERROR: row type rowtype_cursor_probe_20261216.t has changed` on the second
+`FETCH`; the session then rolled back, dropped the test schema, and returned
+`42` from `SELECT 42`. Regression coverage is also in
+`src/test/regress/sql/rowtypes.sql`.

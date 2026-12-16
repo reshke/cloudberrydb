@@ -1,0 +1,22 @@
+2026-12-16 22:23:58.919941 MSK,,,p2851104,th123456,,,2026-12-16 22:23:58 MSK,0,con36,cmd8,seg-1,,,,,"PANIC","XX000","Unexpected internal error: Master process received signal SIGSEGV",,,,,,,0,,,,"1    0x55d28d1dc6e0 postgres gp_backtrace + 0x50
+2    0x55d28d1dc9b5 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7fe0969e7330 libc.so.6 <symbol not found> + 0x969e7330
+4    0x7fe096b43c90 libc.so.6 <symbol not found> + 0x96b43c90
+5    0x55d28d18d13c postgres text_to_cstring + 0x5c
+6    0x55d28d1dfb74 postgres FunctionCall1Coll + 0x54
+7    0x55d28d13f9dc postgres record_out + 0x2cc
+8    0x55d28d1dfb74 postgres FunctionCall1Coll + 0x54
+9    0x55d28cadc122 postgres <symbol not found> + 0x8cadc122
+10   0x55d28d03c755 postgres <symbol not found> + 0x8d03c755
+11   0x55d28d03c896 postgres <symbol not found> + 0x8d03c896
+12   0x55d28d03ebba postgres PortalRun + 0x29a
+13   0x55d28d037120 postgres exec_simple_query + 0x730
+14   0x55d28d03bfe2 postgres PostgresMain + 0x2402
+15   0x55d28cf720ab postgres <symbol not found> + 0x8cf720ab
+16   0x55d28cf7312f postgres PostmasterMain + 0xfbf
+17   0x55d28cabe9a8 postgres main + 0x5d8
+18   0x7fe0969cc1ca libc.so.6 <symbol not found> + 0x969cc1ca
+19   0x7fe0969cc28b libc.so.6 __libc_start_main + 0x8b
+20   0x55d28cac3d85 postgres _start + 0x25
+"
+2026-12-16 22:23:58.919999 MSK,,,p2239961,th-1815502592,,,,0,,,seg-1,,,,,"LOG","00000","server process (PID 2851104) was terminated by signal 11: Segmentation fault","Failed process was running: FETCH rowtype_cursor_probe_20261216_c;",,,,,,0,,"postmaster.c",4278,
