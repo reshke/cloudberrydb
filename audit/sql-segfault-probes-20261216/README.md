@@ -340,3 +340,14 @@ the relation-level `ExclusiveLock` acquired by the first session. The tuple
 still had `xmax = 0`, so no valid MultiXact was produced and the SRF's valid
 member path remains untested. The probe did not crash the server; the temporary
 schema was dropped and verified absent. This is not a finding.
+
+## Partition-tree and ancestor SRFs at depth 1,000
+
+As a regular table-owning role, created a 1,001-relation nested range-partition
+chain and exercised `pg_partition_tree()`, `pg_partition_ancestors()`, and
+`pg_partition_root()`. The tree and ancestor SRFs each returned 1,001 rows,
+the root check returned true, and the same session returned `42`. The schema
+and role were dropped and verified absent; the coordinator postmaster start
+time was unchanged, and the corresponding log interval contained no signal
+11 or `PANIC`. The bounded probe found no crash. Reproducer:
+[`partition-tree-depth.sql`](partition-tree-depth.sql).
