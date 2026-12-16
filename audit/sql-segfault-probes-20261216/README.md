@@ -330,3 +330,13 @@ crash was observed.
 
 Repeat with `cc -O2 -Wall -Wextra -I/usr/include/postgresql
 interval-binary-edge-probe.c -lpq` against the local test endpoint.
+
+## Valid MultiXact member lookup
+
+Retried the `pg_get_multixact_members(xid)` valid-member path on the one-segment
+MPP cluster. A transaction held `FOR KEY SHARE` on a test tuple while a second
+transaction attempted `FOR SHARE`; the second statement timed out waiting for
+the relation-level `ExclusiveLock` acquired by the first session. The tuple
+still had `xmax = 0`, so no valid MultiXact was produced and the SRF's valid
+member path remains untested. The probe did not crash the server; the temporary
+schema was dropped and verified absent. This is not a finding.
