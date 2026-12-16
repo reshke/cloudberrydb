@@ -261,3 +261,29 @@ subquery. Queries through 2,000 joins completed and returned zero rows. The
 signal 9; the postmaster recovered and the coordinator/segment control query
 succeeded. This is a resource kill, not a SIGSEGV, and is excluded from the
 finding count. No signal 11 or `PANIC` was recorded for these probes.
+
+## SIRV single-row query recursion
+
+Reviewed `single_row_query()` in `src/backend/optimizer/plan/transform.c`,
+which recursively follows `RTE_SUBQUERY` entries without a local stack-depth
+check. An explicit nested-derived-table query at depth 500 planned. At depth
+1,500, the backend was killed by signal 9 while planning; the postmaster
+recovered. To reduce parser nesting, also created chains of ordinary views:
+depths 500 and 1,000 planned and returned the control value `42`; depth 1,500
+again ended in signal 9 while planning. The surviving catalog objects were
+dropped and verified absent. These are resource kills, not SIGSEGVs, and are
+excluded from the finding count.
+
+## Turkish Snowball recursive suffix chain
+
+Reviewed the generated `r_stem_suffix_chain_before_ki()` in
+`src/backend/snowball/libstemmer/stem_UTF_8_turkish.c`; it recursively strips
+`ki`, `dA`, and `lAr` suffix groups without a stack-depth check. SQL can call
+the dictionary directly with `ts_lexize('turkish_stem', ...)`, but
+`dsnowball_lexize()` in `dict_snowball.c` deliberately skips stemming inputs
+longer than 1,000 bytes to bound this recursion. `ts_lexize()` on 100 repeated
+`lardaki` groups completed and returned the short stem; a 1,000-group input
+was returned unchanged because it exceeded the byte limit. `to_tsvector()`
+also ignores words beyond `MAXSTRLEN` (2,047 bytes). The same session returned
+`42`; no crash was observed. The SQL paths bound the recursive input, so this
+source-level candidate is not counted.
