@@ -315,3 +315,18 @@ primary segment remained configured, and the log had no new signal 11 or
 
 Repeat with `cc -O2 -Wall -Wextra -I/usr/include/postgresql
 geo-binary-recv-probe.c -lpq` against the local test endpoint.
+
+## Binary interval extremes and arithmetic
+
+Ran [`interval-binary-edge-probe.c`](interval-binary-edge-probe.c) through
+libpq with 13 binary `interval` values combining `INT64_MIN`/`INT64_MAX` time
+fields and `INT32_MIN`/`INT32_MAX` day and month fields. For each value, SQL
+exercised text output, `timestamp + interval`, `justify_interval()`,
+`extract(epoch ...)`, multiplication, and addition. Of 65 calls, 45 returned
+values and 20 raised ordinary SQL errors; the same session then returned
+`42`. The coordinator postmaster start time was unchanged, one primary
+segment remained configured, and the log had no new signal 11 or `PANIC`. No
+crash was observed.
+
+Repeat with `cc -O2 -Wall -Wextra -I/usr/include/postgresql
+interval-binary-edge-probe.c -lpq` against the local test endpoint.
