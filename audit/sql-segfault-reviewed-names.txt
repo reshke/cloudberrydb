@@ -764,7 +764,7 @@ server-core-user-defined-operators-builtin-selectivity-estimator-constant-datum-
 server-core-numeric-text-input-decimal-exponent-underscore-and-base-prefix-6056-cases-non-superuser-no-crash
 server-core-aclitem-text-input-quoted-role-and-privilege-syntax-6031-cases-non-superuser-no-crash
 server-core-ORCA-FExprHasAnyCrFromCrs-same-tree-depth-already-checked-by-PexprExistWithPredFromINSubq-not-independent
-server-core-ORCA-ReplaceColrefWithProjectExpr-FHasCountAggMatchingColumn-FHasAggWindowFunc-recursion-source-review-no-SQL-crash-testable-without-segment-config-not-counted
+server-core-ORCA-ReplaceColrefWithProjectExpr-FHasCountAggMatchingColumn-FHasAggWindowFunc-recursion-source-review-correlated-aggregate-window-depth-1500-GPORCA-success-3000-GPOS-check-stack-fallback-8000-parser-memory-error-followup42-no-SIGSEGV-not-counted
 server-core-FunctionScan-materialized-PLpgSQL-SRF-RETURN-NEXT-stale-composite-after-inherited-parent-DDL-length-text-int4-bytes-SIGSEGV-fixed-and-rowtypes_alter-regression
 server-core-regex-cdissect-nested-capture-groups-1000-5000-7500-non-superuser-success-9000-10000-regex-too-complex-followup42-no-SIGSEGV
 server-core-jsonb-input-nested-arrays-depth-1000-6500-success-depth-20000-100000-stack-depth-error-followup42-no-SIGSEGV

@@ -260,12 +260,22 @@ independent unbounded-recursion candidate.
 Also reviewed `CUtils::ReplaceColrefWithProjectExpr()`, which is called from
 the guarded `PexprTransposeSelectAndProject()` path after the input expression
 has been visited by guarded `PexprCollapseProjects()`. `FHasCountAggMatchingColumn()`
-and `FHasAggWindowFunc()` remain source-level leads because their recursive
-walks have no local check, but no independent SQL path or crash was confirmed.
-The disposable utility-mode instance used here selects the PostgreSQL planner;
-trying dispatcher mode without configured segments fails with “number of
-segment databases cannot be 0”. These GPORCA leads are unverified and are not
-counted as findings.
+and `FHasAggWindowFunc()` still have no local stack check in their recursive
+walks. On a disposable one-segment MPP cluster, a correlated `IN` subquery
+wrapped its `sum(...) OVER (PARTITION BY ...)` expression in 1,500 nested
+`abs()` calls. GPORCA planned the query and the same session returned `42`.
+The probe used distributed tables `orca_recursion_probe.outer_t(i, j)` and
+`orca_recursion_probe.inner_t(i)` with distribution key `i` and rows
+`(1, 10), (2, 20)` and `(1), (2), (2)`, respectively.
+At 3,000 wrappers, GPORCA fell back after its stack check reported `Out of
+stack space` in `CTranslatorDXLToExpr`; the PostgreSQL planner completed the
+plan and `SELECT 42` succeeded. At 8,000 wrappers, parsing stopped with
+`memory exhausted` before optimization and the session still returned `42`.
+These probes did not establish that either helper was entered or produce a
+SIGSEGV, so these source-level leads remain unverified and are not counted.
+The 1,500-level query and its output are in
+[`orca-aggwindow-depth-1500.sql`](orca-aggwindow-depth-1500.sql) and
+[`orca-aggwindow-depth-1500.out`](orca-aggwindow-depth-1500.out).
 
 ## Composite conversion after table descriptor changes
 
