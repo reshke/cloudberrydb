@@ -280,3 +280,17 @@ descriptor, and `rowtypes_alter.sql` covers the error path. This uses the same
 stale-row-descriptor setup as the existing `FieldSelect` crash but reaches a
 separate executor conversion path; count it as related rather than an
 independent root-cause class until the broader audit classifies it.
+
+## Stale composite returned through an SRF
+
+A non-superuser reproduced a second SIGSEGV through a PL/pgSQL set-returning
+function. A holdable cursor retained a child-row composite before parent-table
+DDL; `RETURN NEXT` passed it to a FunctionScan tuplestore, and `length(a)` read
+the stale int4 bytes as a text varlena. The stack reaches `textlen()` and
+`toast_raw_datum_size()`. The repro and logs are in
+[`srf-stale-composite`](srf-stale-composite/README.md). ValuePerCall SRF tuples
+are checked before tuplestore insertion, and FunctionScan validates fetched
+tuples before projection, covering materialized SRFs too. The regression SQL
+returns `malformed record datum` and continues to `42`. This is a separate
+SQL-reachable crash path but related to the stale-row-descriptor root-cause
+class above.

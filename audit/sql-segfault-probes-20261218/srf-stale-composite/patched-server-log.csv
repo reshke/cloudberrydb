@@ -1,0 +1,15 @@
+2026-12-18 14:32:05.202760 MSK,,,p470650,th335995136,,,,0,,,seg-1,,,,,"LOG","00000","starting PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",,,,,,,0,,"postmaster.c",1458,
+2026-12-18 14:32:05.202776 MSK,,,p470650,th335995136,,,,0,,,seg-1,,,,,"LOG","00000","listening on IPv4 address ""127.0.0.1"", port 55434",,,,,,,0,,"pqcomm.c",605,
+2026-12-18 14:32:05.202872 MSK,,,p470650,th335995136,,,,0,,,seg-1,,,,,"LOG","00000","listening on Unix socket ""/tmp/.s.PGSQL.55434""",,,,,,,0,,"pqcomm.c",601,
+2026-12-18 14:32:05.204629 MSK,,,p470654,th335995136,,,,0,,,seg-1,,,,,"LOG","00000","database system was shut down at 2026-12-18 14:31:57 MSK",,,,,,,0,,"xlog.c",5362,
+2026-12-18 14:32:05.205249 MSK,,,p470654,th335995136,,,,0,,,seg-1,,,,,"LOG","00000","latest completed transaction id is 956 and next transaction id is 957",,,,,,,0,,"xlog.c",6060,
+2026-12-18 14:32:05.208300 MSK,,,p470650,th335995136,,,,0,,,seg-1,,,,,"LOG","00000","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,,0,,"postmaster.c",3670,
+2026-12-18 14:32:05.208324 MSK,,,p470650,th335995136,,,,0,,,seg-1,,,,,"LOG","00000","database system is ready to accept connections","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,0,,"postmaster.c",3672,
+2026-12-18 14:32:19.144068 MSK,"rowconv_user","postgres",p471068,th335995136,"127.0.0.1","36618",2026-12-18 14:32:19 MSK,0,,cmd17,seg-1,,,,sx1,"ERROR","XX001","malformed record datum",,,,,"SQL statement ""INSERT INTO rowconv_sink SELECT length(a), d
+        FROM rowconv_echo_srf(r.child_row)""
+PL/pgSQL function rowconv_run_srf(refcursor) line 6 at SQL statement","CALL rowconv_run_srf('rowconv_cur');",0,,"rowtypes.c",160,
+2026-12-18 14:32:19.144093 MSK,"rowconv_user","postgres",p471068,th335995136,"127.0.0.1","36618",2026-12-18 14:32:19 MSK,0,,cmd17,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: CALL rowconv_run_srf('rowconv_cur');",,,,,,"CALL rowconv_run_srf('rowconv_cur');",0,,"elog.c",2331,
+2026-12-18 14:32:36.345510 MSK,"reshke","postgres",p471591,th335995136,"127.0.0.1","32824",2026-12-18 14:32:36 MSK,0,,cmd16,seg-1,,,,sx1,"ERROR","XX001","malformed record datum",,,,,"SQL statement ""INSERT INTO rta_srf_sink SELECT length(a), d
+    FROM rta_srf_echo(r.child_row)""
+PL/pgSQL function rta_srf_probe(refcursor) line 6 at SQL statement","CALL rta_srf_probe('rta_srf_cur');",0,,"rowtypes.c",160,
+2026-12-18 14:32:36.345546 MSK,"reshke","postgres",p471591,th335995136,"127.0.0.1","32824",2026-12-18 14:32:36 MSK,0,,cmd16,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: CALL rta_srf_probe('rta_srf_cur');",,,,,,"CALL rta_srf_probe('rta_srf_cur');",0,,"elog.c",2331,

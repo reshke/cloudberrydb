@@ -320,6 +320,46 @@ DROP TABLE rta_convert_sink;
 DROP TABLE rta_convert_child;
 DROP TABLE rta_convert_parent;
 
+-- A set-returning function must validate a stale composite before storing it.
+CREATE TABLE rta_srf_parent (a integer, b integer, c integer);
+CREATE TABLE rta_srf_child (d integer) INHERITS (rta_srf_parent);
+INSERT INTO rta_srf_child VALUES (257, 4, 5, 6);
+BEGIN;
+DECLARE rta_srf_cur CURSOR WITH HOLD FOR
+  SELECT x AS child_row FROM rta_srf_child AS x;
+COMMIT;
+ALTER TABLE rta_srf_parent ALTER COLUMN a TYPE text USING a::text;
+ALTER TABLE rta_srf_parent DROP COLUMN b;
+ALTER TABLE rta_srf_parent DROP COLUMN c;
+CREATE TABLE rta_srf_sink (a_len integer, d integer);
+CREATE FUNCTION rta_srf_echo(v rta_srf_child) RETURNS SETOF rta_srf_child
+LANGUAGE plpgsql AS $$
+BEGIN
+  RETURN NEXT v;
+END;
+$$;
+CREATE PROCEDURE rta_srf_probe(cur refcursor)
+LANGUAGE plpgsql AS $$
+DECLARE
+  r record;
+BEGIN
+  FETCH cur INTO r;
+  INSERT INTO rta_srf_sink SELECT length(a), d
+    FROM rta_srf_echo(r.child_row);
+  CLOSE cur;
+END;
+$$;
+\set VERBOSITY terse
+CALL rta_srf_probe('rta_srf_cur');
+\set VERBOSITY default
+SELECT 42;
+CLOSE rta_srf_cur;
+DROP PROCEDURE rta_srf_probe(refcursor);
+DROP FUNCTION rta_srf_echo(rta_srf_child);
+DROP TABLE rta_srf_sink;
+DROP TABLE rta_srf_child;
+DROP TABLE rta_srf_parent;
+
 -- Prepared statement embedding a range over the row type
 CREATE TABLE rta_tab (a text, b bytea);
 CREATE TYPE rta_range AS RANGE (SUBTYPE = rta_tab);

@@ -32,6 +32,7 @@
 #include "utils/builtins.h"
 #include "utils/lsyscache.h"
 #include "utils/memutils.h"
+#include "utils/rowtypes.h"
 
 #include "cdb/cdbvars.h"
 #include "cdb/memquota.h"
@@ -53,6 +54,7 @@ typedef struct FunctionScanPerFuncState
 } FunctionScanPerFuncState;
 
 static TupleTableSlot *FunctionNext(FunctionScanState *node);
+static void FunctionScanValidateSlot(TupleTableSlot *slot, TupleDesc tupdesc);
 static void ExecFunctionScanExplainEnd(PlanState *planstate, struct StringInfoData *buf);
 static void ExecEagerFreeFunctionScan(FunctionScanState *node);
 
@@ -61,6 +63,25 @@ static void ExecEagerFreeFunctionScan(FunctionScanState *node);
  *						Scan Support
  * ----------------------------------------------------------------
  */
+
+/*
+ * Validate composite bytes before FunctionScan exposes a tuple to projection.
+ * Tuplestores can contain a row formed under an older rowtype descriptor.
+ */
+static void
+FunctionScanValidateSlot(TupleTableSlot *slot, TupleDesc tupdesc)
+{
+	MinimalTupleTableSlot *mslot;
+
+	if (TupIsNull(slot))
+		return;
+
+	Assert(TTS_IS_MINIMALTUPLE(slot));
+	mslot = (MinimalTupleTableSlot *) slot;
+	Assert(mslot->tuple != NULL);
+	record_validate_tuple(mslot->tuple, tupdesc);
+}
+
 /* ----------------------------------------------------------------
  *		FunctionNext
  *
@@ -117,6 +138,7 @@ FunctionNext_guts(FunctionScanState *node)
 		{
 			return NULL;
 		}
+		FunctionScanValidateSlot(scanslot, scanslot->tts_tupleDescriptor);
 		return scanslot;
 	}
 
@@ -170,6 +192,7 @@ FunctionNext_guts(FunctionScanState *node)
 									   ScanDirectionIsForward(direction),
 									   false,
 									   scanslot);
+		FunctionScanValidateSlot(scanslot, node->funcstates[0].tupdesc);
 		return scanslot;
 	}
 
@@ -275,6 +298,7 @@ FunctionNext_guts(FunctionScanState *node)
 			/*
 			 * we have a result, so just copy it to the result cols.
 			 */
+			FunctionScanValidateSlot(fs->func_slot, fs->tupdesc);
 			slot_getallattrs(fs->func_slot);
 
 			for (i = 0; i < fs->colcount; i++)

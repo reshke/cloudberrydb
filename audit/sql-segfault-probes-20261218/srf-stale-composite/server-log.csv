@@ -1,0 +1,57 @@
+2026-12-18 14:26:16.833579 MSK,,,p459546,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","starting PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",,,,,,,0,,"postmaster.c",1458,
+2026-12-18 14:26:16.833596 MSK,,,p459546,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","listening on IPv4 address ""127.0.0.1"", port 55434",,,,,,,0,,"pqcomm.c",605,
+2026-12-18 14:26:16.833656 MSK,,,p459546,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","listening on Unix socket ""/tmp/.s.PGSQL.55434""",,,,,,,0,,"pqcomm.c",601,
+2026-12-18 14:26:16.834769 MSK,,,p459551,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","database system was shut down at 2026-12-18 14:26:10 MSK",,,,,,,0,,"xlog.c",5362,
+2026-12-18 14:26:16.835298 MSK,,,p459551,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","latest completed transaction id is 933 and next transaction id is 934",,,,,,,0,,"xlog.c",6060,
+2026-12-18 14:26:16.837740 MSK,,,p459546,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,,0,,"postmaster.c",3670,
+2026-12-18 14:26:16.837751 MSK,,,p459546,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","database system is ready to accept connections","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,0,,"postmaster.c",3672,
+2026-12-18 14:26:43.439393 MSK,,,p460194,th123456,,,2026-12-18 14:26:43 MSK,0,,cmd17,seg-1,,,,,"PANIC","XX000","Unexpected internal error: Segment process received signal SIGSEGV",,,,,,,0,,,,"1    0x5618169a2f80 postgres gp_backtrace + 0x50
+2    0x5618169a3255 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7f8266876330 libc.so.6 <symbol not found> + 0x66876330
+4    0x56181629c9c8 postgres toast_raw_datum_size + 0x48
+5    0x561816954615 postgres textlen + 0x85
+6    0x5618165356f1 postgres <symbol not found> + 0x165356f1
+7    0x561816548c1a postgres ExecScan + 0x4ca
+8    0x561816544632 postgres <symbol not found> + 0x16544632
+9    0x56181657e334 postgres <symbol not found> + 0x1657e334
+10   0x561816544632 postgres <symbol not found> + 0x16544632
+11   0x5618165394da postgres <symbol not found> + 0x165394da
+12   0x561816539f54 postgres standard_ExecutorRun + 0x254
+13   0x56181653a6e5 postgres ExecutorRun + 0xf5
+14   0x561816596808 postgres <symbol not found> + 0x16596808
+15   0x5618165970a3 postgres <symbol not found> + 0x165970a3
+16   0x561816598a24 postgres SPI_execute_plan_with_paramlist + 0xa4
+17   0x7f824f93b6ec ??:0
+18   0x7f824f93cf83 ??:0
+19   0x7f824f93ef40 ??:0
+20   0x7f824f93f06b ??:0
+21   0x7f824f93fd4c ??:0
+22   0x7f824f94a3db ??:0
+23   0x5618164b0bf7 postgres ExecuteCallStmt + 0x257
+24   0x561816806a5a postgres standard_ProcessUtility + 0x6fa
+25   0x561816807295 postgres ProcessUtility + 0x185
+26   0x561816804383 postgres <symbol not found> + 0x16804383
+27   0x5618168045f6 postgres <symbol not found> + 0x168045f6
+28   0x561816804dc3 postgres PortalRun + 0x1a3
+29   0x5618167fd420 postgres exec_simple_query + 0x730
+30   0x5618168022e2 postgres PostgresMain + 0x2402
+31   0x5618167383ab postgres <symbol not found> + 0x167383ab
+32   0x56181673942f postgres PostmasterMain + 0xfbf
+33   0x561816284b68 postgres main + 0x5d8
+34   0x7f826685b1ca libc.so.6 <symbol not found> + 0x6685b1ca
+35   0x7f826685b28b libc.so.6 __libc_start_main + 0x8b
+36   0x561816289f45 postgres _start + 0x25
+"
+2026-12-18 14:26:43.439510 MSK,,,p459546,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","server process (PID 460194) was terminated by signal 11: Segmentation fault","Failed process was running: CALL rowconv_run_srf('rowconv_cur');",,,,,,0,,"postmaster.c",4278,
+2026-12-18 14:26:43.439516 MSK,,,p459546,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","terminating any other active server processes",,,,,,,0,,"postmaster.c",4071,
+2026-12-18 14:26:43.439529 MSK,,,p459546,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","all server processes terminated; reinitializing",,,,,,,0,,"postmaster.c",4551,
+2026-12-18 14:26:43.439532 MSK,,,p460199,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","database system was interrupted; last known up at 2026-12-18 14:26:16 MSK",,,,,,,0,,"xlog.c",5396,
+2026-12-18 14:26:43.439545 MSK,,,p460199,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","database system was not properly shut down; automatic recovery in progress",,,,,,,0,,"xlogrecovery.c",943,
+2026-12-18 14:26:43.439550 MSK,,,p460199,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","redo starts at 0/48EA188",,,,,,,0,,"xlogrecovery.c",1760,
+2026-12-18 14:26:43.439554 MSK,,,p460199,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","invalid record length at 0/496D4F8: expected at least 24, got 0",,,,,,,0,,"xlogrecovery.c",3249,
+2026-12-18 14:26:43.439557 MSK,,,p460199,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","redo done at 0/496D478 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s",,,,,,,0,,"xlogrecovery.c",1906,
+2026-12-18 14:26:43.439560 MSK,,,p460199,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","latest completed transaction id is 944 and next transaction id is 945",,,,,,,0,,"xlog.c",6060,
+2026-12-18 14:26:43.439564 MSK,,,p460200,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint starting: end-of-recovery immediate wait",,,,,,,0,,"xlog.c",6678,
+2026-12-18 14:26:43.440097 MSK,,,p460200,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 62 buffers (0.8%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=0, longest=0.000 s, average=0.000 s; distance=524 kB, estimate=524 kB; lsn=0/496D4F8, redo lsn=0/496D4F8",,,,,,,0,,"xlog.c",6767,
+2026-12-18 14:26:43.442934 MSK,,,p459546,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,,0,,"postmaster.c",3670,
+2026-12-18 14:26:43.442947 MSK,,,p459546,th1672646912,,,,0,,,seg-1,,,,,"LOG","00000","database system is ready to accept connections","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,0,,"postmaster.c",3672,

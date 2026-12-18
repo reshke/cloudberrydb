@@ -765,3 +765,4 @@ server-core-numeric-text-input-decimal-exponent-underscore-and-base-prefix-6056-
 server-core-aclitem-text-input-quoted-role-and-privilege-syntax-6031-cases-non-superuser-no-crash
 server-core-ORCA-FExprHasAnyCrFromCrs-same-tree-depth-already-checked-by-PexprExistWithPredFromINSubq-not-independent
 server-core-ORCA-ReplaceColrefWithProjectExpr-FHasCountAggMatchingColumn-FHasAggWindowFunc-recursion-source-review-no-SQL-crash-testable-without-segment-config-not-counted
+server-core-FunctionScan-materialized-PLpgSQL-SRF-RETURN-NEXT-stale-composite-after-inherited-parent-DDL-length-text-int4-bytes-SIGSEGV-fixed-and-rowtypes_alter-regression

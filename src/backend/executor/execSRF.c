@@ -31,6 +31,7 @@
 #include "utils/builtins.h"
 #include "utils/lsyscache.h"
 #include "utils/memutils.h"
+#include "utils/rowtypes.h"
 #include "utils/typcache.h"
 
 
@@ -327,6 +328,7 @@ ExecMakeTableFunctionResult(SetExprState *setexpr,
 					 */
 					tmptup.t_len = HeapTupleHeaderGetDatumLength(td);
 					tmptup.t_data = td;
+					record_validate_tuple(&tmptup, tupdesc);
 
 					tuplestore_puttuple(tupstore, &tmptup);
 				}
