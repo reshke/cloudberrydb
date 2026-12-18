@@ -94,3 +94,17 @@ call was rejected by normal function resolution. The session returned `42`
 after the sweep, with no backend termination. This is a negative probe, not a
 finding. See [`stable-srf-core-sweep.sql`](stable-srf-core-sweep.sql) and
 [`stable-srf-core-sweep.out`](stable-srf-core-sweep.out).
+
+## SQL-mix workload through a normal postmaster
+
+Reran the 1,200-query deterministic SQL-mix workload from the earlier
+single-user probe through the normal postmaster with ORCA enabled. The workload
+used a 2,000-row table declared `DISTRIBUTED BY (i)`, exercised joins,
+aggregates, windows, CTEs, `DISTINCT ON`, and arrays, then dropped its schema.
+`psql` exited 0, emitted no SQL errors or connection-loss messages, and the
+final `SELECT 42` returned 42; a separate health query also returned 42. The
+cluster's `gp_segment_configuration` was empty, so this run exercised the
+coordinator only and did not verify segment execution. This is a negative
+probe, not a finding. The exact SQL is in
+[`sql-mix-fuzz-distributed.sql`](sql-mix-fuzz-distributed.sql); the compact
+result record is in [`sql-mix-fuzz-distributed.out`](sql-mix-fuzz-distributed.out).

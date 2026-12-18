@@ -1,0 +1,10 @@
+SQL-mix postmaster probe result
+
+psql exit status: 0
+psql stderr: only the normal DROP SCHEMA cascade NOTICE; no SQL error or connection-loss message
+psql stdout before compaction: 90,677 lines; final marker was 42
+separate post-run health query: SELECT 42 returned 42
+optimizer: on
+gp_segment_configuration rows: 0 (coordinator-only; no segment execution)
+
+The full result rows were discarded to keep the audit artifact small. The exact SQL corpus is in sql-mix-fuzz-distributed.sql.

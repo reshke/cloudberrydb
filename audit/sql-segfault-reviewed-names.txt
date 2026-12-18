@@ -757,3 +757,4 @@ server-core-execCurrent-search_plan_tree-1200-nested-LIMIT-view-chain-WHERE-CURR
 server-core-timezone-POSIX-AT-TIME-ZONE-8192-deterministic-malformed-inputs-followup42-no-SIGSEGV
 server-core-pg_catalog-stable-C-internal-scalar-call-sweep-430-attempted-166-catchable-errors-134-unsupported-followup42-no-SIGSEGV
 server-core-stable-set-returning-pg_catalog-functions-30-calls-29-results-1-normal-resolution-error-followup42-no-SIGSEGV
+server-core-sql-mix-fuzz-1200-queries-normal-postmaster-ORCA-on-distributed-table-declared-but-no-gp-segments-configured-coordinator-only-final42-no-crash
