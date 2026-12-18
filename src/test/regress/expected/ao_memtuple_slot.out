@@ -1,0 +1,64 @@
+BEGIN;
+BEGIN
+SET LOCAL optimizer = off;
+SET
+SET LOCAL gp_enable_ao_indexscan = on;
+SET
+SET LOCAL enable_seqscan = off;
+SET
+SET LOCAL enable_bitmapscan = off;
+SET
+SET LOCAL enable_indexscan = on;
+SET
+SET LOCAL enable_indexonlyscan = off;
+SET
+SET LOCAL seq_page_cost = 1000000;
+SET
+SET LOCAL random_page_cost = 0.1;
+SET
+
+CREATE TABLE ao_memtuple_slot_src (id int, k int)
+  WITH (appendonly=true, orientation=row, compresstype=none)
+  DISTRIBUTED BY (id);
+CREATE TABLE
+INSERT INTO ao_memtuple_slot_src
+  SELECT 1, g FROM generate_series(100, 199) AS g;
+INSERT 0 100
+ALTER TABLE ao_memtuple_slot_src ADD COLUMN extra text;
+ALTER TABLE
+INSERT INTO ao_memtuple_slot_src (id, k, extra) VALUES (1, 1, 'wide');
+INSERT 0 1
+CREATE INDEX ao_memtuple_slot_src_k_idx ON ao_memtuple_slot_src (k);
+CREATE INDEX
+
+CREATE TABLE ao_memtuple_slot_dst (id int, k int, extra text)
+  WITH (appendonly=true, orientation=row, compresstype=none)
+  DISTRIBUTED BY (id);
+CREATE TABLE
+ANALYZE ao_memtuple_slot_src;
+ANALYZE
+
+EXPLAIN (COSTS OFF)
+  INSERT INTO ao_memtuple_slot_dst
+  SELECT * FROM ao_memtuple_slot_src WHERE k BETWEEN 1 AND 100;
+                                QUERY PLAN
+---------------------------------------------------------------------------
+ Insert on ao_memtuple_slot_dst
+   ->  Index Scan using ao_memtuple_slot_src_k_idx on ao_memtuple_slot_src
+         Index Cond: ((k >= 1) AND (k <= 100))
+ Optimizer: Postgres query optimizer
+(4 rows)
+
+INSERT INTO ao_memtuple_slot_dst
+  SELECT * FROM ao_memtuple_slot_src WHERE k BETWEEN 1 AND 100;
+INSERT 0 2
+SELECT count(*) AS row_count, min(k) AS min_k, max(k) AS max_k,
+       count(*) FILTER (WHERE extra IS NULL) AS null_extras
+  FROM ao_memtuple_slot_dst;
+ row_count | min_k | max_k | null_extras
+-----------+-------+-------+-------------
+         2 |     1 |   100 |           1
+(1 row)
+
+ROLLBACK;
+ROLLBACK

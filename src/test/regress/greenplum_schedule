@@ -181,6 +181,7 @@ test: bfv_partition_plans
 test: gp_covering_index
 test: planhints rowhints joinhints
 test: qp_indexscan
+test: ao_memtuple_slot
 test: gp_index_costing
 test: pgstat_qd_tabstat
 # dispatch should always run seperately from other cases.

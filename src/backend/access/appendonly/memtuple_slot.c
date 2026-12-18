@@ -104,6 +104,13 @@ tts_memtuple_clear(TupleTableSlot *slot)
 		slot->tts_flags &= ~TTS_FLAG_SHOULDFREE;
 	}
 
+	/*
+	 * A materialized tuple may have an owned binding describing its physical
+	 * width.  A later scan tuple can be narrower, so do not keep that binding
+	 * when the slot is reused.
+	 */
+	tts_memtuple_release(slot);
+
 	slot->tts_nvalid = 0;
 	slot->tts_flags |= TTS_FLAG_EMPTY;
 	ItemPointerSetInvalid(&slot->tts_tid);
