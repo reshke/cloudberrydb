@@ -774,3 +774,4 @@ server-core-pgoutput-publish-via-root-empty-ancestor-list-requires-pending-parti
 server-core-cdbsubselect-has_resjunk-empty-targetlist-zero-column-NOT-IN-rejected-in-parse-analysis-before-CDB-pullup-non-superuser-followup42-not-SQL-reachable
 server-core-zero-column-permanent-random-distributed-table-two-rows-UNION-ALL-INTERSECT-EXCEPT-one-segment-MPP-as-ordinary-role-followup42-no-SIGSEGV
 server-core-tsearch-thesaurus-self-reference-via-ALTER-TEXT-SEARCH-DICTIONARY-blocked-by-verify_dictoptions-nested-call-error-no-SIGSEGV-not-counted
+server-core-ShareInputScan-local-materialized-CTE-200-SPI-errors-caught-final42-no-crash-cross-slice-lease-path-not-exercised

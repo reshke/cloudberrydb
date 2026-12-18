@@ -1,0 +1,7 @@
+Hash Join
+  Hash Cond: (share0_ref2.i = share0_ref1.i)
+  ->  Shared Scan (share slice:id -1:0)
+  ->  Hash
+        ->  Shared Scan (share slice:id -1:0)
+              ->  Function Scan on generate_series i
+Optimizer: Postgres query optimizer
