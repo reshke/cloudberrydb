@@ -5122,6 +5122,9 @@ reapply_stacked_values(struct config_generic *variable,
 	const char *name = variable->name;
 	GucStack   *oldvarstack = variable->stack;
 
+	/* A GUC stack can grow with the number of nested transaction levels. */
+	check_stack_depth();
+
 	if (stack != NULL)
 	{
 		/* First, recurse, so that stack items are processed bottom to top */
