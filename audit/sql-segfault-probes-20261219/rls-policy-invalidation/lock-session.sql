@@ -1,0 +1,2 @@
+BEGIN;
+LOCK TABLE pg_auth_members IN ACCESS EXCLUSIVE MODE;

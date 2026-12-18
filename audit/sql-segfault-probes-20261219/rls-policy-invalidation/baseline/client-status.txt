@@ -1,0 +1,4 @@
+lock_holder_exit_status=0
+query_psql_exit_status=0
+pg_ctl_status_exit_status=0
+health_psql_exit_status=0
