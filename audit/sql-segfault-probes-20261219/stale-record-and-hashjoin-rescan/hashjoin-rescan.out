@@ -1,0 +1,23 @@
+Aggregate (actual rows=1 loops=1)
+  ->  Nested Loop (actual rows=3 loops=1)
+        ->  Values Scan on "*VALUES*" (actual rows=3 loops=1)
+        ->  Materialize (actual rows=1 loops=3)
+              ->  Limit (actual rows=1 loops=3)
+                    ->  Result (actual rows=1 loops=3)
+                          One-Time Filter: ("*VALUES*".column1 > 0)
+                          ->  Hash Join (actual rows=1 loops=3)
+                                Hash Cond: (a.k = b.k)
+                                Extra Text: Initial batch 0:
+  Wrote 3456K bytes to inner workfile.
+  Wrote 64K bytes to outer workfile.
+Hash chain length 1.9 avg, 10 max, using 25577 of 32768 buckets. Skipped 3 empty batches.
+                                ->  Seq Scan on hj_probe_a a (actual rows=3003 loops=3)
+                                ->  Hash (actual rows=200000 loops=3)
+                                      Buckets: 32768  Batches: 4  Memory Usage: 2001kB
+                                      ->  Seq Scan on hj_probe_b b (actual rows=200000 loops=3)
+Optimizer: Postgres query optimizer
+
+ ?column? 
+----------
+       42
+(1 row)

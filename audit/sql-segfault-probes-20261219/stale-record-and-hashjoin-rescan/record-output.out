@@ -1,0 +1,15 @@
+CREATE TABLE
+INSERT 0 1
+BEGIN
+DECLARE CURSOR
+COMMIT
+ALTER TABLE
+ stale_rec_probe 
+-----------------
+ (7,old,)
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
