@@ -1,0 +1,296 @@
+SET statement_timeout = '5s'
+SET
+SELECT daterange(NULL::date, NULL::date) IS NULL;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT daterange(NULL::date, NULL::date, NULL::text) IS NULL;
+psql:/tmp/nonstrict-probes.sql:2: ERROR:  range constructor flags argument must not be null
+SELECT float8_pivot_accum(NULL::double precision[], NULL::text[], NULL::text, NULL::double precision) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT format(NULL::text) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT format_type(NULL::oid, NULL::integer) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT get_tablespace_version_directory_name() IS NULL;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT gp_hyperloglog_merge(NULL::gp_hyperloglog_estimator, NULL::gp_hyperloglog_estimator) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT gp_percentile_cont_float8_transition(NULL::double precision, NULL::double precision, NULL::double precision, NULL::bigint, NULL::bigint) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT gp_percentile_cont_interval_transition(NULL::interval, NULL::interval, NULL::double precision, NULL::bigint, NULL::bigint) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT gp_percentile_cont_timestamp_transition(NULL::timestamp without time zone, NULL::timestamp without time zone, NULL::double precision, NULL::bigint, NULL::bigint) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT gp_percentile_cont_timestamptz_transition(NULL::timestamp with time zone, NULL::timestamp with time zone, NULL::double precision, NULL::bigint, NULL::bigint) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT inet_client_addr() IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT inet_client_port() IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT inet_server_addr() IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT inet_server_port() IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT int2_matrix_accum(NULL::bigint[], NULL::smallint[]) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT int2_sum(NULL::bigint, NULL::smallint) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT int4_matrix_accum(NULL::bigint[], NULL::integer[]) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT int4_pivot_accum(NULL::bigint[], NULL::text[], NULL::text, NULL::integer) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT int4_sum(NULL::bigint, NULL::integer) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT int4range(NULL::integer, NULL::integer) IS NULL;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT int4range(NULL::integer, NULL::integer, NULL::text) IS NULL;
+psql:/tmp/nonstrict-probes.sql:22: ERROR:  range constructor flags argument must not be null
+SELECT int8_pivot_accum(NULL::bigint[], NULL::text[], NULL::text, NULL::bigint) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT int8_sum(NULL::numeric, NULL::bigint) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT int8range(NULL::bigint, NULL::bigint) IS NULL;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT int8range(NULL::bigint, NULL::bigint, NULL::text) IS NULL;
+psql:/tmp/nonstrict-probes.sql:26: ERROR:  range constructor flags argument must not be null
+SELECT interval_bound(NULL::numeric, NULL::numeric, NULL::integer) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT interval_bound(NULL::numeric, NULL::numeric, NULL::integer, NULL::numeric) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT interval_bound(NULL::timestamp without time zone, NULL::interval, NULL::integer) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT interval_bound(NULL::timestamp without time zone, NULL::interval, NULL::integer, NULL::timestamp without time zone) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT interval_bound(NULL::timestamp with time zone, NULL::interval, NULL::integer) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT interval_bound(NULL::timestamp with time zone, NULL::interval, NULL::integer, NULL::timestamp with time zone) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT json_build_array() IS NULL;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT json_build_object() IS NULL;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT jsonb_build_array() IS NULL;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT jsonb_build_object() IS NULL;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT jsonb_set_lax(NULL::jsonb, NULL::text[], NULL::jsonb, NULL::boolean, NULL::text) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT numrange(NULL::numeric, NULL::numeric) IS NULL;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT numrange(NULL::numeric, NULL::numeric, NULL::text) IS NULL;
+psql:/tmp/nonstrict-probes.sql:39: ERROR:  range constructor flags argument must not be null
+SELECT "overlaps"(NULL::time with time zone, NULL::time with time zone, NULL::time with time zone, NULL::time with time zone) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT "overlaps"(NULL::timestamp with time zone, NULL::timestamp with time zone, NULL::timestamp with time zone, NULL::timestamp with time zone) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT "overlaps"(NULL::time without time zone, NULL::time without time zone, NULL::time without time zone, NULL::time without time zone) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT "overlaps"(NULL::timestamp without time zone, NULL::timestamp without time zone, NULL::timestamp without time zone, NULL::timestamp without time zone) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT quote_nullable(NULL::text) IS NULL;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT similar_escape(NULL::text, NULL::text) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT string_to_array(NULL::text, NULL::text, NULL::text) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT string_to_array(NULL::text, NULL::text) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT tsrange(NULL::timestamp without time zone, NULL::timestamp without time zone) IS NULL;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT tsrange(NULL::timestamp without time zone, NULL::timestamp without time zone, NULL::text) IS NULL;
+psql:/tmp/nonstrict-probes.sql:49: ERROR:  range constructor flags argument must not be null
+SELECT tstzrange(NULL::timestamp with time zone, NULL::timestamp with time zone) IS NULL;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT tstzrange(NULL::timestamp with time zone, NULL::timestamp with time zone, NULL::text) IS NULL;
+psql:/tmp/nonstrict-probes.sql:51: ERROR:  range constructor flags argument must not be null
+SELECT xmlconcat2(NULL::xml, NULL::xml) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT 42
+ ?column? 
+----------
+       42
+(1 row)
+
