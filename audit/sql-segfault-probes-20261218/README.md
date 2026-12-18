@@ -223,3 +223,60 @@ reached `42`. No backend termination or SIGSEGV was observed. This is a
 negative probe, not a finding. See
 [`icu-collation-core.sql`](icu-collation-core.sql) and
 [`icu-collation-core.out`](icu-collation-core.out).
+
+## User-defined operators with built-in selectivity estimators
+
+Reviewed planner paths where a SQL-created operator can select a built-in
+restriction or join estimator, focusing on places that reinterpret a `Const`
+Datum as a pointer. The CTID-specific branch in `scalarineqsel()` requires the
+constant type to be `tid` before reading it as an `ItemPointer`. The array,
+range, and multirange estimators check the constant's type before detoasting
+it, and the network estimator rejects operator OIDs outside its supported
+inet operators. These checks prevent the mismatched-Datum dereference pattern
+in the reviewed paths. This was source review only; it found no new crash
+candidate and is not a finding.
+
+## Numeric and ACL text-input follow-up (2026-12-18)
+
+On a disposable Cloudberry 3.0 utility-mode postmaster, a non-superuser passed
+6,056 generated strings through `pg_input_is_valid(..., 'numeric')`, including
+decimal/exponent boundaries, malformed separators, and binary/octal/hex
+prefixes. The server accepted 1,748 and rejected the rest; the session
+returned `42`. A second non-superuser pass sent 6,031 generated ACL strings
+through `pg_input_is_valid(..., 'aclitem')`, covering quoted/escaped/overlong
+names, privilege strings, and grantor syntax. It accepted 69; the session
+again returned `42`. The postmaster remained responsive, with no SIGSEGV or
+PANIC in its log. These are negative parser probes, not findings.
+
+## GPORCA recursive helper screening
+
+Reviewed several self-recursive expression helpers that lack their own
+`GPOS_CHECK_STACK_SIZE`. `CUtils::FExprHasAnyCrFromCrs()` is called only from
+`CExpressionPreprocessor::PexprExistWithPredFromINSubq()`, whose recursive
+walk checks stack size at every node before it reaches the helper. The same
+expression depth has therefore already passed a guarded walk; this is not an
+independent unbounded-recursion candidate.
+
+Also reviewed `CUtils::ReplaceColrefWithProjectExpr()`, which is called from
+the guarded `PexprTransposeSelectAndProject()` path after the input expression
+has been visited by guarded `PexprCollapseProjects()`. `FHasCountAggMatchingColumn()`
+and `FHasAggWindowFunc()` remain source-level leads because their recursive
+walks have no local check, but no independent SQL path or crash was confirmed.
+The disposable utility-mode instance used here selects the PostgreSQL planner;
+trying dispatcher mode without configured segments fails with “number of
+segment databases cannot be 0”. These GPORCA leads are unverified and are not
+counted as findings.
+
+## Composite conversion after table descriptor changes
+
+A held cursor over a child table retained a composite row across parent-table
+DDL. A non-superuser then cast that stale child row to the parent row type and
+inserted it into a sink table. Before the fix, the call crashed in
+`ExecEvalConvertRowtype()` while detoasting the first field. The checked-in
+reproduction, setup, and server backtrace are in
+[`rowtype-convert-stale-child`](rowtype-convert-stale-child/README.md). The
+executor conversion path now validates the composite datum against its input
+descriptor, and `rowtypes_alter.sql` covers the error path. This uses the same
+stale-row-descriptor setup as the existing `FieldSelect` crash but reaches a
+separate executor conversion path; count it as related rather than an
+independent root-cause class until the broader audit classifies it.

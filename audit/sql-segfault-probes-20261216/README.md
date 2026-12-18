@@ -1890,9 +1890,11 @@ values repeated 40 times each; `pg_stats` reported total MCV frequency
 skew optimization. A second run used 110 repeated values, with MCV frequency
 `0.01102`, `work_mem = '8MB'`, and `MALLOC_PERTURB_=165` on the isolated
 postmaster. The Hash and HashJoin nodes each ran three times with four batches,
-and the backend still did not crash. The source conditions for skew setup were
-met, but `skewEnabled` was not instrumented directly, so the stale-pointer path
-remains unconfirmed and is not counted.
+and the backend still did not crash. A later instrumented run of the 200,000-row
+case confirmed `ExecHashBuildSkewHash()` ran with a valid skew table and four
+batches, but `skewEnabled` was already false at both rescan entries; the
+suspected `ExecHashTableReset()` path was not reached. No SIGSEGV occurred, so
+this remains an unconfirmed candidate and is not counted.
 
 ## NestedLoop and MergeJoin tuple-lifetime review
 

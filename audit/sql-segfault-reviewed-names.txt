@@ -760,3 +760,8 @@ server-core-stable-set-returning-pg_catalog-functions-30-calls-29-results-1-norm
 server-core-sql-mix-fuzz-1200-queries-normal-postmaster-ORCA-on-distributed-table-declared-but-no-gp-segments-configured-coordinator-only-final42-no-crash
 server-core-optimizer-nested-singleton-LEFT-JOIN-2500-utility-optimizer-off-collapse-limits-1-on-stale-2026-12-07-binary-server-SIGKILL-postmaster-recovers-42-not-SIGSEGV-not-counted
 server-core-scalar-sublink-chain-500-1500-utility-success-3000-stack-depth-error-5000-memory-exhausted-on-stale-2026-12-07-binary-followup42-no-SIGSEGV-not-counted
+server-core-user-defined-operators-builtin-selectivity-estimator-constant-datum-type-checks-source-review-no-new-candidate
+server-core-numeric-text-input-decimal-exponent-underscore-and-base-prefix-6056-cases-non-superuser-no-crash
+server-core-aclitem-text-input-quoted-role-and-privilege-syntax-6031-cases-non-superuser-no-crash
+server-core-ORCA-FExprHasAnyCrFromCrs-same-tree-depth-already-checked-by-PexprExistWithPredFromINSubq-not-independent
+server-core-ORCA-ReplaceColrefWithProjectExpr-FHasCountAggMatchingColumn-FHasAggWindowFunc-recursion-source-review-no-SQL-crash-testable-without-segment-config-not-counted
