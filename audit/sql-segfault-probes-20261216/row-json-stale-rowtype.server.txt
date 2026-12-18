@@ -1,0 +1,16 @@
+Both serialization repros were run in single-user mode against the vulnerable
+backend. Each terminated with SIGSEGV while executing its DO block, before the
+following SELECT 42. The row_to_json attempt was run with core dumps enabled,
+but the sandbox did not retain a core file. GDB could not produce a stack for
+the old installed backend in this harness.
+
+Source path for row_to_json:
+  composite_to_json() -> heap_getattr() at src/backend/utils/adt/json.c:670
+  -> datum_to_json() -> row_to_json()
+
+Source path for to_jsonb:
+  composite_to_jsonb() -> heap_getattr() at src/backend/utils/adt/jsonb.c:1116
+  -> datum_to_jsonb() -> to_jsonb()
+
+Both paths now call record_validate_tuple() before reading attributes. Their
+patched outputs show ERROR: malformed record datum followed by SELECT 42.

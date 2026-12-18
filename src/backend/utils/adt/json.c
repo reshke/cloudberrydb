@@ -29,6 +29,7 @@
 #include "utils/json.h"
 #include "utils/jsonfuncs.h"
 #include "utils/lsyscache.h"
+#include "utils/rowtypes.h"
 #include "utils/typcache.h"
 
 typedef enum					/* type categories for datum_to_json */
@@ -643,6 +644,7 @@ composite_to_json(Datum composite, StringInfo result, bool use_line_feeds)
 	tmptup.t_len = HeapTupleHeaderGetDatumLength(td);
 	tmptup.t_data = td;
 	tuple = &tmptup;
+	record_validate_tuple(tuple, tupdesc);
 
 	appendStringInfoChar(result, '{');
 

@@ -265,6 +265,49 @@ SELECT 42;
        42
 (1 row)
 
+-- JSON serialization must reject stale composite bytes before heap_getattr.
+CREATE TEMP TABLE rta_json_out_record (a integer, b integer);
+CREATE TABLE
+DO $$
+DECLARE
+	r rta_json_out_record%ROWTYPE;
+BEGIN
+	INSERT INTO rta_json_out_record VALUES (1000000000, 42);
+	SELECT * INTO r FROM rta_json_out_record;
+	ALTER TABLE rta_json_out_record ALTER COLUMN a TYPE text USING a::text;
+	PERFORM row_to_json(r);
+END;
+$$;
+ERROR:  malformed record datum
+DROP TABLE rta_json_out_record;
+DROP TABLE
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+
+CREATE TEMP TABLE rta_jsonb_out_record (a integer, b integer);
+CREATE TABLE
+DO $$
+DECLARE
+	r rta_jsonb_out_record%ROWTYPE;
+BEGIN
+	INSERT INTO rta_jsonb_out_record VALUES (1000000000, 42);
+	SELECT * INTO r FROM rta_jsonb_out_record;
+	ALTER TABLE rta_jsonb_out_record ALTER COLUMN a TYPE text USING a::text;
+	PERFORM to_jsonb(r);
+END;
+$$;
+ERROR:  malformed record datum
+DROP TABLE rta_jsonb_out_record;
+DROP TABLE
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+
 --
 -- Cached plans
 --

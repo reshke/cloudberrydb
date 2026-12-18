@@ -29,6 +29,7 @@
 #include "utils/jsonb.h"
 #include "utils/jsonfuncs.h"
 #include "utils/lsyscache.h"
+#include "utils/rowtypes.h"
 #include "utils/syscache.h"
 #include "utils/typcache.h"
 
@@ -1087,6 +1088,7 @@ composite_to_jsonb(Datum composite, JsonbInState *result)
 	tmptup.t_len = HeapTupleHeaderGetDatumLength(td);
 	tmptup.t_data = td;
 	tuple = &tmptup;
+	record_validate_tuple(tuple, tupdesc);
 
 	result->res = pushJsonbValue(&result->parseState, WJB_BEGIN_OBJECT, NULL);
 

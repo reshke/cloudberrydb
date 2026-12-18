@@ -1,0 +1,6 @@
+Vulnerable backend result:
+
+The single-user postgres process terminated with SIGSEGV (exit status 139)
+while executing the DO block. The following SELECT 42 was not reached.
+
+Patched backend output: to-jsonb-stale-rowtype.fixed.out

@@ -181,6 +181,35 @@ $$;
 DROP TABLE rta_json_record;
 SELECT 42;
 
+-- JSON serialization must reject stale composite bytes before heap_getattr.
+CREATE TEMP TABLE rta_json_out_record (a integer, b integer);
+DO $$
+DECLARE
+	r rta_json_out_record%ROWTYPE;
+BEGIN
+	INSERT INTO rta_json_out_record VALUES (1000000000, 42);
+	SELECT * INTO r FROM rta_json_out_record;
+	ALTER TABLE rta_json_out_record ALTER COLUMN a TYPE text USING a::text;
+	PERFORM row_to_json(r);
+END;
+$$;
+DROP TABLE rta_json_out_record;
+SELECT 42;
+
+CREATE TEMP TABLE rta_jsonb_out_record (a integer, b integer);
+DO $$
+DECLARE
+	r rta_jsonb_out_record%ROWTYPE;
+BEGIN
+	INSERT INTO rta_jsonb_out_record VALUES (1000000000, 42);
+	SELECT * INTO r FROM rta_jsonb_out_record;
+	ALTER TABLE rta_jsonb_out_record ALTER COLUMN a TYPE text USING a::text;
+	PERFORM to_jsonb(r);
+END;
+$$;
+DROP TABLE rta_jsonb_out_record;
+SELECT 42;
+
 
 --
 -- Cached plans

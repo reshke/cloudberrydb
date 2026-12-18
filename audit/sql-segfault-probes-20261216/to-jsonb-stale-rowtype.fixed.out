@@ -1,0 +1,14 @@
+
+PostgreSQL stand-alone backend 16.9
+backend> backend> 2026-12-18 05:47:24.678213 MSK,,,p11,th987740544,,,,954,,cmd5,seg-1,,,x954,sx1,"ERROR","XX001","malformed record datum",,,,,"SQL statement ""SELECT to_jsonb(r)""
+PL/pgSQL function inline_code_block line 1 at PERFORM","DO $$ DECLARE r stale_record%ROWTYPE; BEGIN INSERT INTO stale_record VALUES (1000000000, 42); SELECT * INTO r FROM stale_record; ALTER TABLE stale_record ALTER COLUMN a TYPE text USING a::text; PERFORM to_jsonb(r); END $$;
+",,"record_validate_tuple","rowtypes.c",160,
+2026-12-18 05:47:24.678547 MSK,,,p11,th987740544,,,,954,,cmd5,seg-1,,,x954,sx1,"LOG","00000","An exception was encountered during the execution of statement: DO $$ DECLARE r stale_record%ROWTYPE; BEGIN INSERT INTO stale_record VALUES (1000000000, 42); SELECT * INTO r FROM stale_record; ALTER TABLE stale_record ALTER COLUMN a TYPE text USING a::text; PERFORM to_jsonb(r); END $$;
+",,,,,,"DO $$ DECLARE r stale_record%ROWTYPE; BEGIN INSERT INTO stale_record VALUES (1000000000, 42); SELECT * INTO r FROM stale_record; ALTER TABLE stale_record ALTER COLUMN a TYPE text USING a::text; PERFORM to_jsonb(r); END $$;
+",,"elog_exception_statement","elog.c",2331,
+backend> 	 1: ?column?	(typeid = 23, len = 4, typmod = -1, byval = t)
+	----
+	 1: ?column? = "42"	(typeid = 23, len = 4, typmod = -1, byval = t)
+	----
+backend> 2026-12-18 05:47:24.681273 MSK,,,p11,th987740544,,,,0,,cmd7,seg-1,,,,,"LOG","00000","checkpoint starting: shutdown immediate",,,,,,,,"LogCheckpointStart","xlog.c",6678,
+2026-12-18 05:47:24.687213 MSK,,,p11,th987740544,,,,0,,cmd7,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 27 buffers (0.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.002 s, total=0.007 s; sync files=21, longest=0.001 s, average=0.001 s; distance=404 kB, estimate=404 kB; lsn=0/4B0CB10, redo lsn=0/4B0CB10",,,,,,,,"LogCheckpointEnd","xlog.c",6767,

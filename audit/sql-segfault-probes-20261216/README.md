@@ -31,6 +31,19 @@ single-user mode returned `ERROR: malformed record datum`, then completed
 ([`core.bt.txt`](jsonb-populate-record-rowtype.core.bt.txt)), patched output
 ([`fixed.out`](jsonb-populate-record-rowtype.fixed.out)), and server notes.
 
+The same stale tuple also crashes `row_to_json()` and `to_jsonb()`: both
+serialize composite fields through `heap_getattr()` using the current
+descriptor. Added the same tuple validation before those reads. Both patched
+single-user repros now return `ERROR: malformed record datum` and then
+`SELECT 42`; they are tracked as related call paths and are not separate
+independent findings. SQL and before/after outputs are in
+[`row-to-json-stale-rowtype.sql`](row-to-json-stale-rowtype.sql),
+[`to-jsonb-stale-rowtype.sql`](to-jsonb-stale-rowtype.sql), and their `.out`
+files. The vulnerable runs terminated with SIGSEGV (exit status 139); the
+sandbox retained no core file, so there is no symbolized backtrace. See
+[`row-json-stale-rowtype.server.txt`](row-json-stale-rowtype.server.txt) for
+the run notes and patched stack output.
+
 ## Distributed `UPDATE` distribution-key SplitUpdate smoke probe
 
 Reviewed `nodeSplitUpdate.c`'s junk-attribute and tuple-value indexing, then

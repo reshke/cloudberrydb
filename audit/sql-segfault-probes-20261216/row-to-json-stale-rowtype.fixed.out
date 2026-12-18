@@ -1,0 +1,23 @@
+2026-12-18 05:47:21.377478 MSK,,,p11,th860871040,,,,0,,,seg-1,,,,,"LOG","00000","database system was interrupted; last known up at 2026-12-18 05:46:42 MSK",,,,,,,,"StartupXLOG","xlog.c",5396,
+2026-12-18 05:47:21.377638 MSK,,,p11,th860871040,,,,0,,,seg-1,,,,,"LOG","00000","Synchronization of the wal directory starts.",,,,,,,,"SyncAllXLogFiles","fd.c",3677,
+2026-12-18 05:47:21.378274 MSK,,,p11,th860871040,,,,0,,,seg-1,,,,,"LOG","00000","synchronization of the wal directory finishes.",,,,,,,,"SyncAllXLogFiles","fd.c",3679,
+2026-12-18 05:47:21.378441 MSK,,,p11,th860871040,,,,0,,,seg-1,,,,,"LOG","00000","database system was not properly shut down; automatic recovery in progress",,,,,,,,"InitWalRecovery","xlogrecovery.c",943,
+2026-12-18 05:47:21.379608 MSK,,,p11,th860871040,,,,0,,,seg-1,,,,,"LOG","00000","redo starts at 0/49F36D0",,,,,,,,"PerformWalRecovery","xlogrecovery.c",1760,
+2026-12-18 05:47:21.380382 MSK,,,p11,th860871040,,,,0,,,seg-1,,,,,"LOG","00000","invalid record length at 0/4A441D0: expected at least 24, got 0",,,,,,,,"ReadRecord","xlogrecovery.c",3249,
+2026-12-18 05:47:21.380493 MSK,,,p11,th860871040,,,,0,,,seg-1,,,,,"LOG","00000","redo done at 0/4A43D48 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s",,,,,,,,"PerformWalRecovery","xlogrecovery.c",1906,
+2026-12-18 05:47:21.382276 MSK,,,p11,th860871040,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint starting: end-of-recovery immediate wait",,,,,,,,"LogCheckpointStart","xlog.c",6678,
+2026-12-18 05:47:21.387428 MSK,,,p11,th860871040,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 25 buffers (0.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.002 s, total=0.006 s; sync files=20, longest=0.001 s, average=0.001 s; distance=322 kB, estimate=322 kB; lsn=0/4A441D0, redo lsn=0/4A441D0",,,,,,,,"LogCheckpointEnd","xlog.c",6767,
+
+PostgreSQL stand-alone backend 16.9
+backend> backend> 2026-12-18 05:47:21.402643 MSK,,,p11,th860871040,,,,951,,cmd5,seg-1,,,x951,sx1,"ERROR","XX001","malformed record datum",,,,,"SQL statement ""SELECT row_to_json(r)""
+PL/pgSQL function inline_code_block line 1 at PERFORM","DO $$ DECLARE r stale_record%ROWTYPE; BEGIN INSERT INTO stale_record VALUES (1000000000, 42); SELECT * INTO r FROM stale_record; ALTER TABLE stale_record ALTER COLUMN a TYPE text USING a::text; PERFORM row_to_json(r); END $$;
+",,"record_validate_tuple","rowtypes.c",160,
+2026-12-18 05:47:21.402964 MSK,,,p11,th860871040,,,,951,,cmd5,seg-1,,,x951,sx1,"LOG","00000","An exception was encountered during the execution of statement: DO $$ DECLARE r stale_record%ROWTYPE; BEGIN INSERT INTO stale_record VALUES (1000000000, 42); SELECT * INTO r FROM stale_record; ALTER TABLE stale_record ALTER COLUMN a TYPE text USING a::text; PERFORM row_to_json(r); END $$;
+",,,,,,"DO $$ DECLARE r stale_record%ROWTYPE; BEGIN INSERT INTO stale_record VALUES (1000000000, 42); SELECT * INTO r FROM stale_record; ALTER TABLE stale_record ALTER COLUMN a TYPE text USING a::text; PERFORM row_to_json(r); END $$;
+",,"elog_exception_statement","elog.c",2331,
+backend> 	 1: ?column?	(typeid = 23, len = 4, typmod = -1, byval = t)
+	----
+	 1: ?column? = "42"	(typeid = 23, len = 4, typmod = -1, byval = t)
+	----
+backend> 2026-12-18 05:47:21.405516 MSK,,,p11,th860871040,,,,0,,cmd7,seg-1,,,,,"LOG","00000","checkpoint starting: shutdown immediate",,,,,,,,"LogCheckpointStart","xlog.c",6678,
+2026-12-18 05:47:21.410163 MSK,,,p11,th860871040,,,,0,,cmd7,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 25 buffers (0.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.002 s, total=0.006 s; sync files=20, longest=0.001 s, average=0.001 s; distance=398 kB, estimate=398 kB; lsn=0/4AA7A18, redo lsn=0/4AA7A18",,,,,,,,"LogCheckpointEnd","xlog.c",6767,
