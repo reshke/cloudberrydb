@@ -1,0 +1,29 @@
+CREATE ROLE segprobe LOGIN;
+CREATE ROLE
+SET ROLE segprobe;
+SET
+CREATE TEMP TABLE empty_target ();
+CREATE TABLE
+-- Empty target lists are allowed in a plain SELECT.
+SELECT FROM empty_target;
+--
+(0 rows)
+
+-- A zero-column NOT IN subquery is rejected during parse analysis, before
+-- CDB's NOT IN pull-up can inspect its target list.
+SELECT 1 WHERE 1 NOT IN (SELECT * FROM empty_target);
+psql:audit/sql-segfault-probes-20261218/cdb-subselect-empty-targetlist.sql:10: ERROR:  subquery has too few columns
+LINE 1: SELECT 1 WHERE 1 NOT IN (SELECT * FROM empty_target);
+                         ^
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+
+DROP TABLE empty_target;
+DROP TABLE
+RESET ROLE;
+RESET
+DROP ROLE segprobe;
+DROP ROLE

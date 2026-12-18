@@ -391,3 +391,26 @@ before another stack guard. No SIGSEGV was observed.
 The 500-join input and output are preserved in
 [`matview-join-collapse-1.sql`](matview-join-collapse-1.sql) and
 [`matview-join-collapse-1.out`](matview-join-collapse-1.out).
+
+## Logical output during pending partition detach candidate
+
+Reviewed `pgoutput`'s `publish_via_partition_root` handling, where an empty
+ancestor list would reach `llast_oid()`. The apparent trigger requires a
+partition marked `inhdetachpending`, but Cloudberry rejects
+`ALTER TABLE ... DETACH PARTITION ... CONCURRENTLY` in `ATExecDetachPartition()`
+with `FEATURE_NOT_SUPPORTED`. The pending-detach state therefore cannot be
+created through SQL in this build. This source-level candidate is unreachable
+and is not counted.
+
+## Empty target list in CDB `NOT IN` pull-up candidate
+
+Reviewed `cdbsubselect.c:has_resjunk()`, which calls `llast(tlist)` without an
+empty-list check. A zero-column temporary table permits `SELECT FROM
+empty_target`, which returns zero rows of zero columns without a crash. Using
+that query as the right side of `NOT IN` is rejected during parse analysis
+with `subquery has too few columns`, before the CDB pull-up calls
+`mutate_targetlist()` / `has_resjunk()`. The non-superuser probe then returned
+`SELECT 42` in the same session. The empty-list dereference is therefore not
+reachable through this SQL form and is not counted. See
+[`cdb-subselect-empty-targetlist.sql`](cdb-subselect-empty-targetlist.sql) and
+[`cdb-subselect-empty-targetlist.out`](cdb-subselect-empty-targetlist.out).

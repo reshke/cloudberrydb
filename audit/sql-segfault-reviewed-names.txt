@@ -770,3 +770,5 @@ server-core-regex-cdissect-nested-capture-groups-1000-5000-7500-non-superuser-su
 server-core-jsonb-input-nested-arrays-depth-1000-6500-success-depth-20000-100000-stack-depth-error-followup42-no-SIGSEGV
 server-core-optimizer-find_placeholders_recurse-left-deep-join-tree-guarded-by-parser-and-pullup-check_stack_depth-200-join-success-600-join-cassert-costsize-not-SIGSEGV
 server-core-range-multirange-text-and-binary-recv-fuzz-1509-int4multirange-text-100-multirange-copy-250-range-copy-followup42-no-SIGSEGV
+server-core-pgoutput-publish-via-root-empty-ancestor-list-requires-pending-partition-detach-but-Cloudberry-DETACH-CONCURRENTLY-returns-feature-not-supported-not-SQL-reachable
+server-core-cdbsubselect-has_resjunk-empty-targetlist-zero-column-NOT-IN-rejected-in-parse-analysis-before-CDB-pullup-non-superuser-followup42-not-SQL-reachable
