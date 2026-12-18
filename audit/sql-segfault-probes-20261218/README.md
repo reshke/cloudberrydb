@@ -350,3 +350,33 @@ the session returned `42`. Binary `COPY` then sent 100 handcrafted and random
 functions. Invalid range lengths and negative multirange counts returned
 ordinary errors, successful rows were copied, and the same session returned
 `42`. No backend signal or SIGSEGV occurred; these are negative decoder probes.
+
+## Nested `DO INSTEAD` rule rewrite follow-up
+
+As a non-superuser, a 2,500-table `ON INSERT DO INSTEAD` chain returned the
+ordinary `stack depth limit exceeded` error at `max_stack_depth = 100kB`; a
+separate query in the same postmaster returned `42`. This is consistent with
+the earlier 1,500-level success and does not establish a SQL-reachable crash
+under normal settings. A separate 6,000-level run had ended with signal 9,
+without a SIGSEGV backtrace, so that resource-limited result remains
+inconclusive and is not counted.
+
+## Thesaurus fallback recursion bound
+
+`LexizeExec()` recurses when a thesaurus asks for another word and the next
+token is mapped to a different dictionary. A role with schema `CREATE` built a
+configuration with the maximum supported 100 dictionaries, mapped `asciiword`
+to all of them and `uint` to the last one, then ran `to_tsvector()` over
+`one 123`. It returned `'1':1`, and the session returned `42`; no crash was
+observed. The source caps the number of dictionaries per token type at
+`MAXDICTSPERTT = 100`. An attempted 1,000-dictionary mapping was rejected by
+that guard before execution. This is not a finding.
+
+## Materialized-view join-tree traversal resource probe
+
+Reviewed the unguarded recursive `extract_base_relids_from_jointree()` path
+used by materialized-view creation. A `CREATE MATERIALIZED VIEW` statement
+with 1,000 explicit joins of aliases of one table ran for about twelve minutes
+before the backend was killed by signal 9. There was no signal 11 or backtrace,
+and the local utility-mode cluster had no segment databases. This does not
+confirm a SIGSEGV and is not counted as a finding.
