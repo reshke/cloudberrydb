@@ -1,0 +1,20 @@
+Update/EPQ case:
+MERGE 1000
+ epq_updated | direct_updated | total
+        1000 |              0 | 1000
+SELECT 42 returned 42
+
+Concurrent delete/matched-to-not-matched case:
+MERGE 1000
+ touched | total
+    1000 | 1000
+SELECT 42 returned 42
+
+Concurrent key-update/matched-to-not-matched case:
+MERGE 1
+ id    | v
+10001  | 1
+1      | 100
+SELECT 42 returned 42
+
+No ERROR, FATAL, PANIC, or SIGSEGV was observed.
