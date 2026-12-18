@@ -1,0 +1,8 @@
+Run: deterministic 1,200-query SQL-mix workload on a real two-primary-segment
+Cloudberry cluster; see sql-mix-fuzz-distributed.sql.
+Topology: gp_internal_is_singlenode=off; two primary segments (contents 0 and 1).
+Result: psql exited 0; no SQL errors or connection-loss messages; final SELECT
+42 returned 42, and a separate cluster health query returned 42.
+stderr: only the expected DROP SCHEMA cascade NOTICE.
+Conclusion: negative probe; no crash observed. Raw client output (4,056,091
+bytes) was checked and discarded.

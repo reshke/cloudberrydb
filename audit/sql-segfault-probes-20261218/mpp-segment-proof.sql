@@ -1,0 +1,10 @@
+DROP SCHEMA IF EXISTS mpp_segment_proof_20261218 CASCADE;
+CREATE SCHEMA mpp_segment_proof_20261218;
+SET search_path = mpp_segment_proof_20261218, pg_catalog;
+CREATE TABLE t (i int4, payload text) DISTRIBUTED BY (i);
+INSERT INTO t SELECT g, md5(g::text) FROM generate_series(1, 20000) AS g;
+SELECT gp_segment_id, count(*) FROM t GROUP BY 1 ORDER BY 1;
+EXPLAIN (ANALYZE, VERBOSE, COSTS OFF) SELECT count(*) FROM t WHERE i % 3 = 0;
+RESET search_path;
+DROP SCHEMA mpp_segment_proof_20261218 CASCADE;
+SELECT 42;

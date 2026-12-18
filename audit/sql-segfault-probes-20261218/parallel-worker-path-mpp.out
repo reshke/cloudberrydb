@@ -1,0 +1,66 @@
+                                                                                             QUERY PLAN                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather Motion 6:1  (slice1; segments: 6) (actual time=182.129..184.947 rows=97 loops=1)
+   Output: ((i % 97)), (count(*)), (sum(n)), (max(length(txt)))
+   ->  HashAggregate (actual time=178.861..178.975 rows=20 loops=1)
+         Output: ((i % 97)), count(*), sum(n), max(length(txt))
+         Group Key: ((t.i % 97))
+         work_mem: 9361kB  Segments: 6  Max: 1561kB (segment 0)  Workfile: (0 spilling)
+         Work_mem wanted: 1561K bytes avg, 1561K bytes max (seg0) to lessen workfile I/O affecting 6 workers.
+         Extra Text: (seg0)   hash table(s): 1; chain length 1.0 avg, 1 max; using 20 of 65536 buckets; total 0 expansions.
+ 
+         ->  Redistribute Motion 6:6  (slice2; segments: 6) (actual time=6.771..151.281 rows=51545 loops=1)
+               Output: ((i % 97)), n, txt
+               Hash Key: ((i % 97))
+               Hash Module: 2
+               ->  Parallel Seq Scan on parallel_worker_mpp_20261218.t (actual time=0.020..6.520 rows=49403 loops=1)
+                     Output: (i % 97), n, txt
+ Settings: optimizer = 'off', enable_parallel = 'on', min_parallel_table_scan_size = '0', parallel_setup_cost = '0', parallel_tuple_cost = '0', enable_indexscan = 'off', enable_bitmapscan = 'off'
+ Planning Time: 0.431 ms
+   (slice0)    Executor memory: 1575K bytes.
+ * (slice1)    Executor memory: 1661K bytes avg x 6x(0) workers, 1661K bytes max (seg0).  Work_mem: 1561K bytes max, 1561K bytes wanted.
+   (slice2)    Executor memory: 113K bytes avg x 6x(0) workers, 113K bytes max (seg0).
+ Memory used:  128000kB
+ Memory wanted:  1860kB
+ Optimizer: Postgres query optimizer
+ Execution Time: 203.986 ms
+(24 rows)
+
+                                                                                             QUERY PLAN                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate (actual time=43.937..43.939 rows=1 loops=1)
+   Output: count(*)
+   ->  Gather Motion 6:1  (slice1; segments: 6) (actual time=36.003..43.925 rows=6 loops=1)
+         Output: (PARTIAL count(*))
+         ->  Partial Aggregate (actual time=42.386..42.388 rows=1 loops=1)
+               Output: PARTIAL count(*)
+               ->  Parallel Hash Join (actual time=15.006..32.856 rows=3283 loops=1)
+                     Hash Cond: (b.i = a.i)
+                     ->  Parallel Seq Scan on parallel_worker_mpp_20261218.t b (actual time=0.010..3.691 rows=62522 loops=1)
+                           Output: b.i, b.n, b.txt
+                     ->  Parallel Hash (actual time=14.099..14.100 rows=2307 loops=1)
+                           Output: a.i
+                           Buckets: 1048576  Batches: 1  Memory Usage: 8480kB
+                           ->  Parallel Seq Scan on parallel_worker_mpp_20261218.t a (actual time=0.019..6.543 rows=2307 loops=1)
+                                 Output: a.i
+                                 Filter: ((a.i % 19) = 0)
+                                 Rows Removed by Filter: 41543
+ Settings: optimizer = 'off', enable_parallel = 'on', min_parallel_table_scan_size = '0', parallel_setup_cost = '0', parallel_tuple_cost = '0', enable_indexscan = 'off', enable_bitmapscan = 'off'
+ Planning Time: 0.319 ms
+   (slice0)    Executor memory: 115K bytes.
+   (slice1)    Executor memory: 182K bytes avg x 6x(0) workers, 182K bytes max (seg0).
+ Memory used:  128000kB
+ Optimizer: Postgres query optimizer
+ Execution Time: 45.806 ms
+(24 rows)
+
+ ?column? 
+----------
+       42
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+

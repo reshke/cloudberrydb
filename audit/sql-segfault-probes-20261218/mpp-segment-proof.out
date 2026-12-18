@@ -1,0 +1,27 @@
+ gp_segment_id | count 
+---------------+-------
+             0 |  9977
+             1 | 10023
+(2 rows)
+
+                                            QUERY PLAN                                             
+---------------------------------------------------------------------------------------------------
+ Aggregate (actual time=2.980..2.981 rows=1 loops=1)
+   Output: count(*)
+   ->  Gather Motion 2:1  (slice1; segments: 2) (actual time=0.852..2.766 rows=6666 loops=1)
+         ->  Seq Scan on mpp_segment_proof_20261218.t (actual time=0.029..0.702 rows=3333 loops=1)
+               Filter: ((t.i % 3) = 0)
+               Rows Removed by Filter: 6644
+ Planning Time: 2.933 ms
+   (slice0)    Executor memory: 113K bytes.
+   (slice1)    Executor memory: 110K bytes avg x 2x(0) workers, 110K bytes max (seg0).
+ Memory used:  128000kB
+ Optimizer: GPORCA
+ Execution Time: 3.663 ms
+(12 rows)
+
+ ?column? 
+----------
+       42
+(1 row)
+

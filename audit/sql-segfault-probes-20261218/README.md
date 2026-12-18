@@ -108,3 +108,38 @@ coordinator only and did not verify segment execution. This is a negative
 probe, not a finding. The exact SQL is in
 [`sql-mix-fuzz-distributed.sql`](sql-mix-fuzz-distributed.sql); the compact
 result record is in [`sql-mix-fuzz-distributed.out`](sql-mix-fuzz-distributed.out).
+
+## SQL-mix workload on a two-segment MPP cluster
+
+Repeated the same 1,200-query workload on a real two-primary-segment cluster.
+The run exited successfully, emitted no SQL errors or connection-loss
+messages, and ended with `SELECT 42`; a separate health query also returned
+42. Stderr contained only the expected schema-drop NOTICE. The compact result
+record is in [`sql-mix-fuzz-mpp.out`](sql-mix-fuzz-mpp.out); the raw 4 MB
+client output was discarded after checking it. This is a negative probe, not
+a finding.
+
+## Two-segment execution proof
+
+Created a 20,000-row distributed table on the two-segment cluster. Segment
+counts were 9,977 and 10,023, and `EXPLAIN ANALYZE` showed `Gather Motion 2:1`
+with two segments. The query and output are in
+[`mpp-segment-proof.sql`](mpp-segment-proof.sql) and
+[`mpp-segment-proof.out`](mpp-segment-proof.out).
+
+## Parallel executor paths on MPP
+
+Ran aggregate and hash-join queries with the PostgreSQL optimizer and parallel
+execution enabled on the two-segment cluster. The plans exercised MPP
+`Parallel Seq Scan`, `Parallel Hash Join`, and `Parallel Hash`, with
+`Gather Motion 6:1`; both queries and the final `SELECT 42` completed. No
+backend loss was observed. This is a negative probe, not a finding. See
+[`parallel-worker-path-mpp.sql`](parallel-worker-path-mpp.sql) and
+[`parallel-worker-path-mpp.out`](parallel-worker-path-mpp.out). The equivalent
+single-node normal-postmaster baseline is recorded in
+[`parallel-worker-path.sql`](parallel-worker-path.sql) and
+[`parallel-worker-path.out`](parallel-worker-path.out).
+
+[`parallel-hash-mpp.sql`](parallel-hash-mpp.sql) is a follow-up workload
+covering skew, NULL keys, low `work_mem`, and hash-join variants. It has not
+been run, so no result is claimed for it.

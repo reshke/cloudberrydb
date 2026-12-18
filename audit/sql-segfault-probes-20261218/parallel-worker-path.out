@@ -1,0 +1,53 @@
+                                                                                             QUERY PLAN                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate (actual time=82.952..83.284 rows=97 loops=1)
+   Output: ((i % 97)), count(*), sum(n), max(length(txt))
+   Group Key: (t.i % 97)
+   Batches: 1  Memory Usage: 6193kB
+   work_mem: 6193kB  Segments: 1  Max: 6193kB (segment -1)  Workfile: (0 spilling)
+   Work_mem wanted: 6193K bytes to lessen workfile I/O.
+   Extra Text: hash table(s): 1; chain length 1.0 avg, 1 max; using 97 of 262144 buckets; total 0 expansions.
+ 
+   ->  Seq Scan on parallel_worker_probe_20261218.t (actual time=0.022..51.736 rows=250000 loops=1)
+         Output: (i % 97), n, txt
+ Settings: optimizer = 'off', enable_parallel = 'on', min_parallel_table_scan_size = '0', parallel_setup_cost = '0', parallel_tuple_cost = '0', enable_indexscan = 'off', enable_bitmapscan = 'off'
+ Planning Time: 0.324 ms
+ * (slice0)    Executor memory: 6181K bytes.  Work_mem: 6193K bytes max, 6193K bytes wanted.
+ Optimizer: Postgres query optimizer
+ Execution Time: 84.449 ms
+(15 rows)
+
+                                                                                             QUERY PLAN                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=82.313..82.316 rows=1 loops=1)
+   Output: count(*)
+   ->  Hash Join (actual time=14.466..81.842 rows=13157 loops=1)
+         Hash Cond: (b.i = a.i)
+         work_mem: 1487kB  Segments: 1  Max: 1487kB (segment -1)  Workfile: (0 spilling)
+         Extra Text: Hash chain length 1.1 avg, 3 max, using 12530 of 131072 buckets.
+         ->  Seq Scan on parallel_worker_probe_20261218.t b (actual time=0.009..45.858 rows=250000 loops=1)
+               Output: b.i, b.n, b.txt
+         ->  Hash (actual time=14.430..14.432 rows=13157 loops=1)
+               Output: a.i
+               Buckets: 131072  Batches: 1  Memory Usage: 1487kB
+               ->  Seq Scan on parallel_worker_probe_20261218.t a (actual time=0.006..12.892 rows=13157 loops=1)
+                     Output: a.i
+                     Filter: ((a.i % 19) = 0)
+                     Rows Removed by Filter: 236843
+ Settings: optimizer = 'off', enable_parallel = 'on', min_parallel_table_scan_size = '0', parallel_setup_cost = '0', parallel_tuple_cost = '0', enable_indexscan = 'off', enable_bitmapscan = 'off'
+ Planning Time: 0.289 ms
+   (slice0)    Executor memory: 1600K bytes.  Work_mem: 1487K bytes max.
+ Optimizer: Postgres query optimizer
+ Execution Time: 82.362 ms
+(20 rows)
+
+ ?column? 
+----------
+       42
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+
