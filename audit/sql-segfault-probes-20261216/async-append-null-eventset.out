@@ -1,0 +1,40 @@
+ ?column? | current_setting 
+----------+-----------------
+       42 | utility
+(1 row)
+
+CREATE EXTENSION
+CREATE TABLE
+CREATE TABLE
+INSERT 0 2
+INSERT 0 2
+CREATE SERVER
+CREATE SERVER
+CREATE USER MAPPING
+CREATE USER MAPPING
+CREATE FOREIGN TABLE
+CREATE FOREIGN TABLE
+             QUERY PLAN              
+-------------------------------------
+ Append
+   ->  Async Foreign Scan on fdw_a
+   ->  Async Foreign Scan on fdw_b
+ Optimizer: Postgres query optimizer
+(4 rows)
+
+SET
+server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+connection to server was lost
+
+--- After-fix rerun of the same trigger SQL ---
+SET
+ a 
+---
+ 1
+ 2
+ 3
+ 4
+(4 rows)
+

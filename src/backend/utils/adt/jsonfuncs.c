@@ -35,6 +35,7 @@
 #include "utils/jsonfuncs.h"
 #include "utils/lsyscache.h"
 #include "utils/memutils.h"
+#include "utils/rowtypes.h"
 #include "utils/syscache.h"
 #include "utils/typcache.h"
 
@@ -3311,6 +3312,7 @@ populate_record(TupleDesc tupdesc,
 		tuple.t_data = defaultval;
 
 		/* Break down the tuple into fields */
+		record_validate_tuple(&tuple, tupdesc);
 		heap_deform_tuple(&tuple, tupdesc, values, nulls);
 	}
 	else

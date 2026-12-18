@@ -1,0 +1,15 @@
+Tested against the isolated local backend built from this search branch.
+
+int8range: accepted=74 rejected=408
+numrange: accepted=94 rejected=460
+daterange: accepted=42 rejected=368
+tsrange: accepted=109 rejected=373
+tstzrange: accepted=108 rejected=374
+int8multirange: accepted=141 rejected=674
+nummultirange: accepted=172 rejected=769
+datemultirange: accepted=80 rejected=591
+tsmultirange: accepted=213 rejected=602
+tstzmultirange: accepted=213 rejected=602
+post-probe SELECT 42: ok
+
+No connection loss or SQL-reachable signal 11 was observed.

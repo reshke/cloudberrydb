@@ -1,0 +1,30 @@
+Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1, assert build, two segments.
+Reproducer: held-composite-alter-type-sigsegv.sql
+The FETCH after ALTER TYPE terminated the coordinator backend. The exact
+reproducing role was NOLOGIN and not a superuser; it had USAGE and CREATE only
+on codex_stale_repro.
+
+2026-12-16 23:21:21.214390 MSK PANIC: Unexpected internal error: Master process received signal SIGSEGV
+1    0x55d28d1dc6e0 postgres gp_backtrace + 0x50
+2    0x55d28d1dc9b5 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7fe0969e7330 libc.so.6 <symbol not found> + 0x969e7330
+4    0x55d28cad6244 postgres detoast_attr + 0x114
+5    0x55d28d18d0f6 postgres text_to_cstring + 0x16
+6    0x55d28d1dfb74 postgres FunctionCall1Coll + 0x54
+7    0x55d28d13f9dc postgres record_out + 0x2cc
+8    0x55d28d1dfb74 postgres FunctionCall1Coll + 0x54
+9    0x55d28cadc122 postgres <symbol not found> + 0x8cadc122
+10   0x55d28d03c755 postgres <symbol not found> + 0x8d03c755
+11   0x55d28d03c896 postgres <symbol not found> + 0x8d03c896
+12   0x55d28d03ebba postgres PortalRun + 0x29a
+13   0x55d28d037120 postgres exec_simple_query + 0x730
+14   0x55d28d03bfe2 postgres PostgresMain + 0x2402
+15   0x55d28cf720ab postgres <symbol not found> + 0x8cf720ab
+16   0x55d28cf7312f postgres PostmasterMain + 0xfbf
+17   0x55d28cabe9a8 postgres main + 0x5d8
+18   0x7fe0969cc1ca libc.so.6 <symbol not found> + 0x969cc1ca
+19   0x7fe0969cc28b libc.so.6 __libc_start_main + 0x8b
+20   0x55d28cac3d85 postgres _start + 0x25
+
+Postmaster: server process was terminated by signal 11: Segmentation fault
+Failed process was running: FETCH 1 FROM c;

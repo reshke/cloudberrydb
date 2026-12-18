@@ -1,0 +1,14 @@
+
+PostgreSQL stand-alone backend 16.9
+backend> backend> 2026-12-18 05:35:32.635502 MSK,,,p12,th1588849024,,,,936,,cmd5,seg-1,,,x936,sx1,"ERROR","XX001","malformed record datum",,,,,"SQL statement ""SELECT jsonb_populate_record(r, '{""b"":2}'::jsonb)""
+PL/pgSQL function inline_code_block line 1 at PERFORM","DO $$ DECLARE r stale_record%ROWTYPE; BEGIN INSERT INTO stale_record VALUES (1000000000, 42); SELECT * INTO r FROM stale_record; ALTER TABLE stale_record ALTER COLUMN a TYPE text USING a::text; PERFORM jsonb_populate_record(r, '{""b"":2}'::jsonb); END $$;
+",,"record_validate_tuple","rowtypes.c",160,
+2026-12-18 05:35:32.635874 MSK,,,p12,th1588849024,,,,936,,cmd5,seg-1,,,x936,sx1,"LOG","00000","An exception was encountered during the execution of statement: DO $$ DECLARE r stale_record%ROWTYPE; BEGIN INSERT INTO stale_record VALUES (1000000000, 42); SELECT * INTO r FROM stale_record; ALTER TABLE stale_record ALTER COLUMN a TYPE text USING a::text; PERFORM jsonb_populate_record(r, '{""b"":2}'::jsonb); END $$;
+",,,,,,"DO $$ DECLARE r stale_record%ROWTYPE; BEGIN INSERT INTO stale_record VALUES (1000000000, 42); SELECT * INTO r FROM stale_record; ALTER TABLE stale_record ALTER COLUMN a TYPE text USING a::text; PERFORM jsonb_populate_record(r, '{""b"":2}'::jsonb); END $$;
+",,"elog_exception_statement","elog.c",2331,
+backend> 	 1: ?column?	(typeid = 23, len = 4, typmod = -1, byval = t)
+	----
+	 1: ?column? = "42"	(typeid = 23, len = 4, typmod = -1, byval = t)
+	----
+backend> 2026-12-18 05:35:32.638656 MSK,,,p12,th1588849024,,,,0,,cmd7,seg-1,,,,,"LOG","00000","checkpoint starting: shutdown immediate",,,,,,,,"LogCheckpointStart","xlog.c",6678,
+2026-12-18 05:35:32.644040 MSK,,,p12,th1588849024,,,,0,,cmd7,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 28 buffers (0.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.002 s, total=0.006 s; sync files=21, longest=0.001 s, average=0.001 s; distance=416 kB, estimate=416 kB; lsn=0/49B66E8, redo lsn=0/49B66E8",,,,,,,,"LogCheckpointEnd","xlog.c",6767,

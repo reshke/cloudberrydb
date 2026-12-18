@@ -1,0 +1,3 @@
+complex binary payloads: 540 completed, 1508 raised SQL errors; connection alive
+Postmaster start time and segment count after probe: 2026-12-16 14:31:50.265757+03 | 2
+No SIGSEGV or backend termination observed.

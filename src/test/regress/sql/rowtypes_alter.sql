@@ -2,12 +2,10 @@
 -- Test deforming composite datums with a descriptor they were not formed
 -- with. This file tests scenarios involving a single session.
 --
--- To make these tests stable and not crash - even if we do not [yet] prevent
--- unsafe deforming - we change columns from bytea to text. Both are varlena
--- types, thereby preventing out-of-range accesses.  To make it easy to detect
--- that something is wrong, we use the bytea values '\x4649584d45', which
--- deforms to 'FIXME' if wrongly interpreted as text (and '\x464958544f4f' as
--- 'FIXTOO').
+-- Most tests here change columns from bytea to text, both varlena types, to
+-- exercise descriptor changes without reading beyond the old attribute.  To
+-- make it easy to detect a wrong interpretation, the bytea values
+-- '\x4649584d45' and '\x464958544f4f' deform to 'FIXME' and 'FIXTOO' as text.
 
 -- Executes DDL from within a query
 CREATE FUNCTION rta_exec(cmd text) RETURNS void LANGUAGE plpgsql AS $$
@@ -121,6 +119,67 @@ FETCH NEXT FROM rta_cur;
 CLOSE rta_cur;
 DROP TYPE rta_range;
 DROP TABLE rta_tab;
+
+-- A holdable cursor can retain a composite datum across a type descriptor
+-- change.  The old int4 bytes must not be read as a varlena length.
+CREATE TYPE rta_hold_type AS (a int);
+CREATE TEMP TABLE rta_hold_tab (r rta_hold_type);
+INSERT INTO rta_hold_tab VALUES (ROW(67108864)::rta_hold_type);
+BEGIN;
+DECLARE rta_hold_cur CURSOR WITH HOLD FOR SELECT r FROM rta_hold_tab;
+COMMIT;
+DROP TABLE rta_hold_tab;
+ALTER TYPE rta_hold_type ALTER ATTRIBUTE a TYPE text;
+FETCH ALL FROM rta_hold_cur;
+CLOSE rta_hold_cur;
+DROP TYPE rta_hold_type;
+SELECT 42;
+
+-- Fixed-width uuid data can resemble indirect or expanded varlena pointers.
+-- Reject such tags before an output function follows the embedded pointer.
+CREATE TYPE rta_pointer_type AS (a uuid);
+CREATE TEMP TABLE rta_pointer_tab (r rta_pointer_type);
+INSERT INTO rta_pointer_tab VALUES
+  (ROW('01010000-0000-0000-0000-000000000000'::uuid)::rta_pointer_type),
+  (ROW('01020000-0000-0000-0000-000000000000'::uuid)::rta_pointer_type),
+  (ROW('01030000-0000-0000-0000-000000000000'::uuid)::rta_pointer_type);
+BEGIN;
+DECLARE rta_indirect_cur CURSOR WITH HOLD FOR
+  SELECT r FROM rta_pointer_tab
+  WHERE (r).a = '01010000-0000-0000-0000-000000000000'::uuid;
+DECLARE rta_expanded_ro_cur CURSOR WITH HOLD FOR
+  SELECT r FROM rta_pointer_tab
+  WHERE (r).a = '01020000-0000-0000-0000-000000000000'::uuid;
+DECLARE rta_expanded_rw_cur CURSOR WITH HOLD FOR
+  SELECT r FROM rta_pointer_tab
+  WHERE (r).a = '01030000-0000-0000-0000-000000000000'::uuid;
+COMMIT;
+DROP TABLE rta_pointer_tab;
+ALTER TYPE rta_pointer_type ALTER ATTRIBUTE a TYPE text;
+FETCH ALL FROM rta_indirect_cur;
+FETCH ALL FROM rta_expanded_ro_cur;
+FETCH ALL FROM rta_expanded_rw_cur;
+CLOSE rta_indirect_cur;
+CLOSE rta_expanded_ro_cur;
+CLOSE rta_expanded_rw_cur;
+DROP TYPE rta_pointer_type;
+SELECT 42;
+
+-- json[b]_populate_record must reject a composite tuple whose old row layout
+-- does not fit the descriptor after ALTER TABLE.
+CREATE TEMP TABLE rta_json_record (a integer, b integer);
+DO $$
+DECLARE
+	r rta_json_record%ROWTYPE;
+BEGIN
+	INSERT INTO rta_json_record VALUES (1000000000, 42);
+	SELECT * INTO r FROM rta_json_record;
+	ALTER TABLE rta_json_record ALTER COLUMN a TYPE text USING a::text;
+	PERFORM jsonb_populate_record(r, '{"b":2}'::jsonb);
+END;
+$$;
+DROP TABLE rta_json_record;
+SELECT 42;
 
 
 --

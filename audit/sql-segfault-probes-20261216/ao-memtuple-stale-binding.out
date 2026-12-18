@@ -1,0 +1,12 @@
+EXPLAIN (COSTS OFF) reported:
+
+Insert on audit_memtuple_bind_dst_20261216
+  -> Index Scan using audit_memtuple_bind_src_k_idx_20261216 on audit_memtuple_bind_src_20261216
+       Index Cond: ((k >= 1) AND (k <= 100))
+Optimizer: Postgres query optimizer
+
+The next statement returned this psql error (verbatim):
+
+ERROR:  Error on receive from seg1 2a02:6b8:c05:1e8a:10d:994f:40f2:0:59603: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.

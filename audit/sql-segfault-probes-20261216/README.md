@@ -1,5 +1,60 @@
 # SQL crash probes (2026-12-16)
 
+## Additional core SIGSEGV search count
+
+This branch's additional search objective is 30 independent SQL-reachable
+SIGSEGVs. So far, one new independent crash is confirmed: the AO stale MemTuple
+binding documented below. The held-composite crash is a related stale ROW
+descriptor variant of an existing finding and is not included in this count.
+Another SQL-reachable SIGSEGV was confirmed through `jsonb_populate_record`
+after changing a named row type's descriptor. Its independence from the
+held-composite stale-descriptor finding is still under review, so it is not
+included in the count yet; the repro and core backtrace are recorded in
+[`jsonb-populate-record-rowtype.sql`](jsonb-populate-record-rowtype.sql),
+[`jsonb-populate-record-rowtype.out`](jsonb-populate-record-rowtype.out), and
+[`jsonb-populate-record-rowtype.core.bt.txt`](jsonb-populate-record-rowtype.core.bt.txt).
+
+## `jsonb_populate_record` with a stale named-rowtype tuple
+
+Ran [`jsonb-populate-record-rowtype.sql`](jsonb-populate-record-rowtype.sql)
+against the assert build. After a temporary table's first column changed from
+`integer` to `text`, passing the previously fetched `%ROWTYPE` value as the
+base record to `jsonb_populate_record` terminated the backend with SIGSEGV.
+The core shows `heap_deform_tuple()` called by `populate_record()` in
+`jsonfuncs.c`, which attempts to fetch an `int4` datum through the new
+descriptor. The postmaster recovered. This is a confirmed crash path; it is
+not counted as independent until its relationship to the held-composite
+descriptor finding is reviewed. The guard now validates the tuple before
+`heap_deform_tuple()`; rerunning the scenario with the patched assert binary in
+single-user mode returned `ERROR: malformed record datum`, then completed
+`SELECT 42`. See the saved vulnerable backtrace
+([`core.bt.txt`](jsonb-populate-record-rowtype.core.bt.txt)), patched output
+([`fixed.out`](jsonb-populate-record-rowtype.fixed.out)), and server notes.
+
+## Distributed `UPDATE` distribution-key SplitUpdate smoke probe
+
+Reviewed `nodeSplitUpdate.c`'s junk-attribute and tuple-value indexing, then
+ran [`splitupdate-smoke.sql`](splitupdate-smoke.sql) on the two-segment assert
+build. Heap updates (including `UPDATE ... FROM`), AO row and AOCS updates,
+and an ORCA heap update changed the distribution key and returned rows
+successfully. `SELECT 42` succeeded in the same connection and the transaction
+was rolled back. No SQL-reachable SIGSEGV was observed; this is a negative
+probe, not a finding.
+
+## `ts_rank_cd` repeated-operand counter candidate rejected
+
+Source review noticed that `get_docrep()` stores the number of repeated
+matching query operands at one document position in an `int16`, while its
+`items` array is sized using `query->size`. A SQL query with 32,769 repeated
+`QI_VAL` operands preserves 65,537 `QueryItem`s, but `ts_rank_cd` first tries
+to allocate its `QueryRepresentationOperand` array. The allocator rejects
+2,148,040,712 bytes with `invalid memory alloc request size` before reaching
+`get_docrep()`. Since every `QueryRepresentationOperand` embeds
+`MAXENTRYPOS` positions, that earlier allocation bounds the reachable query
+size below the `int16` overflow. The same utility backend then returned
+`SELECT 42`; this is not a crash finding. Probe:
+[`ts-rank-cd-repeated-operand-precondition.sql`](ts-rank-cd-repeated-operand-precondition.sql).
+
 ## Encoding conversion boundary matrix
 
 Ran `conversion-edge-matrix.sql` against the existing local one-segment
@@ -61,6 +116,20 @@ Reproduction, client output, and server log:
 [`firerir-nested-limit-views-4000.out`](firerir-nested-limit-views-4000.out),
 and
 [`firerir-nested-limit-views-4000.server.log`](firerir-nested-limit-views-4000.server.log).
+
+## Parallel Append locus compatibility candidate
+
+Source review noticed that the unmatched-locus check after
+`parallel_append_locus_compatibility_table` compares its index against the
+length of the non-parallel table. Exercised a replicated-table `UNION ALL`
+with a regular replicated scan and a parallel replicated scan on the two-segment
+cluster. The plan used `Parallel Append`; the corresponding
+`SegmentGeneralWorkers` + `SegmentGeneral` pair is explicitly supported by the
+table. The transaction rolled back and no crash occurred. This did not
+reproduce an incompatible locus pair or a SQL-reachable SIGSEGV, and is not a
+finding. Reproducer and plan:
+[`append-locus-compatibility.sql`](append-locus-compatibility.sql) and
+[`append-locus-compatibility.out`](append-locus-compatibility.out).
 
 Also reviewed `markbit_dep_children()`, which recursively walks the dispatcher
 slice dependency graph. A short nested aggregate-view chain executed with eight
@@ -277,6 +346,19 @@ termination, signal 11, or `PANIC` appeared in the log. No crash was observed.
 
 Repeat with `cc -O2 range-binary-recv-probe.c $(pkg-config --cflags --libs
 libpq)` against the local test endpoint.
+
+## Binary range and multirange family receive
+
+Extended receive-path fuzzing to `int8range`, `numrange`, `daterange`,
+`tsrange`, `tstzrange`, and their built-in multirange counterparts. For each
+type, the probe obtained a valid binary seed from the server, sent every
+truncated prefix, each single-bit mutation, and 256 deterministic short random
+payloads. Multirange random counts were capped at 64 to avoid resource-only
+cases. Across 6,467 payloads, 1,246 were accepted and 5,221 returned ordinary
+SQL errors. The isolated backend remained responsive and returned `42`; no
+signal 11 was observed. This is a negative probe, not a finding. Harness and
+counts: [`range-family-binary-fuzz.c`](range-family-binary-fuzz.c) and
+[`range-family-binary-fuzz.out`](range-family-binary-fuzz.out).
 
 ## Binary text-search type receivers
 
@@ -1375,6 +1457,17 @@ No SQL-reachable SIGSEGV was observed. Script, output, and server log:
 [`complex-type-boundary-probe.out`](complex-type-boundary-probe.out), and
 [`complex-type-boundary-probe.server.txt`](complex-type-boundary-probe.server.txt).
 
+Also exercised the custom `complex` type's binary receive path with 2,048
+16-byte values: signed zero, subnormals, infinities, quiet/signaling NaNs,
+largest finite magnitudes, and deterministic arbitrary IEEE-754 bit patterns.
+Each value ran through `complex_out`, magnitude/real/imaginary accessors,
+square/cube roots, logarithm, exponential, sine, cosine, and arcsine. 540
+queries completed and 1,508 returned catchable SQL errors; the libpq
+connection remained healthy. The coordinator postmaster start time was
+unchanged and both segments answered a distributed health query. No
+SQL-reachable SIGSEGV was observed. This is a negative probe, not a finding.
+Harness: [`complex-binary-fuzz.c`](complex-binary-fuzz.c).
+
 ## Explicitly non-strict built-in C functions and NULL arguments
 
 Cross-checked the 448 `pg_proc.dat` entries explicitly marked
@@ -1476,3 +1569,412 @@ A rebuilt backend from this search branch returned
 `FETCH`; the session then rolled back, dropped the test schema, and returned
 `42` from `SELECT 42`. Regression coverage is also in
 `src/test/regress/sql/rowtypes.sql`.
+
+## Held composite datum after ALTER TYPE
+
+Confirmed an additional crash path through `record_out()`. A non-superuser
+creates a composite value containing three `integer` fields and stores rows in
+a table. A `WITH HOLD` cursor materializes the values; after commit, the table
+is dropped and the first attribute is changed from `integer` to `text` while
+the other two are dropped. Fetching the saved second row interprets the old
+integer bytes as an indirect TOAST pointer and terminates the coordinator
+backend with signal 11 in `detoast_attr -> text_to_cstring -> record_out`.
+The probe completed this crash twice, including under a NOLOGIN role with
+`CREATE` only on its dedicated schema. The cluster recovered and both segments
+responded afterward. Reproducer and backtrace:
+[`held-composite-alter-type-sigsegv.sql`](held-composite-alter-type-sigsegv.sql),
+[`held-composite-alter-type-sigsegv.server.txt`](held-composite-alter-type-sigsegv.server.txt).
+
+This reaches a different reader path from the existing `ExecEvalRow` stale
+descriptor finding, but shares its stale composite descriptor root cause; it is
+tracked as a related variant, not as a separate independent finding in the
+search count. The current rowtypes guard rejects the stale fixed-width value
+and three UUID payloads whose bytes imitate indirect/expanded varlena tags;
+the corresponding `rowtypes_alter.sql` cases returned
+`ERROR: malformed record datum`, and the session then returned `42` on the
+isolated backend built from this branch. `make -j4` passed. Full `pg_regress`
+remains unrun because the existing MPP cluster is on an older build.
+
+## AO row scan retains a stale MemTuple binding
+
+An AO row index scan returns a newly inserted, full-width tuple followed by an
+older tuple written before a fast `ADD COLUMN`. Materializing the first tuple
+makes the scan slot own a matching binding. Reusing the slot for the older,
+narrower tuple keeps that binding, so AO insertion reads the old tuple using
+the wrong attribute map and crashes while forming the destination MemTuple.
+The minimal SQL and captured psql output are in
+[`ao-memtuple-stale-binding.sql`](ao-memtuple-stale-binding.sql) and
+[`ao-memtuple-stale-binding.out`](ao-memtuple-stale-binding.out). The raw
+segment PANIC/backtrace and postmaster SIGSEGV entry are in
+[`ao-memtuple-stale-binding.server.txt`](ao-memtuple-stale-binding.server.txt).
+The regression case is `src/test/regress/sql/ao_memtuple_slot.sql`.
+
+## COPY ON SEGMENT receiver candidate
+
+Source review suggested that `COPY (SELECT ...) TO ... ON SEGMENT` could call
+`CopyOneRowTo()` with an uninitialized row context. The receiver startup on each
+QE actually calls `BeginCopyToOnSegment()`, so the context is initialized. On
+the two-segment MPP cluster, this SQL completed with `COPY 2` and wrote `1` to
+each segment's `<SEGID>`-qualified file:
+
+```sql
+COPY (SELECT 1) TO
+  '/tmp/cb_copy_on_segment_null_rowcontext_20261217_<SEGID>.txt'
+  ON SEGMENT;
+```
+
+The coordinator remained healthy (`SELECT 42` succeeded); the two temporary
+files were removed. This source-level candidate is rejected, not a SIGSEGV
+finding.
+
+## Parallel RECORD typcache candidate
+
+Reviewed `build_tuple_node_list()` because it iterates shared record typmods
+and indexes the backend-local `RecordCacheArray`. Tested dynamic `RETURNS
+RECORD` output with `enable_parallel = on`, a table configured with
+`parallel_workers = 3`, and a plan containing `Gather Motion 6:1` over
+`Parallel Seq Scan`. When a single row constructed a new RECORD shape through
+dynamic SQL and the RECORD itself crossed Motion, the query returned the
+ordinary error `received unknown record type with typmod 2 (tupleremap.c:533)`;
+the coordinator and segments remained available. An aggregate variant that
+sent only a scalar completed successfully. No signal 11 or SIGSEGV stack was
+observed, so neither query counts as a crash finding. Source review also found
+that the shared typmod registry is used by PostgreSQL parallel contexts and
+retrieve endpoints, while Cloudberry MPP parallel workers do not attach to a
+common registry through the Motion sender path; the suspected NULL dereference
+has not been shown SQL-reachable.
+
+## `ALTER TABLE ... OWNER` released-catalog-tuple candidate
+
+`ATExecChangeOwner()` passes a `Form_pg_class` pointer to
+`MetaTrackValidKindNsp()` after `ReleaseSysCache(tuple)`. A rollback-only SQL
+probe that created a role, schema, table, and changed the table owner completed
+without SIGSEGV; `SELECT 42` succeeded afterward. This is a source-level
+lifetime concern but is not counted as a confirmed crash.
+
+## Large-object `lo_get` offset boundary
+
+Reviewed `lo_get(oid, int8, int4)` and found that `INT64_MIN` can overflow the
+`loSize - offset` calculation in `lo_get_fragment_internal()`. The SQL path
+created a three-byte large object, called `lo_get()` with that offset, caught
+`SQLSTATE 54000: large object read request is too large`, then returned `42`;
+the transaction rolled back. No SIGSEGV occurred, so this arithmetic edge is
+not counted as a crash finding.
+
+## Nested savepoint rollback state-machine candidate
+
+An uncommitted neighboring worktree contained a change replacing recursive
+`CommitTransactionCommand()` calls in `TBLOCK_SUBABORT_PENDING` and
+`TBLOCK_SUBABORT_END` with an iterative retry. To check whether this exposed a
+SQL-reachable crash, created 30,000 and then 100,000 uniquely named nested
+savepoints, raised division-by-zero in the deepest subtransaction, and rolled
+back to the outer `target` savepoint. Both runs completed; `SELECT 42` succeeded
+after the rollback, both QEs answered a distributed health query, and current
+logs contained no SIGSEGV, signal 11, or PANIC. This candidate is not counted.
+
+The 100,000-level sequence can be generated with psql:
+
+```sql
+BEGIN;
+SAVEPOINT target;
+SELECT string_agg(format('SAVEPOINT s%s;', n), E'\n' ORDER BY n)
+FROM generate_series(1, 100000) AS n
+\gexec
+SELECT 1 / 0;
+ROLLBACK TO target;
+SELECT 42;
+ROLLBACK;
+```
+
+## FunctionScan and SRF descriptor lifetime review
+
+Reviewed `FunctionScan` result assembly and rescan paths, including
+`ValuePerCall`, materialized SRFs, `ROWS FROM`, dynamic `record` descriptors,
+and lateral parameter changes. The parser caps `ROWS FROM`'s total columns;
+the materialize path checks the returned descriptor before reading rows; and
+rescan releases changed-function tuplestores while rewinding unchanged ones.
+No concrete SQL-reachable invalid access was identified. Existing SRF and
+record-descriptor probes cover these lifetimes; this review produced no new
+SIGSEGV finding.
+
+## HashAgg spill and rescan review
+
+Source review of hashed aggregate spill/refill found no concrete SQL-reachable
+use-after-free or out-of-bounds path. A batch refill clears `hash_pergroup`
+before resetting its context, spill structures remain local until their tapes
+are transferred to the pending-batch list, and rescan clears pending spill
+state before rebuilding the hash table. Filling and refilling run
+synchronously within an executor call, so SQL `LIMIT` cannot interrupt them
+mid-batch. A possible forced-squelch/reuse state combination was not shown to
+be reachable for the same aggregate node and is not counted.
+
+## Binary receive and COPY BINARY source review
+
+Reviewed remaining core built-in binary receive and `COPY BINARY` paths after
+the existing receiver fuzz probes. `CopyReadBinaryAttribute` bounds each
+field, grows its buffer through `enlargeStringInfo`, and rejects unread bytes
+after the type receive function returns. Protocol Bind and Fastpath also
+require full receiver consumption; fixed-width receivers read through
+`pq_getmsg*`, which errors on truncation. Inet checks family and address size
+before copying, while `varbit` and snapshot receivers cap allocation sizes.
+Pseudo/catalog-only statistics receivers reject external input, and helper
+deserializers taking `internal` cannot be explicitly invoked from SQL. No new
+malformed-input-to-SIGSEGV path was identified.
+
+## Bitmap scan executor lifetime review
+
+Reviewed exact/lossy page results, prefetch iterator ownership, bitmap index
+key arrays, BitmapAnd/BitmapOr rescans, parallel iterator reinitialization, and
+DynamicBitmapHeapScan partition-pruning sidecars. Local iterators are freed
+without later dereference, shared DSM iterators are reset only after worker
+completion, and bitmap result pointers are cleared before child rescans. A
+possible dynamic-pruning correctness issue and a per-call bitmapset leak did
+not establish an invalid access or SQL-reachable SIGSEGV; no finding was
+counted.
+
+## WindowAgg and tuplestore lifetime review
+
+Reviewed partition spool/release, frame and mark/seek read pointers,
+tuplestore trimming, rescan, and result-Datum lifetimes. Frame slots request
+physical copies, dedicated read pointers retain required rows across spills,
+and partition-local function memory is cleared before its context resets.
+Rescan releases partition state and reinitializes the read positions. No
+concrete SQL-reachable stale pointer or out-of-bounds path was identified;
+existing frame and spill probes were not repeated.
+
+## Sort, IncrementalSort, and GatherMerge lifetime review
+
+Reviewed sort eager-free and rescan transitions, IncrementalSort tuple
+ownership while switching between prefix and full sorts, tuplesort run/tape
+and abbreviated-key handling, and GatherMerge reader/slot buffers. Abbreviated
+keys are disabled before serialized runs are read; transfer tuples remain
+owned until required full-sort reads complete; GatherMerge indexes and pending
+tuple ownership stay within allocated bounds. Existing focused sort and
+GatherMerge probes were not repeated. No new SQL-reachable invalid access was
+identified.
+
+## IVM unique-index expression attribute walk candidate
+
+`indexcmds.c` walks `pull_varattnos()` results before the later general
+system-column validation. A whole-row `Var` decodes to `attno == 0`, and a
+system-column `Var` such as `ctid` decodes to a negative number; both reach
+`TupleDescAttr(rel->rd_att, attno - 1)` without a positive-attribute guard in
+this IVM unique-index path. A SQL attempt to create a unique expression index
+on an incremental materialized view was first tried on the available MPP
+server compiled from `3.0.0-devel+dev.9243.g3a1ba4e1fd1`; it completed or
+returned the normal system-column error without SIGSEGV, but that binary did
+not match this source revision. The test was then repeated on an isolated
+server from this worktree. `pg_class.relisivm` was true and `pg_index.indexprs`
+contained a whole-row `Var` with `varattno = 0`, but index creation completed
+without SIGSEGV. The `ctid::text` expression returned the ordinary
+`index creation on system columns is not supported` error. This is a
+source-level out-of-bounds read candidate without a confirmed SQL SIGSEGV, so
+it is not counted. All test objects and the isolated server were temporary.
+
+## `jsonb_populate_record` stale descriptor hypothesis
+
+`jsonb_populate_record()` reaches `heap_deform_tuple()` for a non-NULL base
+record. A PL/pgSQL record was selected from a temporary `(integer, integer)`
+table, the first column was changed to `text`, and then a nonempty JSON object
+was applied to the old record. Both `500000` and `1000000000` as the original
+integer value completed the `DO` block; a following `SELECT 42` succeeded on
+the isolated backend. This overlaps the stale-composite descriptor class and
+did not produce a SIGSEGV, so it is not counted.
+
+## HashJoin skew-table rescan candidate
+
+Source review found that a multi-batch HashJoin rescan can call
+`ExecHashTableReset()` directly after setting `curbatch = -1`, while the normal
+first-batch transition clears skew-table state before resetting its memory
+context. A stale `skewBucket`/`skewBucketNums` pointer could therefore be
+reused after an early stop. An isolated single-node probe used two 200,000-row
+tables with a common value, 4 MB `work_mem`, and a lateral outer parameter in
+the join filter. `EXPLAIN ANALYZE` showed the HashJoin and Hash child each ran
+three times and the hash used four batches, without a SIGSEGV:
+
+```sql
+SET work_mem = '4MB';
+SET enable_hashjoin = on;
+SET enable_nestloop = off;
+SET enable_mergejoin = off;
+SET enable_material = off;
+CREATE TABLE hj_skew_a AS
+  SELECT CASE WHEN g <= 3000 THEN 1 ELSE g END::int AS k
+  FROM generate_series(1, 200000) g;
+CREATE TABLE hj_skew_b AS
+  SELECT CASE WHEN g <= 3000 THEN 1 ELSE g END::int AS k
+  FROM generate_series(1, 200000) g;
+ALTER TABLE hj_skew_a ALTER COLUMN k SET STATISTICS 1000;
+ALTER TABLE hj_skew_b ALTER COLUMN k SET STATISTICS 1000;
+ANALYZE hj_skew_a;
+ANALYZE hj_skew_b;
+EXPLAIN (ANALYZE, VERBOSE, COSTS OFF, TIMING OFF)
+SELECT count(s.k)
+FROM (VALUES (1), (2), (3)) o(k)
+CROSS JOIN LATERAL (
+  SELECT a.k
+  FROM hj_skew_a a JOIN hj_skew_b b
+    ON a.k = b.k AND random() + o.k > 0
+  LIMIT 1
+) s;
+```
+
+The probe produced no SIGSEGV/backtrace. A 400,000-row follow-up used 100
+values repeated 40 times each; `pg_stats` reported total MCV frequency
+`0.00997`, below `SKEW_MIN_OUTER_FRACTION` (`0.01`), so that run did not enable
+skew optimization. A second run used 110 repeated values, with MCV frequency
+`0.01102`, `work_mem = '8MB'`, and `MALLOC_PERTURB_=165` on the isolated
+postmaster. The Hash and HashJoin nodes each ran three times with four batches,
+and the backend still did not crash. The source conditions for skew setup were
+met, but `skewEnabled` was not instrumented directly, so the stale-pointer path
+remains unconfirmed and is not counted.
+
+## NestedLoop and MergeJoin tuple-lifetime review
+
+Reviewed rescan parameters, child-slot lifetimes, join projection, and
+MergeJoin mark/restore state. NestLoop parameter IDs come from planned
+`nestParams`; MergeJoin's saved mark slot is copied using the fixed inner
+descriptor and is cleared before child rescans. `ExecSupportsMarkRestore()`
+lists `ShareInputScan` even though its mark/restore callbacks have no dedicated
+case; the observed path leads to an unsupported-operation error, not an
+invalid access or SIGSEGV. No concrete crash candidate was confirmed.
+
+## Hashed SubPlan memory-lifetime review
+
+Reviewed hashed `ANY`/`NOT IN` evaluation, null-row matching, hash-table
+rebuilds on rescan, and initplan parameter handling. The hash metadata and
+bucket array survive resetting the tuple-copy context; clearing the minimal
+tuple slot does not dereference its old tuple pointer. Planner checks bound
+hashed-subplan shape and reject direct correlation. No concrete SQL-reachable
+invalid access or SIGSEGV was identified. A prior stale `PARAM_EXEC` dispatch
+crash is already fixed elsewhere and was excluded as a duplicate.
+
+## RecursiveUnion and CTE tuplestore lifetime review
+
+Reviewed RecursiveUnion generation swaps, WorkTableScan read pointers,
+RecursiveUnion rescan/hash reset, and shared CTE tuplestore ownership. Each
+generation's old store is ended only after its child reaches EOF; the next
+store gets matching read pointers before the child is rescanned. Hash entry
+contexts are deleted before resetting surviving query-context metadata. CTE
+scan slots copy tuples and the shared store is released only at final plan
+shutdown. No concrete SQL-reachable stale pointer or out-of-bounds path was
+identified.
+
+## Async Append null-eventset regression (excluded from the new-finding count)
+
+An unordered `UNION ALL` over two `postgres_fdw` tables with server option
+`async_capable = true` produces `Append -> Async Foreign Scan` children. On an
+isolated backend built from this worktree, the SELECT terminated its backend
+with signal 11. `PG_FINALLY` unconditionally frees and nulls `as_eventset`,
+then normal flow passed that NULL to `GetNumRegisteredWaitEvents()`, which
+dereferenced it. The exact SQL, client output, and server log/backtrace are in
+[`async-append-null-eventset.sql`](async-append-null-eventset.sql),
+[`async-append-null-eventset.out`](async-append-null-eventset.out), and
+[`async-append-null-eventset.server.log`](async-append-null-eventset.server.log).
+
+The fix removes the post-`PG_FINALLY` access to the freed event set and the
+second wait, relying on the `noccurred` value set inside `PG_TRY`. It preserves
+the `WL_LATCH_SET` event, which wakes the backend to process interrupts. After
+rebuilding the backend, the same SELECT returned all four rows and the server
+stayed alive. Existing `contrib/postgres_fdw` async regression queries already
+exercise an Append with two async foreign scans plus SELECT/INSERT paths, so no
+duplicate regression was added.
+
+This source path has an equivalent earlier fix in repository commit
+`f8a53133ac8` on `REL_2_STABLE`; current main carried the unsafe path after a
+later merge. The regression fix is not counted among the 30 new independent
+findings.
+
+## ModifyTable DML executor lifetime review
+
+Reviewed generated-column slot copies, insert/update projections, partition
+routing and transition capture, ON CONFLICT existing/EXCLUDED slots, EPQ and
+RETURNING materialization, MERGE action state, and rescan/eager-free paths.
+The SplitMerge tuple copy is bounded by the planner-produced descriptor shape;
+existing regression cases cover reordered/dropped partition columns and large
+varlena values. No concrete SQL-reachable out-of-bounds or stale-pointer path
+was identified.
+
+## SeqScan, IndexScan, TidScan, and ExecScan source review
+
+Reviewed table-AM slot ownership and rescan, IndexScan reorder-queue copies,
+TID bounds, and the common scan fetch/EPQ path. ORDER BY datums and heap tuples
+are copied before their source contexts can be reused; planner-generated key
+attnums are validated before opfamily indexing; invalid TID block/offsets
+return safely. A signed `numTids + ndatums` overflow would require over two
+billion TIDs in one expression list and multi-gigabyte materialization, with
+allocation failure first; it is not counted as a practical crash candidate.
+Runtime-filter key copying is not SQL-reachable because no current TableAM
+advertises that capability.
+
+## LockRows and EvalPlanQual lifetime review
+
+Reviewed rowmark initialization/indexing, `LockRows`, EPQ substitution,
+partition rowmark expansion, junk-column mapping, and `WHERE CURRENT OF`.
+Planner-generated RTIs map to child relations/descriptors; shared rowmark IDs
+are intentional for the same identity columns. LockRows copies CTIDs before
+table calls and clears mark slots, while EPQ slots remain query-lifetime.
+Partitioned DML uses target RTI 1 with matching child descriptors. A
+hypothetical dynamic-partition descriptor mismatch had no valid SQL path to an
+invalid access, so no crash candidate was counted.
+
+## Limit, Result, ProjectSet, and SubqueryScan lifetime review
+
+Reviewed `LIMIT WITH TIES` boundary-slot copying, Result projection/hash-filter
+rescan, ProjectSet SRF argument contexts, and SubqueryScan child-slot/EPQ
+ownership. Limit copies its saved boundary tuple; ProjectSet resets SRF
+argument storage only after completing output for the current input row; child
+slots are consumed before the next fetch. Hash-filter allocation growth is a
+resource concern, not a memory-safety crash. No concrete SQL-reachable invalid
+access was found.
+
+## Material and Memoize cache lifetime review
+
+Reviewed changed-parameter rescan, eager-free/squelch, EOF cleanup,
+mark/restore, Memoize entry eviction, LRU key moves, bypass mode, and cache
+purge. Material clears result slots before freeing changed stores; stale
+non-owning pointers left at EOF are not dereferenced by clear/rescan/end.
+Memoize nulls active-entry pointers before purge, and its cache-owned tuples
+remain separate from executor output slots. An assertion-only partial-entry
+accounting case after allocation failure is not a credible SQL memory-safety
+path. No concrete crash candidate was found.
+
+## `PG_FINALLY` cleanup/use review
+
+Reviewed all 15 core files containing `PG_FINALLY`, including nested utility
+and XML paths. No other post-`PG_END_TRY` use of freed/nullified state or
+invalid return path was found. Other cleanup blocks restore scalar/global
+state, release resources at function exit, or leave separate live values for
+the following code. Async Append was the only concrete cleanup/use bug in
+this sweep and is documented above as an existing regression fix.
+
+## `PG_ENSURE_ERROR_CLEANUP` callback lifetime review
+
+Reviewed all four active core cleanup-callback sites: base backup, backup
+start, btree bulk delete, and `CREATE DATABASE`. Error callbacks run before
+rethrow and reference live stack/global state; successful paths cancel them
+before their arguments leave scope. The `movedb` site is compiled out, and no
+`PG_ERROR_OCCURED`/`PG_ERROR_OCCURRED` uses exist. No SQL-reachable invalid
+access or SIGSEGV candidate was found.
+
+## Runtime partition descriptor remap candidate
+
+`CreatePartitionPruneState()` remaps `subplan_map`/`subpart_map` by partition
+OID when the runtime descriptor differs, but copies planner-time
+`present_parts`. If runtime `nparts` shrank, a stale high bitmap member could
+index beyond the remapped arrays during a later execution-time prune. In this
+fork the required `DETACH PARTITION CONCURRENTLY` path is rejected with
+`FEATURE_NOT_SUPPORTED`; ordinary detach requires `AccessExclusiveLock`, and
+concurrent attach only grows the descriptor. No valid SQL DDL schedule was
+found that shrinks `nparts` while retaining the old plan, so this is not a
+SQL-reachable crash candidate here.
+
+## Sorted Agg and grouping-set lifetime review
+
+Reviewed `AGG_SORTED`/`AGG_PLAIN`, grouping-set rollup contexts, transition and
+final-function by-reference Datums, representative tuples, ordered DISTINCT,
+and eager-free/rescan. Transition values are copied into their owning
+aggcontexts before input storage resets; each grouping set is reinitialized
+after its own context reset; prior output remains valid until the parent
+consumes it. Representative-tuple ownership transfers once to the scan slot.
+No concrete SQL-reachable stale pointer or out-of-bounds path was identified.

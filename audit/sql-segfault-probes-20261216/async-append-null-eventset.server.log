@@ -1,0 +1,107 @@
+2026-12-17 02:14:39.401670 MSK,,,p3482186,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","starting PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",,,,,,,0,,"postmaster.c",1458,
+2026-12-17 02:14:39.401718 MSK,,,p3482186,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","listening on Unix socket ""/tmp/cb-async-append-probe-20261217/sock/.s.PGSQL.59701""",,,,,,,0,,"pqcomm.c",601,
+2026-12-17 02:14:39.403747 MSK,,,p3482190,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","database system was shut down at 2026-12-17 02:14:22 MSK",,,,,,,0,,"xlog.c",5362,
+2026-12-17 02:14:39.404663 MSK,,,p3482190,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","latest completed transaction id is 933 and next transaction id is 934",,,,,,,0,,"xlog.c",6060,
+2026-12-17 02:14:39.407142 MSK,,,p3482186,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,,0,,"postmaster.c",3670,
+2026-12-17 02:14:39.407154 MSK,,,p3482186,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","database system is ready to accept connections","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,0,,"postmaster.c",3672,
+2026-12-17 02:15:46.049017 MSK,,,p3485012,th123456,,,2026-12-17 02:15:46 MSK,0,,cmd3,seg-1,,,,,"PANIC","XX000","Unexpected internal error: Segment process received signal SIGSEGV",,,,,,,0,,,,"1    0x5572e5963e60 postgres gp_backtrace + 0x50
+2    0x5572e5964135 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7fb7a250a330 libc.so.6 <symbol not found> + 0xa250a330
+4    0x5572e5786a94 postgres GetNumRegisteredWaitEvents + 0x4
+5    0x5572e551cb22 postgres <symbol not found> + 0xe551cb22
+6    0x5572e551d0e6 postgres <symbol not found> + 0xe551d0e6
+7    0x5572e55054c2 postgres <symbol not found> + 0xe55054c2
+8    0x5572e54fa47a postgres <symbol not found> + 0xe54fa47a
+9    0x5572e54fade4 postgres standard_ExecutorRun + 0x254
+10   0x5572e54fb575 postgres ExecutorRun + 0xf5
+11   0x5572e57c3b7a postgres <symbol not found> + 0xe57c3b7a
+12   0x5572e57c5d9a postgres PortalRun + 0x29a
+13   0x5572e57be300 postgres exec_simple_query + 0x730
+14   0x5572e57c31c2 postgres PostgresMain + 0x2402
+15   0x5572e56f928b postgres <symbol not found> + 0xe56f928b
+16   0x5572e56fa30f postgres PostmasterMain + 0xfbf
+17   0x5572e5245a48 postgres main + 0x5d8
+18   0x7fb7a24ef1ca libc.so.6 <symbol not found> + 0xa24ef1ca
+19   0x7fb7a24ef28b libc.so.6 __libc_start_main + 0x8b
+20   0x5572e524ae25 postgres _start + 0x25
+"
+2026-12-17 02:15:46.084373 MSK,"reshke","postgres",p3485014,th-1619275520,"[local]",,2026-12-17 02:15:46 MSK,0,,cmd8,seg-1,,,,sx1,"LOG","08006","could not receive data from client: Connection reset by peer",,,,,,,0,,"pqcomm.c",1011,
+2026-12-17 02:15:46.084396 MSK,"reshke","postgres",p3485013,th-1619275520,"[local]",,2026-12-17 02:15:46 MSK,0,,cmd8,seg-1,,,,sx1,"LOG","08006","could not receive data from client: Connection reset by peer",,,,,,,0,,"pqcomm.c",1011,
+2026-12-17 02:15:46.084851 MSK,"reshke","postgres",p3485013,th-1619275520,"[local]",,2026-12-17 02:15:46 MSK,0,,cmd8,seg-1,,,,sx1,"LOG","08006","unexpected EOF on client connection with an open transaction",,,,,,,0,,"postgres.c",493,
+2026-12-17 02:15:46.084859 MSK,"reshke","postgres",p3485014,th-1619275520,"[local]",,2026-12-17 02:15:46 MSK,0,,cmd8,seg-1,,,,sx1,"LOG","08006","unexpected EOF on client connection with an open transaction",,,,,,,0,,"postgres.c",493,
+2026-12-17 02:15:46.089951 MSK,,,p3482186,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","server process (PID 3485012) was terminated by signal 11: Segmentation fault","Failed process was running: SELECT * FROM fdw_a UNION ALL SELECT * FROM fdw_b;",,,,,,0,,"postmaster.c",4278,
+2026-12-17 02:15:46.089970 MSK,,,p3482186,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","terminating any other active server processes",,,,,,,0,,"postmaster.c",4071,
+2026-12-17 02:15:46.090641 MSK,,,p3482186,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","all server processes terminated; reinitializing",,,,,,,0,,"postmaster.c",4551,
+2026-12-17 02:15:46.115130 MSK,,,p3485020,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","database system was interrupted; last known up at 2026-12-17 02:14:39 MSK",,,,,,,0,,"xlog.c",5396,
+2026-12-17 02:15:46.115851 MSK,,,p3485020,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","database system was not properly shut down; automatic recovery in progress",,,,,,,0,,"xlogrecovery.c",943,
+2026-12-17 02:15:46.117823 MSK,,,p3485020,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","redo starts at 0/48EA1A8",,,,,,,0,,"xlogrecovery.c",1760,
+2026-12-17 02:15:46.120698 MSK,,,p3485020,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","invalid magic number 0000 in WAL segment 000000010000000000000001, LSN 0/4960000, offset 9830400",,,,,,,0,,"xlogrecovery.c",3249,
+2026-12-17 02:15:46.120722 MSK,,,p3485020,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","redo done at 0/495FFA8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s",,,,,,,0,,"xlogrecovery.c",1906,
+2026-12-17 02:15:46.121274 MSK,,,p3485020,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","latest completed transaction id is 944 and next transaction id is 945",,,,,,,0,,"xlog.c",6060,
+2026-12-17 02:15:46.122080 MSK,,,p3485021,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint starting: end-of-recovery immediate wait",,,,,,,0,,"xlog.c",6678,
+2026-12-17 02:15:46.123138 MSK,,,p3485021,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 58 buffers (11.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=0, longest=0.000 s, average=0.000 s; distance=471 kB, estimate=471 kB; lsn=0/4960048, redo lsn=0/4960048",,,,,,,0,,"xlog.c",6767,
+2026-12-17 02:15:46.125821 MSK,,,p3482186,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,,0,,"postmaster.c",3670,
+2026-12-17 02:15:46.125831 MSK,,,p3482186,th-1619275520,,,,0,,,seg-1,,,,,"LOG","00000","database system is ready to accept connections","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,0,,"postmaster.c",3672,
+
+warning: Can't open file /dev/shm/PostgreSQL.2033916322 during file-backed mapping note processing
+
+warning: Can't open file /dev/shm/PostgreSQL.4103421662 during file-backed mapping note processing
+
+warning: Can't open file /dev/zero (deleted) during file-backed mapping note processing
+
+warning: Can't open file /SYSV00092031 (deleted) during file-backed mapping note processing
+[New LWP 3485012]
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+Core was generated by `postgres: 59701, reshke postgres [local] cmd2 SELECT                          '.
+Program terminated with signal SIGSEGV, Segmentation fault.
+#0  0x00007fb7a2563bec in pthread_kill () from /lib/x86_64-linux-gnu/libc.so.6
+#0  0x00007fb7a2563bec in pthread_kill () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fb7a250a27e in raise () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005572e5964218 in StandardHandlerForSigillSigsegvSigbus_OnMainThread (processName=<optimized out>, postgres_signal_arg=11) at elog.c:5567
+#3  <signal handler called>
+#4  GetNumRegisteredWaitEvents (set=set@entry=0x0) at latch.c:2278
+#5  0x00005572e551cb22 in ExecAppendAsyncEventWait (node=node@entry=0x5572ec7e94f8) at nodeAppend.c:1132
+#6  0x00005572e551d0e6 in ExecAppendAsyncGetNext (result=0x7ffced85bf20, node=0x5572ec7e94f8) at nodeAppend.c:970
+#7  ExecAppend (pstate=0x5572ec7e94f8) at nodeAppend.c:343
+#8  0x00005572e55054c2 in ExecProcNodeGPDB (node=0x5572ec7e94f8) at execProcnode.c:672
+#9  ExecProcNodeFirst (node=0x5572ec7e94f8) at execProcnode.c:633
+#10 0x00005572e54fa47a in ExecProcNode (node=0x5572ec7e94f8) at ../../../src/include/executor/executor.h:305
+#11 ExecutePlan (queryDesc=queryDesc@entry=0x5572ec721838, use_parallel_mode=<optimized out>, use_parallel_mode@entry=false, operation=operation@entry=CMD_SELECT, sendTuples=sendTuples@entry=true, numberTuples=numberTuples@entry=0, direction=direction@entry=ForwardScanDirection, dest=0x5572ec817e00, execute_once=false) at execMain.c:2900
+#12 0x00005572e54fade4 in standard_ExecutorRun (queryDesc=0x5572ec721838, direction=ForwardScanDirection, count=0, execute_once=false) at execMain.c:1038
+#13 0x00005572e54fb575 in ExecutorRun (queryDesc=queryDesc@entry=0x5572ec721838, direction=direction@entry=ForwardScanDirection, count=count@entry=0, execute_once=execute_once@entry=false) at execMain.c:846
+#14 0x00005572e57c3b7a in PortalRunSelect (portal=0x5572ec77b708, forward=<optimized out>, count=0, dest=<optimized out>) at pquery.c:1142
+#15 0x00005572e57c5d9a in PortalRun (portal=portal@entry=0x5572ec77b708, count=count@entry=9223372036854775807, isTopLevel=isTopLevel@entry=true, run_once=run_once@entry=true, dest=dest@entry=0x5572ec817e00, altdest=altdest@entry=0x5572ec817e00, qc=0x7ffced85c4a0) at pquery.c:983
+#16 0x00005572e57be300 in exec_simple_query (query_string=0x5572ec6e1528 "SELECT * FROM fdw_a UNION ALL SELECT * FROM fdw_b;") at postgres.c:2013
+#17 0x00005572e57c31c2 in PostgresMain (dbname=<optimized out>, username=<optimized out>) at postgres.c:5940
+#18 0x00005572e56f928b in BackendRun (port=0x5572ec71d9d0) at postmaster.c:5095
+#19 BackendStartup (port=0x5572ec71d9d0) at postmaster.c:4805
+#20 ServerLoop () at postmaster.c:2107
+#21 0x00005572e56fa30f in PostmasterMain (argc=argc@entry=23, argv=argv@entry=0x5572ec6db130) at postmaster.c:1750
+#22 0x00005572e5245a48 in main (argc=23, argv=0x5572ec6db130) at main.c:260
+No line number information available for address 0x7fb7a2563bec <pthread_kill+284>
+
+--- After-fix isolated server log (no SIGSEGV; backend remained alive) ---
+2026-12-17 02:23:42.124221 MSK,,,p3503819,th1802645760,,,,0,,,seg-1,,,,,"LOG","00000","starting PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",,,,,,,0,,"postmaster.c",1458,
+2026-12-17 02:23:42.124542 MSK,,,p3503819,th1802645760,,,,0,,,seg-1,,,,,"LOG","00000","listening on Unix socket ""/tmp/cb-async-append-probe-20261217/sock/.s.PGSQL.59701""",,,,,,,0,,"pqcomm.c",601,
+2026-12-17 02:23:42.129959 MSK,,,p3503823,th1802645760,,,,0,,,seg-1,,,,,"LOG","00000","database system was interrupted; last known up at 2026-12-17 02:20:46 MSK",,,,,,,0,,"xlog.c",5396,
+2026-12-17 02:23:42.131166 MSK,,,p3503823,th1802645760,,,,0,,,seg-1,,,,,"LOG","00000","database system was not properly shut down; automatic recovery in progress",,,,,,,0,,"xlogrecovery.c",943,
+2026-12-17 02:23:42.133758 MSK,,,p3503823,th1802645760,,,,0,,,seg-1,,,,,"LOG","00000","redo starts at 0/4960130",,,,,,,0,,"xlogrecovery.c",1760,
+2026-12-17 02:23:42.133792 MSK,,,p3503823,th1802645760,,,,0,,,seg-1,,,,,"LOG","00000","invalid record length at 0/4960278: expected at least 24, got 0",,,,,,,0,,"xlogrecovery.c",3249,
+2026-12-17 02:23:42.133798 MSK,,,p3503823,th1802645760,,,,0,,,seg-1,,,,,"LOG","00000","redo done at 0/4960250 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s",,,,,,,0,,"xlogrecovery.c",1906,
+2026-12-17 02:23:42.134240 MSK,,,p3503823,th1802645760,,,,0,,,seg-1,,,,,"LOG","00000","latest completed transaction id is 944 and next transaction id is 945",,,,,,,0,,"xlog.c",6060,
+2026-12-17 02:23:42.135727 MSK,,,p3503821,th1802645760,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint starting: end-of-recovery immediate wait",,,,,,,0,,"xlog.c",6678,
+2026-12-17 02:23:42.136562 MSK,,,p3503821,th1802645760,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 3 buffers (0.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.000 s, total=0.001 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=0 kB; lsn=0/4960278, redo lsn=0/4960278",,,,,,,0,,"xlog.c",6767,
+2026-12-17 02:23:42.139298 MSK,,,p3503819,th1802645760,,,,0,,,seg-1,,,,,"LOG","00000","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,,0,,"postmaster.c",3670,
+2026-12-17 02:23:42.139311 MSK,,,p3503819,th1802645760,,,,0,,,seg-1,,,,,"LOG","00000","database system is ready to accept connections","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,0,,"postmaster.c",3672,
+
+--- Isolated server shutdown after fixed-query check ---
+2026-12-17 02:24:22.508212 MSK,,,p3503819,th1802645760,,,,0,,,seg-1,,,,,"LOG","00000","received fast shutdown request",,,,,,,0,,"postmaster.c",3446,
+2026-12-17 02:24:22.508235 MSK,,,p3503819,th1802645760,,,,0,,,seg-1,,,,,"LOG","00000","aborting any active transactions",,,,,,,0,,"postmaster.c",3464,
+2026-12-17 02:24:22.514414 MSK,,,p3503819,th1802645760,,,,0,,,seg-1,,,,,"LOG","00000","database system is shut down",,,,,,,0,,"miscinit.c",1271,

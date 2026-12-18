@@ -1,0 +1,14 @@
+Reproduction result on an assert build from sql-segfault-search-next-30:
+
+The backend executing the DO block terminated with SIGSEGV. The postmaster
+recovered and started a replacement backend. This is a backend crash, not a
+SQL error. A core dump was collected for the run on port 59705.
+
+Relevant stack from the core:
+#4  Int32GetDatum (X=<error reading variable: Cannot access memory at address 0x55dc7b0f1dc0>) at ../../../../src/include/postgres.h:248
+#5  fetch_att (attlen=4, attbyval=true, T=<optimized out>) at ../../../../src/include/access/tupmacs.h:67
+#6  heap_deform_tuple (...) at heaptuple.c:1507
+#7  populate_record (...) at jsonfuncs.c:3314
+#8  populate_composite (...) at jsonfuncs.c:2939
+#9  populate_record_worker (...) at jsonfuncs.c:3532
+#10 jsonb_populate_record (...) at jsonfuncs.c:2454

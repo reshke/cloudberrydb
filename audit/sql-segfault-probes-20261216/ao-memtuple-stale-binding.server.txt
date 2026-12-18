@@ -1,0 +1,27 @@
+2026-12-16 23:39:56.333187 MSK,,,p3125478,th123456,,,2026-12-16 23:39:55 MSK,0,con42,cmd23,seg1,,,,,"PANIC","XX000","Unexpected internal error: Segment process received signal SIGSEGV",,,,,,,0,,,,"1    0x564c575066e0 postgres gp_backtrace + 0x50
+2    0x564c575069b5 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7fef992c5330 libc.so.6 <symbol not found> + 0x992c5330
+4    0x7fef99421ca4 libc.so.6 <symbol not found> + 0x99421ca4
+5    0x564c56e0f1fb postgres memtuple_form_to + 0xb6b
+6    0x564c56e0f7b5 postgres memtuple_form + 0x55
+7    0x564c56ef9b52 postgres appendonly_form_memtuple + 0x52
+8    0x564c56efa2a8 postgres <symbol not found> + 0x56efa2a8
+9    0x564c570e0ff0 postgres <symbol not found> + 0x570e0ff0
+10   0x564c570e23df postgres <symbol not found> + 0x570e23df
+11   0x564c570a82e2 postgres <symbol not found> + 0x570a82e2
+12   0x564c5709d18a postgres <symbol not found> + 0x5709d18a
+13   0x564c5709dc04 postgres standard_ExecutorRun + 0x254
+14   0x564c5709e395 postgres ExecutorRun + 0xf5
+15   0x564c573671e8 postgres <symbol not found> + 0x573671e8
+16   0x564c5736835a postgres <symbol not found> + 0x5736835a
+17   0x564c57368ac3 postgres PortalRun + 0x1a3
+18   0x564c57361fd5 postgres <symbol not found> + 0x57361fd5
+19   0x564c57365ceb postgres PostgresMain + 0x210b
+20   0x564c5729c0ab postgres <symbol not found> + 0x5729c0ab
+21   0x564c5729d12f postgres PostmasterMain + 0xfbf
+22   0x564c56de89a8 postgres main + 0x5d8
+23   0x7fef992aa1ca libc.so.6 <symbol not found> + 0x992aa1ca
+24   0x7fef992aa28b libc.so.6 __libc_start_main + 0x8b
+25   0x564c56dedd85 postgres _start + 0x25
+"
+2026-12-16 23:39:56.333642 MSK,,,p2239939,th-1772650240,,,,0,,,seg1,,,,,"LOG","00000","server process (PID 3125478) was terminated by signal 11: Segmentation fault","Failed process was running: INSERT INTO audit_memtuple_bind_dst_20261216 SELECT * FROM audit_memtuple_bind_src_20261216 WHERE k BETWEEN 1 AND 100;",,,,,,0,,"postmaster.c",4278,

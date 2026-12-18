@@ -26,7 +26,149 @@
 #include "utils/builtins.h"
 #include "utils/datum.h"
 #include "utils/lsyscache.h"
+#include "utils/rowtypes.h"
 #include "utils/typcache.h"
+
+/*
+ * Check that a composite datum's attributes fit within its tuple data before
+ * heap_deform_tuple() reads them.  This is particularly important for a
+ * composite value saved by a holdable cursor: its type descriptor can be
+ * altered after the value was materialized, so an old fixed-width attribute
+ * can be mistaken for a varlena attribute with an out-of-range length.
+ */
+void
+record_validate_tuple(HeapTuple tuple, TupleDesc tupdesc)
+{
+	HeapTupleHeader tup = tuple->t_data;
+	Size		tuple_len = tuple->t_len;
+	Size		data_len;
+	Size		off = 0;
+	char	   *tp;
+	int			natts;
+	int			attnum;
+
+	if (tuple_len < SizeofHeapTupleHeader ||
+		tup->t_hoff < SizeofHeapTupleHeader || tup->t_hoff > tuple_len)
+		goto malformed;
+
+	/* The header is now known to fit in the datum. */
+	natts = HeapTupleHeaderGetNatts(tup);
+
+	if (HeapTupleHasNulls(tuple) &&
+		SizeofHeapTupleHeader + BITMAPLEN(natts) > tup->t_hoff)
+		goto malformed;
+
+	tp = (char *) tup + tup->t_hoff;
+	data_len = tuple_len - tup->t_hoff;
+	natts = Min(natts, tupdesc->natts);
+
+	for (attnum = 0; attnum < natts; attnum++)
+	{
+		Form_pg_attribute att = TupleDescAttr(tupdesc, attnum);
+		Size		attlen;
+		Size		remaining;
+
+		if (HeapTupleHasNulls(tuple) && att_isnull(attnum, tup->t_bits))
+			continue;
+
+		if (att->attlen == -1)
+		{
+			/* att_align_pointer peeks at the first byte. */
+			if (off >= data_len)
+				goto malformed;
+
+			off = att_align_pointer(off, att->attalign, att->attlen,
+									 tp + off);
+			if (off >= data_len)
+				goto malformed;
+
+			remaining = data_len - off;
+			if (VARATT_IS_1B_E(tp + off))
+			{
+				uint8		tag;
+
+				if (remaining < VARHDRSZ_EXTERNAL)
+					goto malformed;
+				tag = VARTAG_EXTERNAL(tp + off);
+				/*
+				 * SQL composites contain on-disk TOAST pointers, but not raw
+				 * process pointers.  heap_form_tuple() flattens expanded objects;
+				 * indirect pointers are only made by logical decoding.  Do not
+				 * follow either tag here, since stale fixed-width data could
+				 * otherwise be mistaken for an arbitrary process pointer.
+				 */
+				if (tag != VARTAG_ONDISK)
+					goto malformed;
+				attlen = VARHDRSZ_EXTERNAL + VARTAG_SIZE(tag);
+			}
+			else if (VARATT_IS_1B(tp + off))
+			{
+				attlen = VARSIZE_1B(tp + off);
+				if (attlen < VARHDRSZ_SHORT)
+					goto malformed;
+			}
+			else
+			{
+				uint32		varsize;
+
+				if (remaining < VARHDRSZ)
+					goto malformed;
+				memcpy(&varsize, tp + off, sizeof(varsize));
+#ifdef WORDS_BIGENDIAN
+				varsize &= 0x3FFFFFFF;
+#else
+				varsize >>= 2;
+#endif
+				attlen = varsize;
+				if (attlen < VARHDRSZ)
+					goto malformed;
+			}
+
+			if (attlen > remaining)
+				goto malformed;
+			off += attlen;
+		}
+		else
+		{
+			off = att_align_nominal(off, att->attalign);
+			if (off > data_len)
+				goto malformed;
+
+			if (att->attlen > 0)
+			{
+				if ((Size) att->attlen > data_len - off)
+					goto malformed;
+				off += att->attlen;
+			}
+			else if (att->attlen == -2)
+			{
+				char	   *end;
+
+				end = memchr(tp + off, '\0', data_len - off);
+				if (end == NULL)
+					goto malformed;
+				off = end - tp + 1;
+			}
+			else
+				goto malformed;
+		}
+	}
+
+	return;
+
+malformed:
+	ereport(ERROR,
+			(errcode(ERRCODE_DATA_CORRUPTED),
+			 errmsg("malformed record datum")));
+}
+
+static void
+record_deform_tuple(HeapTuple tuple, TupleDesc tupdesc,
+					Datum *values, bool *nulls)
+{
+	record_validate_tuple(tuple, tupdesc);
+	heap_deform_tuple(tuple, tupdesc, values, nulls);
+}
 
 
 /*
@@ -388,7 +530,7 @@ record_out(PG_FUNCTION_ARGS)
 	nulls = (bool *) palloc(ncolumns * sizeof(bool));
 
 	/* Break down the tuple into fields */
-	heap_deform_tuple(&tuple, tupdesc, values, nulls);
+	record_deform_tuple(&tuple, tupdesc, values, nulls);
 
 	/* And build the result string */
 	initStringInfo(&buf);
@@ -755,7 +897,7 @@ record_send(PG_FUNCTION_ARGS)
 	nulls = (bool *) palloc(ncolumns * sizeof(bool));
 
 	/* Break down the tuple into fields */
-	heap_deform_tuple(&tuple, tupdesc, values, nulls);
+	record_deform_tuple(&tuple, tupdesc, values, nulls);
 
 	/* And build the result string */
 	pq_begintypsend(&buf);
@@ -913,10 +1055,10 @@ record_cmp(FunctionCallInfo fcinfo)
 	/* Break down the tuples into fields */
 	values1 = (Datum *) palloc(ncolumns1 * sizeof(Datum));
 	nulls1 = (bool *) palloc(ncolumns1 * sizeof(bool));
-	heap_deform_tuple(&tuple1, tupdesc1, values1, nulls1);
+	record_deform_tuple(&tuple1, tupdesc1, values1, nulls1);
 	values2 = (Datum *) palloc(ncolumns2 * sizeof(Datum));
 	nulls2 = (bool *) palloc(ncolumns2 * sizeof(bool));
-	heap_deform_tuple(&tuple2, tupdesc2, values2, nulls2);
+	record_deform_tuple(&tuple2, tupdesc2, values2, nulls2);
 
 	/*
 	 * Scan corresponding columns, allowing for dropped columns in different
@@ -1157,10 +1299,10 @@ record_eq(PG_FUNCTION_ARGS)
 	/* Break down the tuples into fields */
 	values1 = (Datum *) palloc(ncolumns1 * sizeof(Datum));
 	nulls1 = (bool *) palloc(ncolumns1 * sizeof(bool));
-	heap_deform_tuple(&tuple1, tupdesc1, values1, nulls1);
+	record_deform_tuple(&tuple1, tupdesc1, values1, nulls1);
 	values2 = (Datum *) palloc(ncolumns2 * sizeof(Datum));
 	nulls2 = (bool *) palloc(ncolumns2 * sizeof(bool));
-	heap_deform_tuple(&tuple2, tupdesc2, values2, nulls2);
+	record_deform_tuple(&tuple2, tupdesc2, values2, nulls2);
 
 	/*
 	 * Scan corresponding columns, allowing for dropped columns in different
@@ -1419,10 +1561,10 @@ record_image_cmp(FunctionCallInfo fcinfo)
 	/* Break down the tuples into fields */
 	values1 = (Datum *) palloc(ncolumns1 * sizeof(Datum));
 	nulls1 = (bool *) palloc(ncolumns1 * sizeof(bool));
-	heap_deform_tuple(&tuple1, tupdesc1, values1, nulls1);
+	record_deform_tuple(&tuple1, tupdesc1, values1, nulls1);
 	values2 = (Datum *) palloc(ncolumns2 * sizeof(Datum));
 	nulls2 = (bool *) palloc(ncolumns2 * sizeof(bool));
-	heap_deform_tuple(&tuple2, tupdesc2, values2, nulls2);
+	record_deform_tuple(&tuple2, tupdesc2, values2, nulls2);
 
 	/*
 	 * Scan corresponding columns, allowing for dropped columns in different
@@ -1665,10 +1807,10 @@ record_image_eq(PG_FUNCTION_ARGS)
 	/* Break down the tuples into fields */
 	values1 = (Datum *) palloc(ncolumns1 * sizeof(Datum));
 	nulls1 = (bool *) palloc(ncolumns1 * sizeof(bool));
-	heap_deform_tuple(&tuple1, tupdesc1, values1, nulls1);
+	record_deform_tuple(&tuple1, tupdesc1, values1, nulls1);
 	values2 = (Datum *) palloc(ncolumns2 * sizeof(Datum));
 	nulls2 = (bool *) palloc(ncolumns2 * sizeof(bool));
-	heap_deform_tuple(&tuple2, tupdesc2, values2, nulls2);
+	record_deform_tuple(&tuple2, tupdesc2, values2, nulls2);
 
 	/*
 	 * Scan corresponding columns, allowing for dropped columns in different
@@ -1857,7 +1999,7 @@ hash_record(PG_FUNCTION_ARGS)
 	/* Break down the tuple into fields */
 	values = (Datum *) palloc(ncolumns * sizeof(Datum));
 	nulls = (bool *) palloc(ncolumns * sizeof(bool));
-	heap_deform_tuple(&tuple, tupdesc, values, nulls);
+	record_deform_tuple(&tuple, tupdesc, values, nulls);
 
 	for (int i = 0; i < ncolumns; i++)
 	{
@@ -1978,7 +2120,7 @@ hash_record_extended(PG_FUNCTION_ARGS)
 	/* Break down the tuple into fields */
 	values = (Datum *) palloc(ncolumns * sizeof(Datum));
 	nulls = (bool *) palloc(ncolumns * sizeof(bool));
-	heap_deform_tuple(&tuple, tupdesc, values, nulls);
+	record_deform_tuple(&tuple, tupdesc, values, nulls);
 
 	for (int i = 0; i < ncolumns; i++)
 	{
