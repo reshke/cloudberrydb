@@ -15,10 +15,15 @@ The probe created 1,200 nested views, disabled ORCA, and ran a correlated
 terminated by signal 9 while executing `EXPLAIN`; the postmaster shut down
 because `restart_after_crash=off`. The server log contains no signal 11,
 SIGSEGV, ASan report, or backtrace. The backend termination cause is unknown
-and may be resource exhaustion. The post-query health check could not run
-because the postmaster was down.
+and may be resource exhaustion.
 
-This probe does **not** confirm a SQL-reachable segmentation fault and is not
-counted as a finding. Repro SQL, client output, and server log are retained in
-this directory. A bounded variant or lower-cost construction is needed before
-classifying the source-level recursion further.
+A second probe built 1,500 nested UNION ALL views with a `LIMIT 1` at the
+bottom. Reading `v500` completed, and a correlated LATERAL aggregate over
+`v500` completed planning in 38.674 seconds. Replacing `v500` with `v1000`
+caused another signal 9 during planning. This run also produced no SQL error,
+SIGSEGV, ASan report, or backtrace. Its query is retained in
+`bounded-lateral-repro.sql`.
+
+These probes do **not** confirm a SQL-reachable segmentation fault and are not
+counted as findings. The backend termination cause is unconfirmed; resource
+exhaustion remains plausible.
