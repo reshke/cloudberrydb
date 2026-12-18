@@ -380,3 +380,14 @@ with 1,000 explicit joins of aliases of one table ran for about twelve minutes
 before the backend was killed by signal 9. There was no signal 11 or backtrace,
 and the local utility-mode cluster had no segment databases. This does not
 confirm a SIGSEGV and is not counted as a finding.
+
+A follow-up on the assert build disabled join flattening (`join_collapse_limit`
+and `from_collapse_limit` set to 1) to reduce planner work. Both 500- and
+1,000-join variants then returned SQLSTATE `54001` (`stack depth limit
+exceeded`) with `max_stack_depth = 100kB`; `SELECT 42` succeeded after each.
+The verbose error identified `check_stack_depth()` but not its caller, so this
+still does not show that the unguarded materialized-view walker is reachable
+before another stack guard. No SIGSEGV was observed.
+The 500-join input and output are preserved in
+[`matview-join-collapse-1.sql`](matview-join-collapse-1.sql) and
+[`matview-join-collapse-1.out`](matview-join-collapse-1.out).

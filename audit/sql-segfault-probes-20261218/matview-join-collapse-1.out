@@ -1,0 +1,16 @@
+SET
+SET
+SET
+CREATE SCHEMA
+CREATE TABLE
+psql:/tmp/cb-probe-matview-500.sql:507: ERROR:  54001: stack depth limit exceeded
+HINT:  Increase the configuration parameter "max_stack_depth" (currently 100kB), after ensuring the platform's stack depth limit is adequate.
+LOCATION:  check_stack_depth, postgres.c:4535
+ ?column? 
+----------
+       42
+(1 row)
+
+psql:/tmp/cb-probe-matview-500.sql:509: NOTICE:  00000: drop cascades to table mv_probe_500.t
+LOCATION:  reportDependentObjects, dependency.c:1296
+DROP SCHEMA
