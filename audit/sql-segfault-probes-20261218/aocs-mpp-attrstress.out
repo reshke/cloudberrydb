@@ -1,0 +1,198 @@
+DROP SCHEMA IF EXISTS aocs_mpp_attrstress CASCADE;
+psql:/tmp/aocs-mpp-attrstress.sql:1: NOTICE:  schema "aocs_mpp_attrstress" does not exist, skipping
+DROP SCHEMA
+CREATE SCHEMA aocs_mpp_attrstress;
+CREATE SCHEMA
+SET search_path = aocs_mpp_attrstress, public;
+SET
+CREATE TABLE t (id int, c01 int, c02 int, c03 int, c04 int, c05 int, c06 int) WITH (appendoptimized=true, orientation=column, compresstype=zstd, compresslevel=1) DISTRIBUTED BY (id);
+CREATE TABLE
+INSERT INTO t SELECT g, g%11, g%13, g%17, g%19, g%23, g%29 FROM generate_series(1,8000) g;
+INSERT 0 8000
+CREATE INDEX t_c02_idx ON t (c02);
+CREATE INDEX
+ANALYZE t;
+ANALYZE
+SET optimizer = off;
+SET
+ALTER TABLE t ADD COLUMN added_1 text DEFAULT repeat('p',2);
+ALTER TABLE
+UPDATE t SET added_1 = repeat('u',2) WHERE id % 997 = 1;
+UPDATE 9
+SELECT count(*) FILTER (WHERE added_1 IS NULL), count(*), sum(length(added_1)) FROM t;
+ count | count |  sum  
+-------+-------+-------
+     0 |  8000 | 16000
+(1 row)
+
+ALTER TABLE t DROP COLUMN c01;
+ALTER TABLE
+ALTER TABLE t ADD COLUMN added_2 text DEFAULT repeat('p',3);
+ALTER TABLE
+UPDATE t SET added_2 = repeat('u',3) WHERE id % 997 = 2;
+UPDATE 9
+SELECT count(*) FILTER (WHERE added_2 IS NULL), count(*), sum(length(added_2)) FROM t;
+ count | count |  sum  
+-------+-------+-------
+     0 |  8000 | 24000
+(1 row)
+
+ALTER TABLE t DROP COLUMN c02;
+ALTER TABLE
+ALTER TABLE t ADD COLUMN added_3 text DEFAULT repeat('p',4);
+ALTER TABLE
+UPDATE t SET added_3 = repeat('u',4) WHERE id % 997 = 3;
+UPDATE 9
+SELECT count(*) FILTER (WHERE added_3 IS NULL), count(*), sum(length(added_3)) FROM t;
+ count | count |  sum  
+-------+-------+-------
+     0 |  8000 | 32000
+(1 row)
+
+ALTER TABLE t DROP COLUMN c03;
+ALTER TABLE
+SELECT count(*), sum(id) FROM t WHERE id % 11 = 0;
+ count |   sum   
+-------+---------
+   727 | 2910908
+(1 row)
+
+ALTER TABLE t ADD COLUMN added_4 text DEFAULT repeat('p',5);
+ALTER TABLE
+UPDATE t SET added_4 = repeat('u',5) WHERE id % 997 = 4;
+UPDATE 9
+SELECT count(*) FILTER (WHERE added_4 IS NULL), count(*), sum(length(added_4)) FROM t;
+ count | count |  sum  
+-------+-------+-------
+     0 |  8000 | 40000
+(1 row)
+
+ALTER TABLE t DROP COLUMN c04;
+ALTER TABLE
+CREATE INDEX t_added_4_idx ON t (added_4);
+CREATE INDEX
+ALTER TABLE t ADD COLUMN added_5 text DEFAULT repeat('p',6);
+ALTER TABLE
+UPDATE t SET added_5 = repeat('u',6) WHERE id % 997 = 5;
+UPDATE 9
+SELECT count(*) FILTER (WHERE added_5 IS NULL), count(*), sum(length(added_5)) FROM t;
+ count | count |  sum  
+-------+-------+-------
+     0 |  8000 | 48000
+(1 row)
+
+ALTER TABLE t DROP COLUMN c05;
+ALTER TABLE
+ALTER TABLE t ADD COLUMN added_6 text DEFAULT repeat('p',7);
+ALTER TABLE
+UPDATE t SET added_6 = repeat('u',7) WHERE id % 997 = 6;
+UPDATE 9
+SELECT count(*) FILTER (WHERE added_6 IS NULL), count(*), sum(length(added_6)) FROM t;
+ count | count |  sum  
+-------+-------+-------
+     0 |  8000 | 56000
+(1 row)
+
+ALTER TABLE t DROP COLUMN c06;
+ALTER TABLE
+SELECT count(*), sum(id) FROM t WHERE id % 11 = 0;
+ count |   sum   
+-------+---------
+   727 | 2910908
+(1 row)
+
+ALTER TABLE t ADD COLUMN added_7 text DEFAULT repeat('p',8);
+ALTER TABLE
+UPDATE t SET added_7 = repeat('u',8) WHERE id % 997 = 7;
+UPDATE 9
+SELECT count(*) FILTER (WHERE added_7 IS NULL), count(*), sum(length(added_7)) FROM t;
+ count | count |  sum  
+-------+-------+-------
+     0 |  8000 | 64000
+(1 row)
+
+ALTER TABLE t ADD COLUMN added_8 text DEFAULT repeat('p',9);
+ALTER TABLE
+UPDATE t SET added_8 = repeat('u',9) WHERE id % 997 = 8;
+UPDATE 9
+SELECT count(*) FILTER (WHERE added_8 IS NULL), count(*), sum(length(added_8)) FROM t;
+ count | count |  sum  
+-------+-------+-------
+     0 |  8000 | 72000
+(1 row)
+
+CREATE INDEX t_added_8_idx ON t (added_8);
+CREATE INDEX
+ALTER TABLE t ADD COLUMN added_9 text DEFAULT repeat('p',10);
+ALTER TABLE
+UPDATE t SET added_9 = repeat('u',10) WHERE id % 997 = 9;
+UPDATE 9
+SELECT count(*) FILTER (WHERE added_9 IS NULL), count(*), sum(length(added_9)) FROM t;
+ count | count |  sum  
+-------+-------+-------
+     0 |  8000 | 80000
+(1 row)
+
+SELECT count(*), sum(id) FROM t WHERE id % 11 = 0;
+ count |   sum   
+-------+---------
+   727 | 2910908
+(1 row)
+
+ALTER TABLE t ADD COLUMN added_10 text DEFAULT repeat('p',11);
+ALTER TABLE
+UPDATE t SET added_10 = repeat('u',11) WHERE id % 997 = 10;
+UPDATE 9
+SELECT count(*) FILTER (WHERE added_10 IS NULL), count(*), sum(length(added_10)) FROM t;
+ count | count |  sum  
+-------+-------+-------
+     0 |  8000 | 88000
+(1 row)
+
+ALTER TABLE t ADD COLUMN added_11 text DEFAULT repeat('p',12);
+ALTER TABLE
+UPDATE t SET added_11 = repeat('u',12) WHERE id % 997 = 11;
+UPDATE 9
+SELECT count(*) FILTER (WHERE added_11 IS NULL), count(*), sum(length(added_11)) FROM t;
+ count | count |  sum  
+-------+-------+-------
+     0 |  8000 | 96000
+(1 row)
+
+ALTER TABLE t ADD COLUMN added_12 text DEFAULT repeat('p',13);
+ALTER TABLE
+UPDATE t SET added_12 = repeat('u',13) WHERE id % 997 = 12;
+UPDATE 9
+SELECT count(*) FILTER (WHERE added_12 IS NULL), count(*), sum(length(added_12)) FROM t;
+ count | count |  sum   
+-------+-------+--------
+     0 |  8000 | 104000
+(1 row)
+
+CREATE INDEX t_added_12_idx ON t (added_12);
+CREATE INDEX
+SELECT count(*), sum(id) FROM t WHERE id % 11 = 0;
+ count |   sum   
+-------+---------
+   727 | 2910908
+(1 row)
+
+VACUUM (FULL, ANALYZE) t;
+VACUUM
+REINDEX TABLE t;
+REINDEX
+SELECT count(*), sum(id), sum(length(added_12)) FROM t;
+ count |   sum    |  sum   
+-------+----------+--------
+  8000 | 32004000 | 104000
+(1 row)
+
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+
+DROP SCHEMA aocs_mpp_attrstress CASCADE;
+psql:/tmp/aocs-mpp-attrstress.sql:62: NOTICE:  drop cascades to table t
+DROP SCHEMA

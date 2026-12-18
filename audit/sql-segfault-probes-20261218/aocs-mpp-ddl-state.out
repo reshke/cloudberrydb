@@ -1,0 +1,109 @@
+DROP SCHEMA IF EXISTS aocs_mpp_ddl_probe CASCADE;
+psql:/tmp/aocs-mpp-ddl-state.sql:1: NOTICE:  schema "aocs_mpp_ddl_probe" does not exist, skipping
+DROP SCHEMA
+CREATE SCHEMA aocs_mpp_ddl_probe;
+CREATE SCHEMA
+SET search_path = aocs_mpp_ddl_probe, public;
+SET
+CREATE TABLE t (a int, drop1 bigint, old_v text, c int, drop2 text, seed int) WITH (appendoptimized=true, orientation=column, compresstype=zstd, compresslevel=1) DISTRIBUTED BY (a);
+CREATE TABLE
+INSERT INTO t SELECT g, g::bigint, repeat(md5(g::text), (g % 3) + 1), g % 97, 'drop' || g, g % 101 FROM generate_series(1, 20000) g;
+INSERT 0 20000
+ALTER TABLE t DROP COLUMN drop1;
+ALTER TABLE
+ALTER TABLE t DROP COLUMN drop2;
+ALTER TABLE
+ALTER TABLE t ADD COLUMN added1 int DEFAULT 42;
+ALTER TABLE
+INSERT INTO t (a, old_v, c, seed) SELECT g, repeat('n', g % 91), g % 53, g % 73 FROM generate_series(20001, 22000) g;
+INSERT 0 2000
+ALTER TABLE t ADD COLUMN added2 text;
+ALTER TABLE
+UPDATE t SET added2 = 'present' WHERE a % 101 = 0;
+UPDATE 217
+CREATE INDEX t_added2_idx ON t (added2);
+CREATE INDEX
+ANALYZE t;
+ANALYZE
+SET optimizer = off;
+SET
+SET gp_enable_predicate_pushdown = on;
+SET
+SET gp_predicate_pushdown_sample_rows = 1;
+SET
+SELECT count(*), sum(a), sum(c), sum(added1) FROM t WHERE added2 IS NULL AND added1 = 42 AND c BETWEEN 10 AND 40;
+ count |   sum    |  sum   |  sum   
+-------+----------+--------+--------
+  7488 | 87519493 | 187217 | 314496
+(1 row)
+
+SET gp_predicate_pushdown_sample_rows = 100;
+SET
+SELECT count(*), sum(a), sum(c), sum(added1) FROM t WHERE added2 IS NULL AND added1 = 42 AND c BETWEEN 10 AND 40;
+ count |   sum    |  sum   |  sum   
+-------+----------+--------+--------
+  7488 | 87519493 | 187217 | 314496
+(1 row)
+
+SET gp_enable_predicate_pushdown = off;
+SET
+SELECT count(*), sum(a), sum(c), sum(added1) FROM t WHERE added2 IS NULL AND added1 = 42 AND c BETWEEN 10 AND 40;
+ count |   sum    |  sum   |  sum   
+-------+----------+--------+--------
+  7488 | 87519493 | 187217 | 314496
+(1 row)
+
+SET enable_seqscan = off;
+SET
+EXPLAIN (ANALYZE, COSTS OFF) SELECT old_v FROM t WHERE added2 IS NULL;
+                                         QUERY PLAN                                          
+---------------------------------------------------------------------------------------------
+ Gather Motion 2:1  (slice1; segments: 2) (actual time=0.753..4.000 rows=21783 loops=1)
+   ->  Bitmap Heap Scan on t (actual time=0.752..2.236 rows=10938 loops=1)
+         Recheck Cond: (added2 IS NULL)
+         ->  Bitmap Index Scan on t_added2_idx (actual time=0.307..0.307 rows=11050 loops=1)
+               Index Cond: (added2 IS NULL)
+ Planning Time: 0.389 ms
+   (slice0)    Executor memory: 135K bytes.
+   (slice1)    Executor memory: 486K bytes avg x 2x(0) workers, 486K bytes max (seg0).
+ Memory used:  128000kB
+ Optimizer: Postgres query optimizer
+ Execution Time: 5.037 ms
+(11 rows)
+
+SELECT count(*) FROM t WHERE added2 IS NULL;
+ count 
+-------
+ 21783
+(1 row)
+
+ALTER TABLE t DROP COLUMN c;
+ALTER TABLE
+ALTER TABLE t ADD COLUMN c int DEFAULT 5;
+ALTER TABLE
+UPDATE t SET c = a % 89 WHERE a % 7 = 0;
+UPDATE 3142
+VACUUM (ANALYZE) t;
+VACUUM
+SELECT count(*), sum(c), sum(added1) FROM t WHERE added2 IS NULL;
+ count |  sum   |  sum   
+-------+--------+--------
+ 21783 | 230028 | 914886
+(1 row)
+
+SELECT gp_segment_id, count(*) FROM gp_dist_random('gp_id') GROUP BY 1 ORDER BY 1;
+ gp_segment_id | count 
+---------------+-------
+             0 |     1
+             1 |     1
+(2 rows)
+
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+
+DROP SCHEMA aocs_mpp_ddl_probe CASCADE;
+psql:/tmp/aocs-mpp-ddl-state.sql:32: NOTICE:  drop cascades to table t
+DROP SCHEMA

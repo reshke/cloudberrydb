@@ -178,6 +178,28 @@ index also completed; the exact/indexed aggregates agreed and the session
 returned `42`. See [`aocs-index-projection.sql`](aocs-index-projection.sql)
 and [`aocs-index-projection.out`](aocs-index-projection.out).
 
+## AOCS missing columns and repeated DDL on two segments
+
+Repeated the AOCO checks through a live two-primary-segment cluster running
+this branch's assert build; `gp_dist_random('gp_id')` returned content IDs 0
+and 1. On a 20,000-row distributed table, dropped two columns, added a
+defaulted column, inserted more rows, added a missing column, updated it,
+indexed it, and compared predicate pushdown at sample sizes 1 and 100 with
+pushdown disabled. All three aggregate results matched. A bitmap index scan
+and heap scan over the added column used `Gather Motion 2:1` and completed;
+then the table dropped and re-added another column with a default, updated,
+vacuumed, and returned `42`. No backend termination or SIGSEGV was observed.
+See [`aocs-mpp-ddl-state.sql`](aocs-mpp-ddl-state.sql) and
+[`aocs-mpp-ddl-state.out`](aocs-mpp-ddl-state.out).
+
+A second MPP stress pass added 12 defaulted columns one at a time, updated
+each, dropped the six original data columns, created three indexes, then ran
+`VACUUM FULL`, `ANALYZE`, and `REINDEX`. Counts and sums matched the generated
+values and the session returned `42`; no SIGSEGV was observed. This is a
+negative probe, not a finding. See
+[`aocs-mpp-attrstress.sql`](aocs-mpp-attrstress.sql) and
+[`aocs-mpp-attrstress.out`](aocs-mpp-attrstress.out).
+
 ## PL/pgSQL `FOREACH` array-slice iteration
 
 Exercised scalar and sliced `FOREACH` loops over NULL elements, empty arrays,
