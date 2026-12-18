@@ -1,0 +1,16 @@
+MPP reachability confirmed separately: a shallow partition tree with an UPDATE trigger
+on its leaf made EXPLAIN UPDATE return the expected "UPDATE on distributed key
+column not allowed on relation with update triggers" error. SELECT 42 then
+succeeded.
+
+The 10,000-partition setup ran on the one-segment MPP cluster as an ordinary
+table owner. After 457.846 seconds, the backend was still creating partitions
+and cancellation rolled back the DO block at partition p6426. The target
+EXPLAIN UPDATE never ran. After dropping the remaining test schema and role,
+SELECT 42 succeeded. No SIGSEGV or signal-11 backtrace was observed.
+
+Static follow-up: the recursive has_update_triggers() frame in this build
+reserves 72 bytes (six saved registers plus 24 bytes of local stack). The QD
+stack limit was 8,388,608 bytes. Ten thousand levels would consume about 703
+KiB in these frames, so this run does not support a practical stack-exhaustion
+finding. The candidate is not counted.

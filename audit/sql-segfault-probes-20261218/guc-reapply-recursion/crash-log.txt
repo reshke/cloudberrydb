@@ -1,0 +1,3 @@
+136:2026-12-18 21:19:25.033882 MSK,,,p1163635,th-282849024,,,,0,,,seg-1,,,,,"LOG","00000","server process (PID 1309138) was terminated by signal 11: Segmentation fault","Failed process was running: BEGIN;
+136:2026-12-18 21:19:25.033882 MSK,,,p1163635,th-282849024,,,,0,,,seg-1,,,,,"LOG","00000","server process (PID 1309138) was terminated by signal 11: Segmentation fault","Failed process was running: BEGIN;
+174:2026-12-18 21:23:40.885594 MSK,,,p1163635,th-282849024,,,,0,,,seg-1,,,,,"LOG","00000","server process (PID 1314401) was terminated by signal 11: Segmentation fault","Failed process was running: SELECT show_limit();",,,,,,0,,"postmaster.c",4278,

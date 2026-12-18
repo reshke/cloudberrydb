@@ -65,6 +65,27 @@ not a finding. The exact calls and output are in
 [`stable-core-call-sweep.sql`](stable-core-call-sweep.sql) and
 [`stable-core-call-sweep.out`](stable-core-call-sweep.out).
 
+## Stable core boundary-value sweep
+
+Extended the scalar sweep as the ordinary role `binfuzz`, varying each
+supported argument position through integer limits, floating-point `NaN` and
+infinity, large numeric values, empty and long strings/bytea/JSON, temporal
+infinities, interval bounds, and type-specific endpoint values. The block
+attempted 1,290 calls; 771 returned catchable SQL errors and 134 functions
+were skipped because their argument types were outside the literal map. The
+same session returned `42`, the postmaster remained running, and its log had
+no backend termination, `PANIC`, or SIGSEGV. This utility-mode probe is
+negative and is not a finding. Reproduction SQL is in
+[`stable-core-boundary-sweep.sql`](stable-core-boundary-sweep.sql).
+
+A separate pass over immutable scalar core C/internal functions made 3,938
+boundary calls, with 981 catchable errors and 929 functions skipped because
+their argument types were outside the literal map. Run as `binfuzz`, it ended
+with `SELECT 42`; the postmaster stayed up and the log had no backend
+termination, `PANIC`, or SIGSEGV. This utility-mode pass did not confirm a
+crash. The SQL is in
+[`immutable-core-boundary-sweep.sql`](immutable-core-boundary-sweep.sql).
+
 ## POSIX timezone text parsing
 
 Ran 8,192 deterministic malformed and boundary-generated timezone strings
@@ -382,6 +403,13 @@ observed. The source caps the number of dictionaries per token type at
 `MAXDICTSPERTT = 100`. An attempted 1,000-dictionary mapping was rejected by
 that guard before execution. This is not a finding.
 
+A separate probe configured a 60,000-word thesaurus rule and ran
+`to_tsvector()` over 60,000 matching words as an ordinary role. It returned a
+5-byte tsvector and the session returned `42`; GDB observed a normal backend
+exit, with no SIGSEGV. The lexizer handles continued words in a loop when the
+same thesaurus consumes them, so long phrases do not create an unbounded
+recursive chain here.
+
 ## Materialized-view join-tree traversal resource probe
 
 Reviewed the unguarded recursive `extract_base_relids_from_jointree()` path
@@ -435,3 +463,162 @@ same session returned `42` before dropping the table. No backend termination
 or SIGSEGV occurred. This follow-up did not reproduce an empty-targetlist
 crash. The SQL is in
 [`zero-column-setops-mpp.sql`](zero-column-setops-mpp.sql).
+
+## Recursive update-trigger walk on nested partitions
+
+A shallow partition tree with an UPDATE trigger on its leaf confirmed that an
+MPP `EXPLAIN UPDATE` reaches `has_update_triggers()`. The expected planner
+error was returned and the session remained usable. A 10,000-level setup was
+then attempted as a table owner, but after 457.846 seconds it had created only
+through partition `p6426`; the DO block was canceled before reaching the
+target query. The transaction rolled back, cleanup completed, and `SELECT 42`
+succeeded. No SIGSEGV occurred. The function's disassembled recursive frame is
+72 bytes and the QD's stack limit is 8 MiB, so 10,000 levels would use about
+703 KiB in those frames. This is not a confirmed or practical crash finding;
+the incomplete probe is recorded in
+[`has-update-triggers-partition-chain-10000.sql`](has-update-triggers-partition-chain-10000.sql)
+and [`has-update-triggers-partition-chain-10000.out`](has-update-triggers-partition-chain-10000.out).
+
+## Numeric `to_char` format masks
+
+Ran 600 deterministic `to_char(numeric, text)` inputs as role `low`, combining
+format tokens and separators and including repeated masks of 100, 500, and
+2,000 tokens. Invalid combinations raised normal formatting errors; valid
+inputs returned normally, the final `SELECT 42` succeeded, and the backend
+exited cleanly. No SIGSEGV or fatal error occurred. This is a negative probe,
+not a finding.
+
+## Additional deep-recursion probes
+
+A 6,500-level JSONB array was parsed and passed through
+`jsonb_build_object('x', value)`; it returned a 52,026-byte result and the same
+session returned `42`. `pushJsonbValue()` consumes binary JSONB through
+`JsonbIteratorNext()` iteratively, so this is not an unguarded-recursion path.
+
+As role `low`, created a view with 4,000 nested `abs()` calls and successfully
+ran `pg_get_viewdef()` (20,017-byte result), followed by `SELECT 42`. Attempts
+at 5,000, 6,000, and 10,000 calls hit parser `memory exhausted` before creating
+the view. No backend signal occurred. This did not reproduce a crash in the
+recursive dependency walker or rule deparser.
+
+Also ran `to_tsquery('english', ...)` on 5,000 nested `foo & (...)` operators
+ending in the stopword `a`, forcing stopword cleanup. It returned a 39,997-byte
+query and `SELECT 42`; no crash occurred. The guarded tree-construction and
+cleanup walks precede the unguarded `calcstrlen()` traversal.
+
+## Recursive MCV match-bitmap evaluation
+
+`mcv_get_match_bitmap()` recursively evaluates nested compatible `AND`/`OR`
+clauses without its own `check_stack_depth()` call. As role `low`, created MCV
+statistics on a two-column table and ran `EXPLAIN` over alternating, uniquely
+valued nested boolean expressions. A GDB breakpoint confirmed that the
+2,000-level SQL reached `mcv_get_match_bitmap()`; both the 2,000- and
+3,000-level probes completed and the same session returned `42`. At 4,000
+levels, parsing failed with ordinary `memory exhausted` before planning. A
+3,500-level query did the same. No SIGSEGV occurred, so this is not counted as
+a crash finding.
+
+## Deep view-chain rewrite
+
+As role `low`, created a chain of 2,200 simple views and selected from the last
+view; it returned `1` and the same session returned `42`. A 4,000-view chain
+was also created, but expanding its final view under GDB ended with `SIGKILL`
+and no backtrace. This does not establish a SIGSEGV and may be resource
+exhaustion; it is not counted. The temporary schemas were dropped afterward.
+
+## Complex exponent at `INT_MIN`
+
+Reviewed `pg_cpow()`'s integer-exponent fast path, which uses `abs(k)` after
+converting the exponent to `int`; `INT_MIN` is an apparent boundary hazard.
+As role `low`, `SELECT '1+1i'::complex ^ '-2147483648'::complex` returned the
+ordinary SQLSTATE `22003` underflow error, and the same session returned `42`.
+No recursion or backend crash was reproduced in the built Cloudberry binary;
+this is not counted as a segfault finding.
+
+## Nested `GROUPING SETS` transformation
+
+Reviewed the unguarded recursive `transformGroupingSet()` and
+`expand_groupingset_node()` paths. On a disposable assert utility-mode
+postmaster, nested `GROUPING SETS` queries through depth 2,000 completed.
+Depth 4,000 returned SQLSTATE `42601` (`memory exhausted at or near "("`)
+during raw parsing, before these transform helpers were reached. The server
+log contains that ordinary error and a normal shutdown, with no backend
+termination, `PANIC`, or SIGSEGV. This candidate is not a finding.
+
+## Nested `ARRAY[...]` transformation
+
+Reviewed the direct recursion in `transformArrayExpr()`. On the same
+disposable assert utility-mode postmaster, nested array expressions through
+depth 4,000 reached the normal “number of array dimensions (7) exceeds the
+maximum allowed (6)” error. Depths 6,000 and above were rejected during raw
+parsing with `memory exhausted`. A follow-up `SELECT 42` succeeded; the
+postmaster log contained no backend termination, `PANIC`, or SIGSEGV. This is
+not a finding.
+
+## Planner on a deep partition ancestry
+
+As a schema owner, created a single-child partition chain with 2,001
+relations and verified its deepest level was 2,000. `EXPLAIN SELECT * FROM
+p0 WHERE k = 1` pruned to a scan of leaf `p2000`; the query returned one row,
+and the same session then returned `42`. This exercised planning through a
+deep partition hierarchy without a backend crash. It does not confirm a
+segfault in the unguarded multilevel appendrel translators.
+
+## Nested regular-expression groups
+
+Reviewed the recursive regex parser path. With the regex in the correct
+operand position, `SELECT 'a' ~ (repeat('(?:', N) || 'a' || repeat(')', N))`
+returned true through `N = 8,000` on the default utility-mode server. At
+`N = 10,000`, the compiler returned the ordinary `regular expression is too
+complex` error; the postmaster logged no backend termination or SIGSEGV. With
+a valid 1 MiB process stack and `max_stack_depth = 480kB`, the `N = 6,000`
+probe also returned that normal regex error and the backend exited normally.
+This is not a confirmed crash finding. Earlier runs had the `~` operands
+reversed and did not compile the generated regex; they are excluded from this
+assessment.
+
+## Recursive row-trigger cloning across partitions
+
+Created a 2,001-relation nested range-partition chain as an ordinary owner and
+attempted to create a row trigger on its root. With a 1 MiB process stack and
+`max_stack_depth = 480kB`, the statement returned SQLSTATE `54001`
+(`stack depth limit exceeded`). GDB observed a normal backend exit; the
+postmaster logged no SIGSEGV or PANIC. Although `CreateTriggerFiringOn()` has
+no local `check_stack_depth()` call, this SQL path reached another stack guard
+before exhausting the configured process stack. This is not a confirmed crash
+finding.
+
+## Binary `RECEIVE` functions through `COPY FROM STDIN BINARY`
+
+As an ordinary login role that owned temporary tables, exercised binary input
+for 62 built-in scalar types (3,224 malformed payloads), 48 scalar types with
+valid sender-produced seeds and structured mutations (1,102 cases), 34
+catalog/user composite and composite-array seeds (11,261 cases), and arrays
+covering 62 distinct scalar element receive functions (3,313 cases). The
+mutations covered truncated records, altered field counts and type OIDs,
+length boundaries, array dimensions/lower bounds, and element bytes. Every
+type batch completed its trailing `SELECT 42`; the cluster remained running
+and a final health query returned 42. The postmaster log contained no backend
+termination, `PANIC`, or `SIGSEGV`. This utility-mode pass did not exercise
+MPP-only receive paths. No new crash was confirmed.
+
+## Built-in TASK cron schedule parser
+
+Verified that an ordinary database creator can reach `parse_cron_entry()` via
+`CREATE TASK` and `ALTER TASK`. With the task disabled, passed 957 deterministic
+schedule strings through `ALTER TASK`, including oversized numeric fields,
+`atoi()` boundaries, large and zero steps, malformed ranges, and long fields.
+Fifty-six schedules were accepted; the rest returned catchable SQL errors.
+The session completed `SELECT 42` and dropped the task. No backend termination
+or SIGSEGV occurred. This is a negative probe, not a finding.
+
+## Nested domain-over-array binary receive and output
+
+As an ordinary login role, created a 5,000-level chain where each domain wraps
+an array of the previous domain. A generated 120,004-byte binary value was
+accepted by `COPY FROM STDIN BINARY`. Converting it to text returned the
+ordinary `invalid memory alloc request size 1073741885` error; the backend and
+postmaster stayed up. Extending the chain to 20,000 levels caused
+`CREATE TABLE` for the outermost domain to return `stack depth limit exceeded`
+before a receive test could run. After dropping the temporary schema, the
+same session returned `42`. No SIGSEGV was reproduced, so this is not counted.
