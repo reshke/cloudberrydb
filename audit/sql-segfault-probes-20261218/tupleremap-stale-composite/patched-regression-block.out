@@ -1,0 +1,21 @@
+CREATE TYPE
+CREATE TABLE
+INSERT 0 1
+CREATE TABLE
+INSERT 0 2
+CREATE PROCEDURE
+BEGIN
+DECLARE CURSOR
+COMMIT
+ALTER TABLE
+psql:/tmp/cb-gpsegsearch-run/rowtypes-alter-remap-test.sql:32: NOTICE:  stale composite parameter rejected
+CALL
+ ?column? 
+----------
+       42
+(1 row)
+
+DROP PROCEDURE
+DROP TABLE
+DROP TABLE
+DROP TYPE

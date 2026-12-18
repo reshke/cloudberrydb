@@ -35,6 +35,7 @@
 #include "utils/lsyscache.h"
 #include "utils/memutils.h"
 #include "utils/rangetypes.h"
+#include "utils/rowtypes.h"
 #include "utils/syscache.h"
 #include "utils/typcache.h"
 
@@ -309,6 +310,12 @@ TRRemapTuple(TupleRemapper *remapper,
 	values = (Datum *) palloc(tupledesc->natts * sizeof(Datum));
 	isnull = (bool *) palloc(tupledesc->natts * sizeof(bool));
 
+	/*
+	 * A composite Datum can outlive the descriptor it was formed with.
+	 * Validate its physical fields before deforming it with the current
+	 * descriptor, which may have changed through ALTER TYPE or table DDL.
+	 */
+	record_validate_tuple(tuple, tupledesc);
 	heap_deform_tuple(tuple, tupledesc, values, isnull);
 
 	/* Recursively process each interesting non-NULL attribute. */
@@ -355,6 +362,7 @@ TRRemapMinimalTuple(TupleRemapper *remapper,
 	htup.t_len = tuple->t_len + MINIMAL_TUPLE_OFFSET;
 	htup.t_data = (HeapTupleHeader) ((char *) tuple - MINIMAL_TUPLE_OFFSET);
 
+	record_validate_tuple(&htup, tupledesc);
 	heap_deform_tuple(&htup, tupledesc, values, isnull);
 
 	/* Recursively process each interesting non-NULL attribute. */

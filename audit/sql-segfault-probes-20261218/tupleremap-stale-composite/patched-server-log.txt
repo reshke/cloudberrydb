@@ -1,0 +1,31 @@
+/tmp/cb-gpsegsearch-run/datadirs/dbfast1/demoDataDir0/log/gpdb-2026-12-18_145317.csv
+2026-12-18 14:53:48.774459 MSK ERROR XX001 malformed record datum
+statement: 
+
+/tmp/cb-gpsegsearch-run/datadirs/dbfast1/demoDataDir0/log/gpdb-2026-12-18_145317.csv
+2026-12-18 14:54:11.251437 MSK ERROR XX001 malformed record datum
+statement: 
+
+/tmp/cb-gpsegsearch-run/datadirs/dbfast1/demoDataDir0/log/gpdb-2026-12-18_145317.csv
+2026-12-18 14:55:09.932397 MSK ERROR XX001 malformed record datum
+statement: 
+
+/tmp/cb-gpsegsearch-run/datadirs/dbfast1/demoDataDir0/log/gpdb-2026-12-18_145317.csv
+2026-12-18 14:56:13.670410 MSK ERROR XX001 malformed record datum
+statement: 
+
+/tmp/cb-gpsegsearch-run/datadirs/dbfast2/demoDataDir1/log/gpdb-2026-12-18_145317.csv
+2026-12-18 14:53:48.774456 MSK ERROR XX001 malformed record datum
+statement: 
+
+/tmp/cb-gpsegsearch-run/datadirs/dbfast2/demoDataDir1/log/gpdb-2026-12-18_145317.csv
+2026-12-18 14:54:11.251383 MSK ERROR XX001 malformed record datum
+statement: 
+
+/tmp/cb-gpsegsearch-run/datadirs/dbfast2/demoDataDir1/log/gpdb-2026-12-18_145317.csv
+2026-12-18 14:55:09.932404 MSK ERROR XX001 malformed record datum
+statement: 
+
+/tmp/cb-gpsegsearch-run/datadirs/dbfast2/demoDataDir1/log/gpdb-2026-12-18_145317.csv
+2026-12-18 14:56:13.670372 MSK ERROR XX001 malformed record datum
+statement: 

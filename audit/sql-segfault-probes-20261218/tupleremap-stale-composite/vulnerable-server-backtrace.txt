@@ -1,0 +1,53 @@
+/tmp/cb-gpsegsearch-run/datadirs/dbfast1/demoDataDir0/log/gpdb-2026-12-18_144345.csv
+
+2026-12-18 14:50:25.103663 MSK PANIC: Unexpected internal error: Segment process received signal SIGSEGV
+
+1    0x55b8f948a010 postgres gp_backtrace + 0x50
+2    0x55b8f948a2e5 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7fcacca9f330 libc.so.6 <symbol not found> + 0xcca9f330
+4    0x55b8f8d86cb8 postgres heap_deform_tuple + 0x528
+5    0x55b8f9515792 postgres <symbol not found> + 0xf9515792
+6    0x55b8f95157cd postgres <symbol not found> + 0xf95157cd
+7    0x55b8f9515f68 postgres TRRemapDatum + 0x48
+8    0x55b8f951e502 postgres deserializeExternParams + 0xf2
+9    0x55b8f92e5140 postgres <symbol not found> + 0xf92e5140
+10   0x55b8f92e907b postgres PostgresMain + 0x210b
+11   0x55b8f921f43b postgres <symbol not found> + 0xf921f43b
+12   0x55b8f92204bf postgres PostmasterMain + 0xfbf
+13   0x55b8f8d6bb68 postgres main + 0x5d8
+14   0x7fcacca841ca libc.so.6 <symbol not found> + 0xcca841ca
+15   0x7fcacca8428b libc.so.6 __libc_start_main + 0x8b
+16   0x55b8f8d70f45 postgres _start + 0x25
+
+/tmp/cb-gpsegsearch-run/datadirs/dbfast1/demoDataDir0/log/gpdb-2026-12-18_144345.csv
+
+2026-12-18 14:50:25.103743 MSK LOG: server process (PID 503456) was terminated by signal 11: Segmentation fault
+
+Failed process was running: SELECT count(*) FROM trremap_stale.dist_t WHERE $1 IS NOT NULL
+
+/tmp/cb-gpsegsearch-run/datadirs/dbfast2/demoDataDir1/log/gpdb-2026-12-18_144357.csv
+
+2026-12-18 14:50:25.102800 MSK PANIC: Unexpected internal error: Segment process received signal SIGSEGV
+
+1    0x5567bb296010 postgres gp_backtrace + 0x50
+2    0x5567bb2962e5 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7f95fd6b3330 libc.so.6 <symbol not found> + 0xfd6b3330
+4    0x5567bab92cb8 postgres heap_deform_tuple + 0x528
+5    0x5567bb321792 postgres <symbol not found> + 0xbb321792
+6    0x5567bb3217cd postgres <symbol not found> + 0xbb3217cd
+7    0x5567bb321f68 postgres TRRemapDatum + 0x48
+8    0x5567bb32a502 postgres deserializeExternParams + 0xf2
+9    0x5567bb0f1140 postgres <symbol not found> + 0xbb0f1140
+10   0x5567bb0f507b postgres PostgresMain + 0x210b
+11   0x5567bb02b43b postgres <symbol not found> + 0xbb02b43b
+12   0x5567bb02c4bf postgres PostmasterMain + 0xfbf
+13   0x5567bab77b68 postgres main + 0x5d8
+14   0x7f95fd6981ca libc.so.6 <symbol not found> + 0xfd6981ca
+15   0x7f95fd69828b libc.so.6 __libc_start_main + 0x8b
+16   0x5567bab7cf45 postgres _start + 0x25
+
+/tmp/cb-gpsegsearch-run/datadirs/dbfast2/demoDataDir1/log/gpdb-2026-12-18_144357.csv
+
+2026-12-18 14:50:25.102881 MSK LOG: server process (PID 503457) was terminated by signal 11: Segmentation fault
+
+Failed process was running: SELECT count(*) FROM trremap_stale.dist_t WHERE $1 IS NOT NULL

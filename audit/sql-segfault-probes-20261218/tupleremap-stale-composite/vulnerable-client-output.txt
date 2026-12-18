@@ -1,0 +1,24 @@
+GRANT
+SET
+CREATE SCHEMA
+CREATE TYPE
+CREATE TABLE
+INSERT 0 1
+CREATE TABLE
+INSERT 0 2
+CREATE PROCEDURE
+BEGIN
+DECLARE CURSOR
+COMMIT
+ALTER TABLE
+psql:/tmp/cb-gpsegsearch-run/remap-stale.sql:26: ERROR:  Error on receive from seg1 slice1 2a02:6b8:c05:1e8a:10d:994f:40f2:0:55443 pid=503457: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+CONTEXT:  SQL statement "SELECT count(*) FROM trremap_stale.dist_t WHERE $1 IS NOT NULL"
+PL/pgSQL function trremap_stale.run(refcursor) line 7 at EXECUTE
+ ?column? 
+----------
+       42
+(1 row)
+
+RESET

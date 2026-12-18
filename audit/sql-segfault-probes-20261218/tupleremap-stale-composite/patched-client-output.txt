@@ -1,0 +1,38 @@
+psql:/tmp/cb-gpsegsearch-run/remap-stale.sql:1: NOTICE:  resource queue required -- using default resource queue "pg_default"
+CREATE ROLE
+GRANT
+SET
+CREATE SCHEMA
+CREATE TYPE
+CREATE TABLE
+INSERT 0 1
+CREATE TABLE
+INSERT 0 2
+CREATE PROCEDURE
+BEGIN
+DECLARE CURSOR
+COMMIT
+ALTER TABLE
+psql:/tmp/cb-gpsegsearch-run/remap-stale.sql:27: ERROR:  malformed record datum  (seg0 slice1 2a02:6b8:c05:1e8a:10d:994f:40f2:0:55442 pid=508645)
+CONTEXT:  SQL statement "SELECT count(*) FROM trremap_stale.dist_t WHERE $1 IS NOT NULL"
+PL/pgSQL function trremap_stale.run(refcursor) line 7 at EXECUTE
+ ?column? 
+----------
+       42
+(1 row)
+
+RESET
+psql:/tmp/cb-gpsegsearch-run/remap-stale.sql:30: NOTICE:  drop cascades to 4 other objects
+DETAIL:  drop cascades to type trremap_stale.inner_t
+drop cascades to table trremap_stale.outer_t
+drop cascades to table trremap_stale.dist_t
+drop cascades to function trremap_stale.run(refcursor)
+DROP SCHEMA
+REVOKE
+DROP ROLE
+ gp_segment_id | count 
+---------------+-------
+             0 |     1
+             1 |     1
+(2 rows)
+

@@ -1622,4 +1622,43 @@ RESET min_parallel_table_scan_size;
 RESET max_parallel_workers_per_gather;
 RESET parallel_leader_participation;
 
+\set VERBOSITY terse
+-- A stale rowtype passed as a RECORD parameter must be checked before the
+-- segment-side tuple remapper deforms it with the updated descriptor.
+CREATE TYPE rta_nested AS (v integer);
+CREATE TABLE rta_remap (nested rta_nested, bad integer, tail_i integer)
+  DISTRIBUTED BY (tail_i);
+INSERT INTO rta_remap VALUES (ROW(11)::rta_nested, 1000000000, 7);
+CREATE TABLE rta_remap_dist (id integer) DISTRIBUTED BY (id);
+INSERT INTO rta_remap_dist VALUES (1), (2);
+CREATE PROCEDURE rta_remap_record_param(c refcursor)
+LANGUAGE plpgsql AS $$
+DECLARE
+  r record;
+  n bigint;
+BEGIN
+  FETCH c INTO r;
+  BEGIN
+    EXECUTE 'SELECT count(*) FROM rta_remap_dist WHERE $1 IS NOT NULL'
+      INTO n USING r;
+    RAISE EXCEPTION 'stale composite parameter was not rejected';
+  EXCEPTION WHEN data_corrupted THEN
+    RAISE NOTICE 'stale composite parameter rejected';
+  END;
+  CLOSE c;
+END
+$$;
+BEGIN;
+DECLARE rta_remap_cur CURSOR WITH HOLD FOR
+  SELECT x AS rowval FROM rta_remap x ORDER BY tail_i;
+COMMIT;
+ALTER TABLE rta_remap ALTER COLUMN bad TYPE text USING bad::text;
+CALL rta_remap_record_param('rta_remap_cur');
+SELECT 42;
+DROP PROCEDURE rta_remap_record_param(refcursor);
+DROP TABLE rta_remap_dist;
+DROP TABLE rta_remap;
+DROP TYPE rta_nested;
+\set VERBOSITY default
+
 DROP FUNCTION rta_exec(text);

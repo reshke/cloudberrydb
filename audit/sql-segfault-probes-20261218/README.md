@@ -294,3 +294,19 @@ tuples before projection, covering materialized SRFs too. The regression SQL
 returns `malformed record datum` and continues to `42`. This is a separate
 SQL-reachable crash path but related to the stale-row-descriptor root-cause
 class above.
+
+## Stale composite passed as a distributed `record` parameter
+
+An ordinary role can also crash a segment while a stale named-composite row is
+remapped inside a transient `record` parameter. A holdable cursor keeps the
+old row, DDL changes an `integer` field to `text`, and a PL/pgSQL procedure
+passes the cursor value to a query over a distributed table. Before the fix,
+the segment SIGSEGV'd in `heap_deform_tuple()` called by `TRRemapTuple()` from
+`deserializeExternParams()`. The setup, SQL, and verbatim stack are in
+[`tupleremap-stale-composite`](tupleremap-stale-composite/README.md).
+
+The remapper now validates both heap and minimal tuples before deformation.
+The unprivileged reproduction on the patched two-segment build returned the
+catchable `malformed record datum` error, then returned `42`; a follow-up
+distributed query reached both segments. The existing `rowtypes_alter.sql`
+regression block catches SQLSTATE `XX001` and reports a stable notice.
