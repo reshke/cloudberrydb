@@ -39,10 +39,12 @@ single-user repros now return `ERROR: malformed record datum` and then
 independent findings. SQL and before/after outputs are in
 [`row-to-json-stale-rowtype.sql`](row-to-json-stale-rowtype.sql),
 [`to-jsonb-stale-rowtype.sql`](to-jsonb-stale-rowtype.sql), and their `.out`
-files. The vulnerable runs terminated with SIGSEGV (exit status 139); the
-sandbox retained no core file, so there is no symbolized backtrace. See
+files. The vulnerable runs terminated with SIGSEGV (exit status 139). A core
+was retained, but GDB could not recover the backend caller frame. See
 [`row-json-stale-rowtype.server.txt`](row-json-stale-rowtype.server.txt) for
-the run notes and patched stack output.
+the run notes and patched output, and
+[`row-to-json-stale-rowtype.core.bt.txt`](row-to-json-stale-rowtype.core.bt.txt)
+for the GDB output recovered from the vulnerable core.
 
 ## Distributed `UPDATE` distribution-key SplitUpdate smoke probe
 
