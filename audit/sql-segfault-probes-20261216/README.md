@@ -2045,3 +2045,19 @@ aggcontexts before input storage resets; each grouping set is reinitialized
 after its own context reset; prior output remains valid until the parent
 consumes it. Representative-tuple ownership transfers once to the scan slot.
 No concrete SQL-reachable stale pointer or out-of-bounds path was identified.
+
+## Built-in geometric binary receive fuzzing
+
+Reviewed and exercised the built-in binary receivers for `point`, `box`,
+`line`, `lseg`, `path`, `polygon`, and `circle`. The harness sends each type's
+valid binary representation, every truncated prefix, every one-bit mutation,
+256 deterministic short random payloads, and (for `path`/`polygon`) counts
+including negative, zero, small valid, and near-`INT_MAX` values. Each accepted
+value is sent through its text output function and `pg_column_size`; invalid
+binary inputs return catchable errors. The assert-enabled utility backend
+remained connected, the postmaster start time did not change, and a final
+`SELECT 42` succeeded. No SQL-reachable SIGSEGV or PANIC was observed. This is
+a negative probe, not a finding. Harness and results:
+[`geometry-binary-recv-fuzz.c`](../sql-segfault-probes-20261219/geometry-binary-recv-fuzz.c)
+and
+[`geometry-binary-recv-fuzz.out`](../sql-segfault-probes-20261219/geometry-binary-recv-fuzz.out).

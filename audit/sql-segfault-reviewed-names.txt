@@ -778,3 +778,4 @@ server-core-ShareInputScan-local-materialized-CTE-200-SPI-errors-caught-final42-
 server-core-record-out-held-composite-after-ALTER-TABLE-ADD-COLUMN-record_deform_tuple-validates-tuple-final42-no-crash
 server-core-HashJoin-skew-multibatch-lateral-rescan-200000-rows-four-batches-but-hash-rebuilt-three-loops-does-not-hit-table-reuse-path-no-crash
 server-core-recursive-CTE-SEARCH-DEPTH-FIRST-CYCLE-single-chain-depth-6000-actual-cycle-stops-at-6001-utility-mode-final42-no-crash
+server-core-geo_ops-binary-receive-point-box-line-lseg-path-polygon-circle-prefixes-bit-mutations-count-extremes-and-random-payloads-followup42-no-SIGSEGV

@@ -1,0 +1,13 @@
+Build: PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev), assert checking
+Utility postmaster start time before and after probe: 2026-12-19 02:09:29.581414+03
+
+point: accepted=133 rejected=268
+box: accepted=259 rejected=286
+line: accepted=196 rejected=277
+lseg: accepted=261 rejected=284
+path: accepted=269 rejected=331
+polygon: accepted=389 rejected=346
+circle: accepted=195 rejected=278
+post-probe SELECT 42: ok
+
+No SQL-reachable SIGSEGV, PANIC, or lost connection observed.
