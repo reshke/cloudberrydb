@@ -1,0 +1,122 @@
+2026-12-18 14:04:23.035124 MSK,,,p428059,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","starting PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",,,,,,,0,,"postmaster.c",1458,
+2026-12-18 14:04:23.035154 MSK,,,p428059,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","listening on IPv4 address ""127.0.0.1"", port 55433",,,,,,,0,,"pqcomm.c",605,
+2026-12-18 14:04:23.035604 MSK,,,p428059,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","listening on Unix socket ""/tmp/.s.PGSQL.55433""",,,,,,,0,,"pqcomm.c",601,
+2026-12-18 14:04:23.037105 MSK,,,p428063,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","database system was shut down at 2026-12-18 14:04:12 MSK",,,,,,,0,,"xlog.c",5362,
+2026-12-18 14:04:23.037680 MSK,,,p428063,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","latest completed transaction id is 925 and next transaction id is 926",,,,,,,0,,"xlog.c",6060,
+2026-12-18 14:04:23.039982 MSK,,,p428059,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,,0,,"postmaster.c",3670,
+2026-12-18 14:04:23.039994 MSK,,,p428059,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","database system is ready to accept connections","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,0,,"postmaster.c",3672,
+2026-12-18 14:04:31.633106 MSK,"reshke","postgres",p428186,th142852352,"127.0.0.1","39040",2026-12-18 14:04:31 MSK,0,,cmd3,seg-1,,,,sx1,"ERROR","42846","cannot cast type convert_src to convert_dst",,,,,,"SELECT (ROW(123, 2, 3)::convert_src)::convert_dst",37,,"parse_expr.c",2850,
+2026-12-18 14:04:31.633126 MSK,"reshke","postgres",p428186,th142852352,"127.0.0.1","39040",2026-12-18 14:04:31 MSK,0,,cmd3,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: SELECT (ROW(123, 2, 3)::convert_src)::convert_dst",,,,,,"SELECT (ROW(123, 2, 3)::convert_src)::convert_dst",0,,"elog.c",2331,
+2026-12-18 14:04:44.789938 MSK,"reshke","postgres",p428366,th142852352,"127.0.0.1","55014",2026-12-18 14:04:44 MSK,0,,cmd2,seg-1,,,,sx1,"ERROR","42846","cannot cast type record to convert_dst",,,"x := r::convert_dst",7,"PL/pgSQL function inline_code_block line 1 at assignment","DO $$ DECLARE r record; x convert_dst; BEGIN SELECT 123, 2, 3 INTO r; x := r::convert_dst; RAISE NOTICE 'x=%', x; END $$",0,,"parse_coerce.c",1110,
+2026-12-18 14:04:44.789967 MSK,"reshke","postgres",p428366,th142852352,"127.0.0.1","55014",2026-12-18 14:04:44 MSK,0,,cmd2,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: DO $$ DECLARE r record; x convert_dst; BEGIN SELECT 123, 2, 3 INTO r; x := r::convert_dst; RAISE NOTICE 'x=%', x; END $$",,,,,,"DO $$ DECLARE r record; x convert_dst; BEGIN SELECT 123, 2, 3 INTO r; x := r::convert_dst; RAISE NOTICE 'x=%', x; END $$",0,,"elog.c",2331,
+2026-12-18 14:05:23.102418 MSK,,,p428741,th142852352,,,,0,con9,,seg-1,,,,sx1,"ERROR","21000","number of segment databases cannot be 0",,,,,,,0,,"cdbutil.c",554,
+2026-12-18 14:05:53.135432 MSK,,,p428875,th142852352,,,,0,con11,,seg-1,,,,sx1,"ERROR","21000","number of segment databases cannot be 0",,,,,,,0,,"cdbutil.c",554,
+2026-12-18 14:06:09.917727 MSK,"reshke","postgres",p428956,th142852352,"127.0.0.1","55506",2026-12-18 14:06:09 MSK,0,,cmd6,seg-1,,,,sx1,"ERROR","42846","cannot cast type integer to rowconv_parent",,,"val := r.c::rowconv_parent",11,"PL/pgSQL function rowconv_read_cursor(refcursor) line 7 at assignment","CALL rowconv_read_cursor('rowconv_cur');",0,,"parse_expr.c",2850,
+2026-12-18 14:06:09.917750 MSK,"reshke","postgres",p428956,th142852352,"127.0.0.1","55506",2026-12-18 14:06:09 MSK,0,,cmd6,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: CALL rowconv_read_cursor('rowconv_cur');",,,,,,"CALL rowconv_read_cursor('rowconv_cur');",0,,"elog.c",2331,
+2026-12-18 14:06:23.131267 MSK,,,p429051,th142852352,,,,0,con13,,seg-1,,,,sx1,"ERROR","21000","number of segment databases cannot be 0",,,,,,,0,,"cdbutil.c",554,
+2026-12-18 14:06:50.517669 MSK,"reshke","postgres",p429202,th142852352,"127.0.0.1","56252",2026-12-18 14:06:50 MSK,0,,cmd17,seg-1,,,,sx1,"ERROR","XX001","malformed record datum",,,,,"PL/pgSQL function rowconv_read_cursor(refcursor) line 8 at RAISE","CALL rowconv_read_cursor('rowconv_stale_cur');",0,,"rowtypes.c",160,
+2026-12-18 14:06:50.517708 MSK,"reshke","postgres",p429202,th142852352,"127.0.0.1","56252",2026-12-18 14:06:50 MSK,0,,cmd17,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: CALL rowconv_read_cursor('rowconv_stale_cur');",,,,,,"CALL rowconv_read_cursor('rowconv_stale_cur');",0,,"elog.c",2331,
+2026-12-18 14:06:53.151298 MSK,,,p429239,th142852352,,,,0,con16,,seg-1,,,,sx1,"ERROR","21000","number of segment databases cannot be 0",,,,,,,0,,"cdbutil.c",554,
+2026-12-18 14:07:23.160247 MSK,,,p429291,th142852352,,,,0,con17,,seg-1,,,,sx1,"ERROR","21000","number of segment databases cannot be 0",,,,,,,0,,"cdbutil.c",554,
+2026-12-18 14:07:45.885292 MSK,"reshke","postgres",p429381,th142852352,"127.0.0.1","45282",2026-12-18 14:07:45 MSK,0,,cmd16,seg-1,,,,sx1,"ERROR","XX001","malformed record datum",,,,,"PL/pgSQL function rowconv_read_cursor(refcursor) line 8 at RAISE","CALL rowconv_read_cursor('rowconv_stale_cur');",0,,"rowtypes.c",160,
+2026-12-18 14:07:45.885330 MSK,"reshke","postgres",p429381,th142852352,"127.0.0.1","45282",2026-12-18 14:07:45 MSK,0,,cmd16,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: CALL rowconv_read_cursor('rowconv_stale_cur');",,,,,,"CALL rowconv_read_cursor('rowconv_stale_cur');",0,,"elog.c",2331,
+2026-12-18 14:07:53.180277 MSK,,,p429433,th142852352,,,,0,con19,,seg-1,,,,sx1,"ERROR","21000","number of segment databases cannot be 0",,,,,,,0,,"cdbutil.c",554,
+2026-12-18 14:08:23.189345 MSK,,,p429592,th142852352,,,,0,con20,,seg-1,,,,sx1,"ERROR","21000","number of segment databases cannot be 0",,,,,,,0,,"cdbutil.c",554,
+2026-12-18 14:08:53.209196 MSK,,,p430076,th142852352,,,,0,con21,,seg-1,,,,sx1,"ERROR","21000","number of segment databases cannot be 0",,,,,,,0,,"cdbutil.c",554,
+2026-12-18 14:09:23.136991 MSK,,,p428061,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint starting: time",,,,,,,0,,"xlog.c",6678,
+2026-12-18 14:09:23.218387 MSK,,,p430660,th142852352,,,,0,con22,,seg-1,,,,sx1,"ERROR","21000","number of segment databases cannot be 0",,,,,,,0,,"cdbutil.c",554,
+2026-12-18 14:09:27.846440 MSK,,,p428061,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 50 buffers (0.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=4.709 s, sync=0.001 s, total=4.710 s; sync files=0, longest=0.000 s, average=0.000 s; distance=719 kB, estimate=719 kB; lsn=0/499C3A0, redo lsn=0/499C340",,,,,,,0,,"xlog.c",6767,
+2026-12-18 14:09:46.353571 MSK,"reshke","postgres",p430744,th142852352,"127.0.0.1","60522",2026-12-18 14:09:46 MSK,958,,cmd14,seg-1,,,x958,sx1,"ERROR","0A000","cannot alter table ""rowconv_stale_parent"" because column ""rowconv_sink.v"" uses its row type",,,,,,"ALTER TABLE rowconv_stale_parent ALTER COLUMN a TYPE text USING a::text;",0,,"tablecmds.c",8879,
+2026-12-18 14:09:46.353598 MSK,"reshke","postgres",p430744,th142852352,"127.0.0.1","60522",2026-12-18 14:09:46 MSK,958,,cmd14,seg-1,,,x958,sx1,"LOG","00000","An exception was encountered during the execution of statement: ALTER TABLE rowconv_stale_parent ALTER COLUMN a TYPE text USING a::text;",,,,,,"ALTER TABLE rowconv_stale_parent ALTER COLUMN a TYPE text USING a::text;",0,,"elog.c",2331,
+2026-12-18 14:09:53.238409 MSK,,,p430833,th142852352,,,,0,con24,,seg-1,,,,sx1,"ERROR","21000","number of segment databases cannot be 0",,,,,,,0,,"cdbutil.c",554,
+2026-12-18 14:09:55.783622 MSK,,,p430846,th123456,,,2026-12-18 14:09:55 MSK,0,,cmd18,seg-1,,,,,"PANIC","XX000","Unexpected internal error: Segment process received signal SIGSEGV",,,,,,,0,,,,"1    0x55a9a6154f80 postgres gp_backtrace + 0x50
+2    0x55a9a6155255 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7fed0b589330 libc.so.6 <symbol not found> + 0xb589330
+4    0x55a9a5a4e404 postgres detoast_attr + 0x114
+5    0x55a9a5ab6cee postgres toast_flatten_tuple_to_datum + 0x28e
+6    0x55a9a5cff33e postgres HeapTupleHeaderGetDatum + 0x3e
+7    0x55a9a5ce371d postgres ExecEvalConvertRowtype + 0xfd
+8    0x55a9a5ce6da8 postgres <symbol not found> + 0xa5ce6da8
+9    0x7fecf464ac9f ??:0
+10   0x7fecf464d6ca ??:0
+11   0x7fecf464fe98 ??:0
+12   0x7fecf4651f40 ??:0
+13   0x7fecf465206b ??:0
+14   0x7fecf4652d4c ??:0
+15   0x7fecf465d3db ??:0
+16   0x55a9a5c62bf7 postgres ExecuteCallStmt + 0x257
+17   0x55a9a5fb8a5a postgres standard_ProcessUtility + 0x6fa
+18   0x55a9a5fb9295 postgres ProcessUtility + 0x185
+19   0x55a9a5fb6383 postgres <symbol not found> + 0xa5fb6383
+20   0x55a9a5fb65f6 postgres <symbol not found> + 0xa5fb65f6
+21   0x55a9a5fb6dc3 postgres PortalRun + 0x1a3
+22   0x55a9a5faf420 postgres exec_simple_query + 0x730
+23   0x55a9a5fb42e2 postgres PostgresMain + 0x2402
+24   0x55a9a5eea3ab postgres <symbol not found> + 0xa5eea3ab
+25   0x55a9a5eeb42f postgres PostmasterMain + 0xfbf
+26   0x55a9a5a36b68 postgres main + 0x5d8
+27   0x7fed0b56e1ca libc.so.6 <symbol not found> + 0xb56e1ca
+28   0x7fed0b56e28b libc.so.6 __libc_start_main + 0x8b
+29   0x55a9a5a3bf45 postgres _start + 0x25
+"
+2026-12-18 14:09:55.783714 MSK,,,p428059,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","server process (PID 430846) was terminated by signal 11: Segmentation fault","Failed process was running: CALL rowconv_read_cursor('rowconv_stale_cur');",,,,,,0,,"postmaster.c",4278,
+2026-12-18 14:09:55.783720 MSK,,,p428059,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","terminating any other active server processes",,,,,,,0,,"postmaster.c",4071,
+2026-12-18 14:09:55.783724 MSK,,,p428059,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","all server processes terminated; reinitializing",,,,,,,0,,"postmaster.c",4551,
+2026-12-18 14:09:55.783727 MSK,,,p430850,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","database system was interrupted; last known up at 2026-12-18 14:09:27 MSK",,,,,,,0,,"xlog.c",5396,
+2026-12-18 14:09:55.783730 MSK,,,p430850,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","database system was not properly shut down; automatic recovery in progress",,,,,,,0,,"xlogrecovery.c",943,
+2026-12-18 14:09:55.783733 MSK,,,p430850,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","redo starts at 0/499C340",,,,,,,0,,"xlogrecovery.c",1760,
+2026-12-18 14:09:55.783736 MSK,,,p430850,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","invalid record length at 0/4A3D230: expected at least 24, got 0",,,,,,,0,,"xlogrecovery.c",3249,
+2026-12-18 14:09:55.783739 MSK,,,p430850,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","redo done at 0/4A3D1C0 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s",,,,,,,0,,"xlogrecovery.c",1906,
+2026-12-18 14:09:55.783742 MSK,,,p430850,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","latest completed transaction id is 969 and next transaction id is 970",,,,,,,0,,"xlog.c",6060,
+2026-12-18 14:09:55.783746 MSK,,,p430851,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint starting: end-of-recovery immediate wait",,,,,,,0,,"xlog.c",6678,
+2026-12-18 14:09:55.784485 MSK,,,p430851,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 41 buffers (0.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.003 s; sync files=0, longest=0.000 s, average=0.000 s; distance=643 kB, estimate=643 kB; lsn=0/4A3D230, redo lsn=0/4A3D230",,,,,,,0,,"xlog.c",6767,
+2026-12-18 14:09:55.787431 MSK,,,p428059,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,,0,,"postmaster.c",3670,
+2026-12-18 14:09:55.787450 MSK,,,p428059,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","database system is ready to accept connections","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,0,,"postmaster.c",3672,
+2026-12-18 14:10:54.900521 MSK,"rowconv_user","postgres",p432106,th142852352,"127.0.0.1","39226",2026-12-18 14:10:54 MSK,0,,cmd1,seg-1,,,,sx1,"ERROR","42501","permission denied for database postgres",,,,,,"CREATE SCHEMA rowconv_priv;",0,,"aclchk.c",3160,
+2026-12-18 14:10:54.900544 MSK,"rowconv_user","postgres",p432106,th142852352,"127.0.0.1","39226",2026-12-18 14:10:54 MSK,0,,cmd1,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: CREATE SCHEMA rowconv_priv;",,,,,,"CREATE SCHEMA rowconv_priv;",0,,"elog.c",2331,
+2026-12-18 14:10:55.849552 MSK,,,p432168,th142852352,,,,0,con8,,seg-1,,,,sx1,"ERROR","21000","number of segment databases cannot be 0",,,,,,,0,,"cdbutil.c",554,
+2026-12-18 14:11:06.708685 MSK,"rowconv_user","postgres",p432688,th142852352,"127.0.0.1","51106",2026-12-18 14:11:06 MSK,0,,cmd1,seg-1,,,,sx1,"ERROR","42501","permission denied for database postgres",,,,,,"CREATE SCHEMA rowconv_priv;",0,,"aclchk.c",3160,
+2026-12-18 14:11:06.708708 MSK,"rowconv_user","postgres",p432688,th142852352,"127.0.0.1","51106",2026-12-18 14:11:06 MSK,0,,cmd1,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: CREATE SCHEMA rowconv_priv;",,,,,,"CREATE SCHEMA rowconv_priv;",0,,"elog.c",2331,
+2026-12-18 14:11:25.702671 MSK,,,p433036,th123456,,,2026-12-18 14:11:25 MSK,0,,cmd15,seg-1,,,,,"PANIC","XX000","Unexpected internal error: Segment process received signal SIGSEGV",,,,,,,0,,,,"1    0x55a9a6154f80 postgres gp_backtrace + 0x50
+2    0x55a9a6155255 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7fed0b589330 libc.so.6 <symbol not found> + 0xb589330
+4    0x55a9a5a4e404 postgres detoast_attr + 0x114
+5    0x55a9a5ab6cee postgres toast_flatten_tuple_to_datum + 0x28e
+6    0x55a9a5cff33e postgres HeapTupleHeaderGetDatum + 0x3e
+7    0x55a9a5ce371d postgres ExecEvalConvertRowtype + 0xfd
+8    0x55a9a5ce6da8 postgres <symbol not found> + 0xa5ce6da8
+9    0x7fecf462ac9f ??:0
+10   0x7fecf462d6ca ??:0
+11   0x7fecf462fe98 ??:0
+12   0x7fecf4631f40 ??:0
+13   0x7fecf463206b ??:0
+14   0x7fecf4632d4c ??:0
+15   0x7fecf463d3db ??:0
+16   0x55a9a5c62bf7 postgres ExecuteCallStmt + 0x257
+17   0x55a9a5fb8a5a postgres standard_ProcessUtility + 0x6fa
+18   0x55a9a5fb9295 postgres ProcessUtility + 0x185
+19   0x55a9a5fb6383 postgres <symbol not found> + 0xa5fb6383
+20   0x55a9a5fb65f6 postgres <symbol not found> + 0xa5fb65f6
+21   0x55a9a5fb6dc3 postgres PortalRun + 0x1a3
+22   0x55a9a5faf420 postgres exec_simple_query + 0x730
+23   0x55a9a5fb42e2 postgres PostgresMain + 0x2402
+24   0x55a9a5eea3ab postgres <symbol not found> + 0xa5eea3ab
+25   0x55a9a5eeb42f postgres PostmasterMain + 0xfbf
+26   0x55a9a5a36b68 postgres main + 0x5d8
+27   0x7fed0b56e1ca libc.so.6 <symbol not found> + 0xb56e1ca
+28   0x7fed0b56e28b libc.so.6 __libc_start_main + 0x8b
+29   0x55a9a5a3bf45 postgres _start + 0x25
+"
+2026-12-18 14:11:25.702741 MSK,,,p428059,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","server process (PID 433036) was terminated by signal 11: Segmentation fault","Failed process was running: CALL rowconv_copy_cursor('rowconv_cur');",,,,,,0,,"postmaster.c",4278,
+2026-12-18 14:11:25.702748 MSK,,,p428059,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","terminating any other active server processes",,,,,,,0,,"postmaster.c",4071,
+2026-12-18 14:11:25.702751 MSK,,,p428059,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","all server processes terminated; reinitializing",,,,,,,0,,"postmaster.c",4551,
+2026-12-18 14:11:25.710558 MSK,,,p433040,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","database system was interrupted; last known up at 2026-12-18 14:09:55 MSK",,,,,,,0,,"xlog.c",5396,
+2026-12-18 14:11:25.710770 MSK,,,p433040,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","database system was not properly shut down; automatic recovery in progress",,,,,,,0,,"xlogrecovery.c",943,
+2026-12-18 14:11:25.711183 MSK,,,p433040,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","redo starts at 0/4A3D2B8",,,,,,,0,,"xlogrecovery.c",1760,
+2026-12-18 14:11:25.713238 MSK,,,p433040,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","invalid record length at 0/4AC7F30: expected at least 24, got 0",,,,,,,0,,"xlogrecovery.c",3249,
+2026-12-18 14:11:25.713251 MSK,,,p433040,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","redo done at 0/4AC7EB0 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s",,,,,,,0,,"xlogrecovery.c",1906,
+2026-12-18 14:11:25.713725 MSK,,,p433040,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","latest completed transaction id is 980 and next transaction id is 981",,,,,,,0,,"xlog.c",6060,
+2026-12-18 14:11:25.714023 MSK,,,p433041,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint starting: end-of-recovery immediate wait",,,,,,,0,,"xlog.c",6678,
+2026-12-18 14:11:25.715984 MSK,,,p433041,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 54 buffers (0.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.003 s; sync files=0, longest=0.000 s, average=0.000 s; distance=555 kB, estimate=555 kB; lsn=0/4AC7F30, redo lsn=0/4AC7F30",,,,,,,0,,"xlog.c",6767,
+2026-12-18 14:11:25.718210 MSK,,,p428059,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,,0,,"postmaster.c",3670,
+2026-12-18 14:11:25.718223 MSK,,,p428059,th142852352,,,,0,,,seg-1,,,,,"LOG","00000","database system is ready to accept connections","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,0,,"postmaster.c",3672,

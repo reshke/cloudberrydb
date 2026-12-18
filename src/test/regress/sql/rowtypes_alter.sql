@@ -286,6 +286,40 @@ CLOSE rta_expand_cur;
 DROP TYPE rta_expand_type;
 SELECT 42;
 
+-- Converting a stale child composite must validate it before copying fields.
+CREATE TABLE rta_convert_parent (a integer, b integer, c integer);
+CREATE TABLE rta_convert_child (d integer) INHERITS (rta_convert_parent);
+INSERT INTO rta_convert_child VALUES (257, 4, 5, 6);
+BEGIN;
+DECLARE rta_convert_cur CURSOR WITH HOLD FOR
+  SELECT x AS child_row FROM rta_convert_child AS x;
+COMMIT;
+ALTER TABLE rta_convert_parent ALTER COLUMN a TYPE text USING a::text;
+ALTER TABLE rta_convert_parent DROP COLUMN b;
+ALTER TABLE rta_convert_parent DROP COLUMN c;
+CREATE TABLE rta_convert_sink (v rta_convert_parent);
+CREATE PROCEDURE rta_convert_copy_cursor(cur refcursor)
+LANGUAGE plpgsql AS $$
+DECLARE
+  r record;
+  val rta_convert_parent;
+BEGIN
+  FETCH cur INTO r;
+  val := r.child_row::rta_convert_parent;
+  INSERT INTO rta_convert_sink VALUES (val);
+  CLOSE cur;
+END;
+$$;
+\set VERBOSITY terse
+CALL rta_convert_copy_cursor('rta_convert_cur');
+\set VERBOSITY default
+SELECT 42;
+CLOSE rta_convert_cur;
+DROP PROCEDURE rta_convert_copy_cursor(refcursor);
+DROP TABLE rta_convert_sink;
+DROP TABLE rta_convert_child;
+DROP TABLE rta_convert_parent;
+
 -- Prepared statement embedding a range over the row type
 CREATE TABLE rta_tab (a text, b bytea);
 CREATE TYPE rta_range AS RANGE (SUBTYPE = rta_tab);

@@ -3408,6 +3408,15 @@ ExecEvalConvertRowtype(ExprState *state, ExprEvalStep *op, ExprContext *econtext
 	indesc = get_cached_rowtype(op->d.convert_rowtype.inputtype, -1,
 								op->d.convert_rowtype.incache,
 								&changed);
+
+	/*
+	 * Reject stale or malformed composite data before conversion can read
+	 * attributes using the current input descriptor.
+	 */
+	tmptup.t_len = HeapTupleHeaderGetDatumLength(tuple);
+	tmptup.t_data = tuple;
+	record_validate_tuple(&tmptup, indesc);
+
 	IncrTupleDescRefCount(indesc);
 	outdesc = get_cached_rowtype(op->d.convert_rowtype.outputtype, -1,
 								 op->d.convert_rowtype.outcache,
@@ -3438,9 +3447,6 @@ ExecEvalConvertRowtype(ExprState *state, ExprEvalStep *op, ExprContext *econtext
 	}
 
 	/* Following steps need a HeapTuple not a bare HeapTupleHeader */
-	tmptup.t_len = HeapTupleHeaderGetDatumLength(tuple);
-	tmptup.t_data = tuple;
-
 	if (op->d.convert_rowtype.map != NULL)
 	{
 		/* Full conversion with attribute rearrangement needed */

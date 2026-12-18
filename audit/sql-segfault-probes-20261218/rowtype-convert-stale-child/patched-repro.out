@@ -1,0 +1,45 @@
+SET search_path = rowconv_priv, pg_catalog;
+SET
+CREATE TABLE rowconv_parent (a integer, b integer, c integer);
+CREATE TABLE
+CREATE TABLE rowconv_child (d integer) INHERITS (rowconv_parent);
+CREATE TABLE
+INSERT INTO rowconv_child VALUES (257, 4, 5, 6);
+INSERT 0 1
+BEGIN;
+BEGIN
+DECLARE rowconv_cur CURSOR WITH HOLD FOR
+    SELECT x AS child_row FROM rowconv_child AS x ORDER BY a;
+DECLARE CURSOR
+COMMIT;
+COMMIT
+ALTER TABLE rowconv_parent ALTER COLUMN a TYPE text USING a::text;
+ALTER TABLE
+ALTER TABLE rowconv_parent DROP COLUMN b;
+ALTER TABLE
+ALTER TABLE rowconv_parent DROP COLUMN c;
+ALTER TABLE
+CREATE TABLE rowconv_sink (v rowconv_parent);
+CREATE TABLE
+CREATE PROCEDURE rowconv_copy_cursor(cur refcursor)
+LANGUAGE plpgsql AS $$
+DECLARE
+    r record;
+    val rowconv_parent;
+BEGIN
+    FETCH cur INTO r;
+    val := r.child_row::rowconv_parent;
+    INSERT INTO rowconv_sink VALUES (val);
+    CLOSE cur;
+END;
+$$;
+CREATE PROCEDURE
+CALL rowconv_copy_cursor('rowconv_cur');
+psql:audit/sql-segfault-probes-20261218/rowtype-convert-stale-child/repro.sql:25: ERROR:  malformed record datum
+CONTEXT:  PL/pgSQL function rowconv_copy_cursor(refcursor) line 7 at assignment
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+

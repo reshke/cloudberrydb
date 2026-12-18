@@ -1,0 +1,56 @@
+-- Converting a stale child composite must validate it before copying fields.
+CREATE TABLE rta_convert_parent (a integer, b integer, c integer);
+CREATE TABLE
+CREATE TABLE rta_convert_child (d integer) INHERITS (rta_convert_parent);
+CREATE TABLE
+INSERT INTO rta_convert_child VALUES (257, 4, 5, 6);
+INSERT 0 1
+BEGIN;
+BEGIN
+DECLARE rta_convert_cur CURSOR WITH HOLD FOR
+  SELECT x AS child_row FROM rta_convert_child AS x;
+DECLARE CURSOR
+COMMIT;
+COMMIT
+ALTER TABLE rta_convert_parent ALTER COLUMN a TYPE text USING a::text;
+ALTER TABLE
+ALTER TABLE rta_convert_parent DROP COLUMN b;
+ALTER TABLE
+ALTER TABLE rta_convert_parent DROP COLUMN c;
+ALTER TABLE
+CREATE TABLE rta_convert_sink (v rta_convert_parent);
+CREATE TABLE
+CREATE PROCEDURE rta_convert_copy_cursor(cur refcursor)
+LANGUAGE plpgsql AS $$
+DECLARE
+  r record;
+  val rta_convert_parent;
+BEGIN
+  FETCH cur INTO r;
+  val := r.child_row::rta_convert_parent;
+  INSERT INTO rta_convert_sink VALUES (val);
+  CLOSE cur;
+END;
+$$;
+CREATE PROCEDURE
+\set VERBOSITY terse
+CALL rta_convert_copy_cursor('rta_convert_cur');
+psql:/tmp/cb-rowtype-convert/regress-sequence.sql:26: ERROR:  malformed record datum
+\set VERBOSITY default
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+
+CLOSE rta_convert_cur;
+CLOSE CURSOR
+DROP PROCEDURE rta_convert_copy_cursor(refcursor);
+DROP PROCEDURE
+DROP TABLE rta_convert_sink;
+DROP TABLE
+DROP TABLE rta_convert_child;
+DROP TABLE
+DROP TABLE rta_convert_parent;
+DROP TABLE
+-- Prepared statement embedding a range over the row type

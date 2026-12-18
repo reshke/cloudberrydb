@@ -1,0 +1,3 @@
+2026-12-18 14:11:25.702671 MSK,,,p433036,th123456,,,2026-12-18 14:11:25 MSK,0,,cmd15,seg-1,,,,,"PANIC","XX000","Unexpected internal error: Segment process received signal SIGSEGV",,,,,,,0,,,,"1    0x55a9a6154f80 postgres gp_backtrace + 0x50
+2    0x55a9a6155255 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7fed0b589330 libc.so.6 <symbol not found> + 0xb589330
