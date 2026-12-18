@@ -772,3 +772,4 @@ server-core-optimizer-find_placeholders_recurse-left-deep-join-tree-guarded-by-p
 server-core-range-multirange-text-and-binary-recv-fuzz-1509-int4multirange-text-100-multirange-copy-250-range-copy-followup42-no-SIGSEGV
 server-core-pgoutput-publish-via-root-empty-ancestor-list-requires-pending-partition-detach-but-Cloudberry-DETACH-CONCURRENTLY-returns-feature-not-supported-not-SQL-reachable
 server-core-cdbsubselect-has_resjunk-empty-targetlist-zero-column-NOT-IN-rejected-in-parse-analysis-before-CDB-pullup-non-superuser-followup42-not-SQL-reachable
+server-core-zero-column-permanent-random-distributed-table-two-rows-UNION-ALL-INTERSECT-EXCEPT-one-segment-MPP-as-ordinary-role-followup42-no-SIGSEGV

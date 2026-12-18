@@ -1,0 +1,43 @@
+-- Run as an ordinary role with CREATE on the current schema.
+DROP TABLE IF EXISTS sqlseg_zero_target_mpp;
+psql:audit/sql-segfault-probes-20261218/zero-column-setops-mpp.sql:2: NOTICE:  table "sqlseg_zero_target_mpp" does not exist, skipping
+DROP TABLE
+CREATE TABLE sqlseg_zero_target_mpp () DISTRIBUTED RANDOMLY;
+CREATE TABLE
+INSERT INTO sqlseg_zero_target_mpp DEFAULT VALUES;
+INSERT 0 1
+INSERT INTO sqlseg_zero_target_mpp DEFAULT VALUES;
+INSERT 0 1
+SELECT gp_segment_id FROM sqlseg_zero_target_mpp;
+ gp_segment_id 
+---------------
+             0
+             0
+(2 rows)
+
+SELECT FROM sqlseg_zero_target_mpp
+UNION ALL
+SELECT FROM sqlseg_zero_target_mpp;
+--
+(4 rows)
+
+SELECT FROM sqlseg_zero_target_mpp
+INTERSECT
+SELECT FROM sqlseg_zero_target_mpp;
+--
+(1 row)
+
+SELECT FROM sqlseg_zero_target_mpp
+EXCEPT
+SELECT FROM sqlseg_zero_target_mpp;
+--
+(0 rows)
+
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+
+DROP TABLE sqlseg_zero_target_mpp;
+DROP TABLE

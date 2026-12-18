@@ -424,3 +424,14 @@ with `subquery has too few columns`, before the CDB pull-up calls
 reachable through this SQL form and is not counted. See
 [`cdb-subselect-empty-targetlist.sql`](cdb-subselect-empty-targetlist.sql) and
 [`cdb-subselect-empty-targetlist.out`](cdb-subselect-empty-targetlist.out).
+
+## Zero-column set operations through MPP
+
+As an ordinary role on a one-segment MPP cluster, created a permanent
+zero-column table with random distribution, inserted two rows, and ran
+zero-column `UNION ALL`, `INTERSECT`, and `EXCEPT` queries over it. The segment
+scan returned content 0, the set operations returned 4, 1, and 0 rows, and the
+same session returned `42` before dropping the table. No backend termination
+or SIGSEGV occurred. This follow-up did not reproduce an empty-targetlist
+crash. The SQL is in
+[`zero-column-setops-mpp.sql`](zero-column-setops-mpp.sql).
