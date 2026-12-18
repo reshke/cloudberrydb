@@ -1,0 +1,2 @@
+CREATE TEXT SEARCH DICTIONARY
+ERROR:  forbidden call of thesaurus or nested call (dict_thesaurus.c:799)
