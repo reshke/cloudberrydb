@@ -859,6 +859,17 @@ script reached its final `SELECT 42`; no crash was observed. Captured outputs:
 [`datetime-input-fuzz.out`](datetime-input-fuzz.out), and
 [`datetime-number-format-fuzz.out`](datetime-number-format-fuzz.out).
 
+## JSON and JSONB text input fuzzing
+
+Ran 1,200 deterministic SQL-generated strings through both `text::json` and
+`text::jsonb` in an isolated single-user backend (2,400 casts). Inputs varied
+nested arrays and objects up to depth 699, escaped strings, malformed Unicode
+escape sequences, long decimal and exponent forms, and duplicate object keys
+with whitespace. Input errors were caught per case; the backend completed the
+final `SELECT 42`. No SQL-reachable SIGSEGV was observed. Probe and output:
+[`json-text-fuzz.sql`](json-text-fuzz.sql) and
+[`json-text-fuzz.out`](json-text-fuzz.out).
+
 ## Partition catalog tree functions at depth 1,000
 
 As an unprivileged schema owner, created a 1,001-relation nested range
