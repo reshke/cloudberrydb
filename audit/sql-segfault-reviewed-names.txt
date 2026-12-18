@@ -758,3 +758,5 @@ server-core-timezone-POSIX-AT-TIME-ZONE-8192-deterministic-malformed-inputs-foll
 server-core-pg_catalog-stable-C-internal-scalar-call-sweep-430-attempted-166-catchable-errors-134-unsupported-followup42-no-SIGSEGV
 server-core-stable-set-returning-pg_catalog-functions-30-calls-29-results-1-normal-resolution-error-followup42-no-SIGSEGV
 server-core-sql-mix-fuzz-1200-queries-normal-postmaster-ORCA-on-distributed-table-declared-but-no-gp-segments-configured-coordinator-only-final42-no-crash
+server-core-optimizer-nested-singleton-LEFT-JOIN-2500-utility-optimizer-off-collapse-limits-1-on-stale-2026-12-07-binary-server-SIGKILL-postmaster-recovers-42-not-SIGSEGV-not-counted
+server-core-scalar-sublink-chain-500-1500-utility-success-3000-stack-depth-error-5000-memory-exhausted-on-stale-2026-12-07-binary-followup42-no-SIGSEGV-not-counted
