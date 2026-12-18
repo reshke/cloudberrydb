@@ -1643,6 +1643,23 @@ the corresponding `rowtypes_alter.sql` cases returned
 isolated backend built from this branch. `make -j4` passed. Full `pg_regress`
 remains unrun because the existing MPP cluster is on an older build.
 
+A PL/pgSQL record expression exposed another reader in this same class. A
+holdable cursor retained a composite value; after changing its first `integer`
+attribute to `text` and dropping the remaining attributes, the second row was
+fetched into a `record` and `(r.val).a` was formatted by `RAISE NOTICE`. The
+unfixed assert backend terminated with signal 11 in
+`detoast_attr -> text_to_cstring -> exec_stmt_raise`. This is not counted as an
+independent finding because the stale composite descriptor is the same root
+cause. The fix validates raw composite tuples in executor `FieldSelect`, row
+null checks, and `FieldStore` deformation. The regression case is in
+`src/test/regress/sql/rowtypes_alter.sql`; the vulnerable SQL and server trace
+are preserved in
+[`plpgsql-stale-composite-field.sql`](../sql-segfault-probes-20261218/plpgsql-stale-composite-field.sql)
+and
+[`plpgsql-stale-composite-field.server.csv`](../sql-segfault-probes-20261218/plpgsql-stale-composite-field.server.csv).
+On the patched assert backend, the SQL returned `ERROR: malformed record
+datum`, then `SELECT 42` succeeded.
+
 ## AO row scan retains a stale MemTuple binding
 
 An AO row index scan returns a newly inserted, full-width tuple followed by an

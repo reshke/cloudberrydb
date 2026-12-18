@@ -143,3 +143,19 @@ single-node normal-postmaster baseline is recorded in
 [`parallel-hash-mpp.sql`](parallel-hash-mpp.sql) is a follow-up workload
 covering skew, NULL keys, low `work_mem`, and hash-join variants. It has not
 been run, so no result is claimed for it.
+
+## PL/pgSQL record access after composite type alteration
+
+A holdable cursor retained a composite value while its named type changed.
+Fetching the second row into a PL/pgSQL `record` and evaluating `(r.val).a`
+terminated the backend with SIGSEGV in `detoast_attr -> text_to_cstring ->
+exec_stmt_raise`. This exercises the stale composite descriptor issue already
+documented in the 2026-12-16 probes; it is a related reader path, not an
+independent finding. The SQL and vulnerable server trace are in
+[`plpgsql-stale-composite-field.sql`](plpgsql-stale-composite-field.sql) and
+[`plpgsql-stale-composite-field.server.csv`](plpgsql-stale-composite-field.server.csv).
+The executor now validates raw composite tuples before the affected field
+reads. On the patched assert backend, the SQL returned `ERROR: malformed
+record datum`, then `SELECT 42` succeeded. The focused SQL was run directly;
+full `pg_regress rowtypes_alter` could not run because the utility-mode test
+cluster lacked `gp_segment_configuration` content 0.

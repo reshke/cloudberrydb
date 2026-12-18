@@ -1,0 +1,45 @@
+2026-12-18 10:43:12.399173 MSK,,,p148276,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","starting PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",,,,,,,0,,"postmaster.c",1458,
+2026-12-18 10:43:12.399403 MSK,,,p148276,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","listening on IPv6 address ""::1"", port 56780",,,,,,,0,,"pqcomm.c",605,
+2026-12-18 10:43:12.399412 MSK,,,p148276,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","listening on IPv4 address ""127.0.0.1"", port 56780",,,,,,,0,,"pqcomm.c",605,
+2026-12-18 10:43:12.400687 MSK,,,p148276,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","listening on Unix socket ""/tmp/.s.PGSQL.56780""",,,,,,,0,,"pqcomm.c",601,
+2026-12-18 10:43:12.402890 MSK,,,p148280,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","database system was shut down at 2026-12-18 10:42:59 MSK",,,,,,,0,,"xlog.c",5362,
+2026-12-18 10:43:12.403422 MSK,,,p148280,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","latest completed transaction id is 946 and next transaction id is 947",,,,,,,0,,"xlog.c",6060,
+2026-12-18 10:43:12.406164 MSK,,,p148276,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,,0,,"postmaster.c",3670,
+2026-12-18 10:43:12.406180 MSK,,,p148276,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","database system is ready to accept connections","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,0,,"postmaster.c",3672,
+2026-12-18 10:43:12.546375 MSK,,,p148287,th123456,,,2026-12-18 10:43:12 MSK,0,,cmd18,seg-1,,,,,"PANIC","XX000","Unexpected internal error: Segment process received signal SIGSEGV",,,,,,,0,,,,"1    0x558d82c79e10 postgres gp_backtrace + 0x50
+2    0x558d82c7a0e5 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7f6b08213330 libc.so.6 <symbol not found> + 0x8213330
+4    0x558d825732e4 postgres detoast_attr + 0x114
+5    0x558d82c2a826 postgres text_to_cstring + 0x16
+6    0x558d82c7d2a4 postgres FunctionCall1Coll + 0x54
+7    0x558d82c7e273 postgres OidOutputFunctionCall + 0x33
+8    0x7f6af980dd7c ??:0
+9    0x7f6af981227b ??:0
+10   0x7f6af9813e10 ??:0
+11   0x7f6af9813f0b ??:0
+12   0x7f6af9814a9d ??:0
+13   0x7f6af981ee13 ??:0
+14   0x558d82787ad7 postgres ExecuteCallStmt + 0x257
+15   0x558d82add8ea postgres standard_ProcessUtility + 0x6fa
+16   0x558d82ade125 postgres ProcessUtility + 0x185
+17   0x558d82adb213 postgres <symbol not found> + 0x82adb213
+18   0x558d82adb486 postgres <symbol not found> + 0x82adb486
+19   0x558d82adbc53 postgres PortalRun + 0x1a3
+20   0x558d82ad42b0 postgres exec_simple_query + 0x730
+21   0x558d82ad9172 postgres PostgresMain + 0x2402
+22   0x558d82a0f23b postgres <symbol not found> + 0x82a0f23b
+23   0x558d82a102bf postgres PostmasterMain + 0xfbf
+24   0x558d8255ba48 postgres main + 0x5d8
+25   0x7f6b081f81ca libc.so.6 <symbol not found> + 0x81f81ca
+26   0x7f6b081f828b libc.so.6 __libc_start_main + 0x8b
+27   0x558d82560e25 postgres _start + 0x25
+"
+2026-12-18 10:43:12.627593 MSK,,,p148276,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","received fast shutdown request",,,,,,,0,,"postmaster.c",3446,
+2026-12-18 10:43:12.639710 MSK,,,p148276,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","aborting any active transactions",,,,,,,0,,"postmaster.c",3464,
+2026-12-18 10:43:12.639908 MSK,,,p148285,th88891648,,,,0,,,seg-1,,,,,"FATAL","57P01","terminating background worker ""sweeper process"" due to administrator command",,,,,,,0,,"bgworker.c",787,
+2026-12-18 10:43:12.641304 MSK,,,p148276,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","background worker ""logical replication launcher"" (PID 148284) exited with exit code 1",,,,,,,0,,"postmaster.c",4257,
+2026-12-18 10:43:12.641330 MSK,,,p148276,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","background worker ""sweeper process"" (PID 148285) exited with exit code 1",,,,,,,0,,"postmaster.c",4257,
+2026-12-18 10:43:12.667272 MSK,,,p148276,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","server process (PID 148287) was terminated by signal 11: Segmentation fault","Failed process was running: CALL stale_field_probe('c');",,,,,,0,,"postmaster.c",4278,
+2026-12-18 10:43:12.667292 MSK,,,p148276,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","terminating any other active server processes",,,,,,,0,,"postmaster.c",4071,
+2026-12-18 10:43:12.667709 MSK,,,p148276,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","abnormal database system shutdown",,,,,,,0,,"postmaster.c",4508,
+2026-12-18 10:43:12.675992 MSK,,,p148276,th88891648,,,,0,,,seg-1,,,,,"LOG","00000","database system is shut down",,,,,,,0,,"miscinit.c",1271,

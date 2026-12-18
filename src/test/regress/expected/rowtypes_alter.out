@@ -409,6 +409,53 @@ DETAIL:  Table has type text, but query expects bytea.
 DEALLOCATE rta_const;
 DEALLOCATE rta_field;
 DROP TYPE rta_type;
+-- A PL/pgSQL record can hold a stale composite Datum from a holdable cursor.
+-- Deforming it after the named type changes must reject the old tuple layout.
+CREATE TYPE rta_expand_type AS (a integer, b integer, c integer);
+CREATE TYPE
+CREATE TABLE rta_expand_tab (id integer, r rta_expand_type);
+CREATE TABLE
+INSERT INTO rta_expand_tab VALUES
+  (1, ROW(1, 0, 0)),
+  (2, ROW(257, 0, 0));
+INSERT 0 2
+BEGIN;
+BEGIN
+DECLARE rta_expand_cur CURSOR WITH HOLD FOR
+  SELECT r FROM rta_expand_tab ORDER BY id;
+DECLARE CURSOR
+COMMIT;
+COMMIT
+DROP TABLE rta_expand_tab;
+DROP TABLE
+ALTER TYPE rta_expand_type ALTER ATTRIBUTE a TYPE text;
+ALTER TYPE
+ALTER TYPE rta_expand_type DROP ATTRIBUTE b;
+ALTER TYPE
+ALTER TYPE rta_expand_type DROP ATTRIBUTE c;
+ALTER TYPE
+MOVE FORWARD 1 IN rta_expand_cur;
+MOVE 1
+DO $$
+DECLARE
+  c refcursor := 'rta_expand_cur';
+  v record;
+BEGIN
+  FETCH c INTO v;
+  RAISE NOTICE 'v.r.a: %', (v.r).a;
+END;
+$$;
+ERROR:  malformed record datum
+CONTEXT:  PL/pgSQL function inline_code_block line 7 at RAISE
+CLOSE rta_expand_cur;
+CLOSE CURSOR
+DROP TYPE rta_expand_type;
+DROP TYPE
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
 -- Prepared statement embedding a range over the row type
 CREATE TABLE rta_tab (a text, b bytea);
 CREATE TYPE rta_range AS RANGE (SUBTYPE = rta_tab);

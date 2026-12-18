@@ -257,6 +257,35 @@ DEALLOCATE rta_const;
 DEALLOCATE rta_field;
 DROP TYPE rta_type;
 
+-- A PL/pgSQL record can hold a stale composite Datum from a holdable cursor.
+-- Deforming it after the named type changes must reject the old tuple layout.
+CREATE TYPE rta_expand_type AS (a integer, b integer, c integer);
+CREATE TABLE rta_expand_tab (id integer, r rta_expand_type);
+INSERT INTO rta_expand_tab VALUES
+  (1, ROW(1, 0, 0)),
+  (2, ROW(257, 0, 0));
+BEGIN;
+DECLARE rta_expand_cur CURSOR WITH HOLD FOR
+  SELECT r FROM rta_expand_tab ORDER BY id;
+COMMIT;
+DROP TABLE rta_expand_tab;
+ALTER TYPE rta_expand_type ALTER ATTRIBUTE a TYPE text;
+ALTER TYPE rta_expand_type DROP ATTRIBUTE b;
+ALTER TYPE rta_expand_type DROP ATTRIBUTE c;
+MOVE FORWARD 1 IN rta_expand_cur;
+DO $$
+DECLARE
+  c refcursor := 'rta_expand_cur';
+  v record;
+BEGIN
+  FETCH c INTO v;
+  RAISE NOTICE 'v.r.a: %', (v.r).a;
+END;
+$$;
+CLOSE rta_expand_cur;
+DROP TYPE rta_expand_type;
+SELECT 42;
+
 -- Prepared statement embedding a range over the row type
 CREATE TABLE rta_tab (a text, b bytea);
 CREATE TYPE rta_range AS RANGE (SUBTYPE = rta_tab);

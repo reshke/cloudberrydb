@@ -77,6 +77,7 @@
 #include "utils/jsonfuncs.h"
 #include "utils/lsyscache.h"
 #include "utils/memutils.h"
+#include "utils/rowtypes.h"
 #include "utils/timestamp.h"
 #include "utils/typcache.h"
 #include "utils/xml.h"
@@ -2818,6 +2819,7 @@ ExecEvalRowNullInt(ExprState *state, ExprEvalStep *op,
 	 */
 	tmptup.t_len = HeapTupleHeaderGetDatumLength(tuple);
 	tmptup.t_data = tuple;
+	record_validate_tuple(&tmptup, tupDesc);
 
 	for (int att = 1; att <= tupDesc->natts; att++)
 	{
@@ -3306,6 +3308,7 @@ ExecEvalFieldSelect(ExprState *state, ExprEvalStep *op, ExprContext *econtext)
 		/* heap_getattr needs a HeapTuple not a bare HeapTupleHeader */
 		tmptup.t_len = HeapTupleHeaderGetDatumLength(tuple);
 		tmptup.t_data = tuple;
+		record_validate_tuple(&tmptup, tupDesc);
 
 		/* extract the field */
 		*op->resvalue = heap_getattr(&tmptup,
@@ -3348,6 +3351,7 @@ ExecEvalFieldStoreDeForm(ExprState *state, ExprEvalStep *op, ExprContext *econte
 		ItemPointerSetInvalid(&(tmptup.t_self));
 		tmptup.t_tableOid = InvalidOid;
 		tmptup.t_data = tuphdr;
+		record_validate_tuple(&tmptup, op->d.fieldstore.tupdesc);
 
 		heap_deform_tuple(&tmptup, op->d.fieldstore.tupdesc,
 						  op->d.fieldstore.values,
