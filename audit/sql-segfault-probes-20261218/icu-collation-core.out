@@ -1,0 +1,96 @@
+DROP SCHEMA IF EXISTS icu_collation_probe CASCADE;
+psql:/tmp/icu-collation-core.sql:1: NOTICE:  schema "icu_collation_probe" does not exist, skipping
+DROP SCHEMA
+CREATE SCHEMA icu_collation_probe;
+CREATE SCHEMA
+SET search_path = icu_collation_probe, public;
+SET
+CREATE COLLATION icu_ci (provider = icu, locale = 'und-u-ks-level1', deterministic = false);
+CREATE COLLATION
+CREATE TABLE t (s text COLLATE icu_ci, id int) DISTRIBUTED BY (id);
+CREATE TABLE
+INSERT INTO t SELECT CASE g % 8 WHEN 0 THEN 'A' WHEN 1 THEN 'a' WHEN 2 THEN U&'\00C5' WHEN 3 THEN U&'A\030A' WHEN 4 THEN 'I' WHEN 5 THEN 'i' WHEN 6 THEN U&'\0130' ELSE repeat('x', 1 + (g % 1024)) || chr(1200 + (g % 50)) END, g FROM generate_series(1, 20000) g;
+INSERT 0 20000
+CREATE INDEX t_s_id_idx ON t (s, id);
+CREATE INDEX
+ANALYZE t;
+ANALYZE
+SET optimizer = off;
+SET
+SELECT count(*) FROM (SELECT DISTINCT s FROM t) q;
+ count 
+-------
+  2309
+(1 row)
+
+SELECT count(*), sum(id) FROM t WHERE s = 'A';
+ count |   sum    
+-------+----------
+ 10000 | 99995000
+(1 row)
+
+SELECT count(*), sum(id) FROM t WHERE s >= 'a' AND s < 'b';
+ count |   sum    
+-------+----------
+ 10000 | 99995000
+(1 row)
+
+SET enable_seqscan = off;
+SET
+EXPLAIN (ANALYZE, COSTS OFF) SELECT id FROM t ORDER BY s, id LIMIT 100;
+                                             QUERY PLAN                                              
+-----------------------------------------------------------------------------------------------------
+ Limit (actual time=0.345..0.372 rows=100 loops=1)
+   ->  Gather Motion 2:1  (slice1; segments: 2) (actual time=0.344..0.365 rows=100 loops=1)
+         Merge Key: s, id
+         ->  Limit (actual time=0.117..0.139 rows=100 loops=1)
+               ->  Index Only Scan using t_s_id_idx on t (actual time=0.116..0.132 rows=100 loops=1)
+                     Heap Fetches: 100
+ Planning Time: 0.142 ms
+   (slice0)    Executor memory: 115K bytes.
+   (slice1)    Executor memory: 184K bytes avg x 2x(0) workers, 184K bytes max (seg0).
+ Memory used:  128000kB
+ Optimizer: Postgres query optimizer
+ Execution Time: 0.620 ms
+(12 rows)
+
+SELECT count(*), sum(id) FROM t WHERE s = U&'\00C5';
+ count |   sum    
+-------+----------
+ 10000 | 99995000
+(1 row)
+
+REINDEX TABLE t;
+REINDEX
+SELECT count(*) FROM (SELECT s, count(*) FROM t GROUP BY s) q;
+ count 
+-------
+  2309
+(1 row)
+
+SET enable_indexscan = off;
+SET
+SELECT count(*), sum(id) FROM t WHERE s >= 'a' AND s < 'b';
+ count |   sum    
+-------+----------
+ 10000 | 99995000
+(1 row)
+
+SELECT gp_segment_id, count(*) FROM gp_dist_random('gp_id') GROUP BY 1 ORDER BY 1;
+ gp_segment_id | count 
+---------------+-------
+             0 |     1
+             1 |     1
+(2 rows)
+
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+
+DROP SCHEMA icu_collation_probe CASCADE;
+psql:/tmp/icu-collation-core.sql:22: NOTICE:  drop cascades to 2 other objects
+DETAIL:  drop cascades to collation icu_ci
+drop cascades to table t
+DROP SCHEMA

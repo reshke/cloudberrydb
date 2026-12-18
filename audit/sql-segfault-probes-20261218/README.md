@@ -209,3 +209,17 @@ block completed and the same session returned `42`; no SIGSEGV or backend
 termination was observed. This is a negative probe, not a finding. See
 [`plpgsql-foreach-slices.sql`](plpgsql-foreach-slices.sql) and
 [`plpgsql-foreach-slices.out`](plpgsql-foreach-slices.out).
+
+## ICU nondeterministic collation and B-tree paths
+
+Created an ICU level-1 nondeterministic collation, then inserted 20,000
+strings containing case-equivalent values, composed/decomposed accents,
+Turkish-I variants, and long multibyte values on both segments. Built and
+reindexed a B-tree, exercised DISTINCT/GROUP BY, equality/range comparisons,
+an index-only ordered scan with `Gather Motion 2:1`, and the corresponding
+sequential comparison path. The indexed and sequential range aggregates
+matched, both segments returned through `gp_dist_random`, and the session
+reached `42`. No backend termination or SIGSEGV was observed. This is a
+negative probe, not a finding. See
+[`icu-collation-core.sql`](icu-collation-core.sql) and
+[`icu-collation-core.out`](icu-collation-core.out).
