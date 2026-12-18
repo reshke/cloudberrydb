@@ -1,0 +1,11 @@
+psql:/tmp/cb-union-depth-1200.sql:1: NOTICE:  schema "union_depth_20261219" does not exist, skipping
+DROP SCHEMA
+CREATE SCHEMA
+CREATE TABLE
+INSERT 0 1
+DO
+SET
+psql:/tmp/cb-union-depth-1200.sql:23: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+psql:/tmp/cb-union-depth-1200.sql:23: error: connection to server was lost
