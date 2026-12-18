@@ -1,0 +1,8 @@
+Harness: backend from this search branch in isolated single-user mode, with gp_role=utility.
+Generated 1,200 deterministic query variations over a 2,000-row table, covering projections, filters, joins, aggregates, GROUP BY/HAVING, window functions, CTEs, DISTINCT ON, and arrays. The input contains 1,206 SQL statements including setup and the final marker.
+
+Process exit status: 0
+Final marker: SELECT 42 returned 42
+Backend log: no ERROR, FATAL, PANIC, or SIGSEGV
+
+This probe exercises one local utility backend; it does not cover distributed execution.

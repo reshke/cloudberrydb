@@ -881,6 +881,17 @@ final `SELECT 42`. No SQL-reachable SIGSEGV was observed. Probe and output:
 [`json-text-fuzz.sql`](json-text-fuzz.sql) and
 [`json-text-fuzz.out`](json-text-fuzz.out).
 
+## Generated SQL expression mix
+
+Executed 1,200 deterministic query variations over a 2,000-row table, with
+projections, joins, aggregates, grouping, windows, CTEs, `DISTINCT ON`, and
+array operations. All 1,206 statements completed in the isolated single-user
+utility backend; the final `SELECT 42` succeeded and the backend log contains
+no SQL error or crash signal. This pass does not cover distributed execution.
+SQL and result summary:
+[`sql-mix-fuzz.sql`](sql-mix-fuzz.sql) and
+[`sql-mix-fuzz.out`](sql-mix-fuzz.out).
+
 ## Partition catalog tree functions at depth 1,000
 
 As an unprivileged schema owner, created a 1,001-relation nested range
