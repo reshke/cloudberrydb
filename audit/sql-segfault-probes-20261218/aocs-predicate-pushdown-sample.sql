@@ -1,0 +1,18 @@
+DROP SCHEMA IF EXISTS aocs_pushdown_sample CASCADE;
+CREATE SCHEMA aocs_pushdown_sample;
+SET search_path = aocs_pushdown_sample, public;
+CREATE TABLE t (a int, b int, c int, d text, e int, f int, g text, h int) WITH (appendoptimized=true, orientation=column, compresstype=zstd, compresslevel=1);
+INSERT INTO t SELECT g, g % 31, CASE WHEN g % 11 = 0 THEN NULL ELSE g % 97 END, repeat(md5(g::text), (g % 3) + 1), g % 101, CASE WHEN g % 17 = 0 THEN NULL ELSE g % 53 END, repeat('x', g % 29), g % 103 FROM generate_series(1, 50000) g;
+ANALYZE t;
+SET optimizer = off;
+SET gp_enable_predicate_pushdown = on;
+SET gp_predicate_pushdown_sample_rows = 1;
+SELECT count(*), sum(a), sum(e), sum(h), sum(length(g)) FROM t WHERE b < 13 AND e BETWEEN 10 AND 90 AND f IS NOT NULL AND h % 7 = 0;
+SET gp_predicate_pushdown_sample_rows = 100;
+SELECT count(*), sum(a), sum(e), sum(h), sum(length(g)) FROM t WHERE b < 13 AND e BETWEEN 10 AND 90 AND f IS NOT NULL AND h % 7 = 0;
+SET gp_predicate_pushdown_sample_rows = 5000;
+SELECT count(*), sum(a), sum(e), sum(h), sum(length(g)) FROM t WHERE b < 13 AND e BETWEEN 10 AND 90 AND f IS NOT NULL AND h % 7 = 0;
+SET gp_enable_predicate_pushdown = off;
+SELECT count(*), sum(a), sum(e), sum(h), sum(length(g)) FROM t WHERE b < 13 AND e BETWEEN 10 AND 90 AND f IS NOT NULL AND h % 7 = 0;
+SELECT 42;
+DROP SCHEMA aocs_pushdown_sample CASCADE;

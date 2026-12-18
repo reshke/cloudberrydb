@@ -1,0 +1,27 @@
+DROP SCHEMA IF EXISTS aocs_zero_probe CASCADE;
+psql:/tmp/aocs-zero-column.sql:1: NOTICE:  drop cascades to table aocs_zero_probe.t
+DROP SCHEMA
+CREATE SCHEMA aocs_zero_probe;
+CREATE SCHEMA
+SET search_path = aocs_zero_probe, public;
+SET
+CREATE TABLE t(a int,b text) WITH (appendoptimized=true, orientation=column);
+CREATE TABLE
+INSERT INTO t VALUES (1,'x'),(2,'y'),(3,'z');
+INSERT 0 3
+ALTER TABLE t DROP COLUMN a;
+ALTER TABLE
+ALTER TABLE t DROP COLUMN b;
+ALTER TABLE
+SELECT count(*) FROM t;
+ count 
+-------
+     3
+(1 row)
+
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+

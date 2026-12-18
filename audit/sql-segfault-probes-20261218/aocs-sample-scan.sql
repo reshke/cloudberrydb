@@ -1,0 +1,14 @@
+DROP SCHEMA IF EXISTS aocs_sample_probe CASCADE;
+CREATE SCHEMA aocs_sample_probe;
+SET search_path = aocs_sample_probe, public;
+CREATE TABLE t (a int, b text, c int) WITH (appendoptimized=true, orientation=column, compresstype=zstd, compresslevel=1);
+INSERT INTO t SELECT g, repeat(md5(g::text), (g % 5) + 1), CASE WHEN g % 13 = 0 THEN NULL ELSE g % 101 END FROM generate_series(1, 50000) g;
+ANALYZE t;
+SELECT count(*) FROM t TABLESAMPLE SYSTEM (0);
+SELECT count(*) FROM t TABLESAMPLE SYSTEM (1);
+SELECT count(*) FROM t TABLESAMPLE SYSTEM (50);
+SELECT count(*) FROM t TABLESAMPLE SYSTEM (100);
+SELECT count(*) FROM t TABLESAMPLE BERNOULLI (1);
+SELECT count(*) FROM t TABLESAMPLE BERNOULLI (100);
+SELECT 42;
+DROP SCHEMA aocs_sample_probe CASCADE;

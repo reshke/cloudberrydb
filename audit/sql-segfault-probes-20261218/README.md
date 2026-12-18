@@ -159,3 +159,31 @@ reads. On the patched assert backend, the SQL returned `ERROR: malformed
 record datum`, then `SELECT 42` succeeded. The focused SQL was run directly;
 full `pg_regress rowtypes_alter` could not run because the utility-mode test
 cluster lacked `gp_segment_configuration` content 0.
+
+## AOCS sampling, bitmap/index scans, and zero-column tables
+
+On the assert build, a 50,000-row AOCS table completed `TABLESAMPLE SYSTEM`
+at 0%, 1%, 50%, and 100%, plus `BERNOULLI` at 1% and 100%. A separate
+zero-column AOCS table retained all three rows through `count(*)`. A 50,000-row
+eight-column AOCS table also ran several pushed predicates at sample thresholds
+1, 100, and 5,000; all aggregates matched the predicate-pushdown-disabled
+baseline, and the same session returned `42`. No backend termination or
+SIGSEGV was observed. These ran in utility mode, so the probes cover local
+AOCS execution, not segment dispatch. SQL and outputs:
+[`aocs-sample-scan.sql`](aocs-sample-scan.sql),
+[`aocs-zero-column.sql`](aocs-zero-column.sql), and
+[`aocs-predicate-pushdown-sample.sql`](aocs-predicate-pushdown-sample.sql).
+Index-backed AOCO bitmap scans over a key, an expression, and a constant-only
+index also completed; the exact/indexed aggregates agreed and the session
+returned `42`. See [`aocs-index-projection.sql`](aocs-index-projection.sql)
+and [`aocs-index-projection.out`](aocs-index-projection.out).
+
+## PL/pgSQL `FOREACH` array-slice iteration
+
+Exercised scalar and sliced `FOREACH` loops over NULL elements, empty arrays,
+non-default lower bounds, NULL-containing multidimensional arrays, `EXIT`,
+`CONTINUE`, and 500 repeated exception-subtransaction cleanup paths. The DO
+block completed and the same session returned `42`; no SIGSEGV or backend
+termination was observed. This is a negative probe, not a finding. See
+[`plpgsql-foreach-slices.sql`](plpgsql-foreach-slices.sql) and
+[`plpgsql-foreach-slices.out`](plpgsql-foreach-slices.out).

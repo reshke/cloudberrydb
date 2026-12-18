@@ -1,0 +1,58 @@
+DROP SCHEMA IF EXISTS aocs_pushdown_sample CASCADE;
+psql:/tmp/aocs-predicate-pushdown-sample.sql:1: NOTICE:  schema "aocs_pushdown_sample" does not exist, skipping
+DROP SCHEMA
+CREATE SCHEMA aocs_pushdown_sample;
+CREATE SCHEMA
+SET search_path = aocs_pushdown_sample, public;
+SET
+CREATE TABLE t (a int, b int, c int, d text, e int, f int, g text, h int) WITH (appendoptimized=true, orientation=column, compresstype=zstd, compresslevel=1);
+CREATE TABLE
+INSERT INTO t SELECT g, g % 31, CASE WHEN g % 11 = 0 THEN NULL ELSE g % 97 END, repeat(md5(g::text), (g % 3) + 1), g % 101, CASE WHEN g % 17 = 0 THEN NULL ELSE g % 53 END, repeat('x', g % 29), g % 103 FROM generate_series(1, 50000) g;
+INSERT 0 50000
+ANALYZE t;
+ANALYZE
+SET optimizer = off;
+SET
+SET gp_enable_predicate_pushdown = on;
+SET
+SET gp_predicate_pushdown_sample_rows = 1;
+SET
+SELECT count(*), sum(a), sum(e), sum(h), sum(length(g)) FROM t WHERE b < 13 AND e BETWEEN 10 AND 90 AND f IS NOT NULL AND h % 7 = 0;
+ count |   sum    |  sum   |  sum   |  sum  
+-------+----------+--------+--------+-------
+  2305 | 57635507 | 115098 | 112273 | 32111
+(1 row)
+
+SET gp_predicate_pushdown_sample_rows = 100;
+SET
+SELECT count(*), sum(a), sum(e), sum(h), sum(length(g)) FROM t WHERE b < 13 AND e BETWEEN 10 AND 90 AND f IS NOT NULL AND h % 7 = 0;
+ count |   sum    |  sum   |  sum   |  sum  
+-------+----------+--------+--------+-------
+  2305 | 57635507 | 115098 | 112273 | 32111
+(1 row)
+
+SET gp_predicate_pushdown_sample_rows = 5000;
+SET
+SELECT count(*), sum(a), sum(e), sum(h), sum(length(g)) FROM t WHERE b < 13 AND e BETWEEN 10 AND 90 AND f IS NOT NULL AND h % 7 = 0;
+ count |   sum    |  sum   |  sum   |  sum  
+-------+----------+--------+--------+-------
+  2305 | 57635507 | 115098 | 112273 | 32111
+(1 row)
+
+SET gp_enable_predicate_pushdown = off;
+SET
+SELECT count(*), sum(a), sum(e), sum(h), sum(length(g)) FROM t WHERE b < 13 AND e BETWEEN 10 AND 90 AND f IS NOT NULL AND h % 7 = 0;
+ count |   sum    |  sum   |  sum   |  sum  
+-------+----------+--------+--------+-------
+  2305 | 57635507 | 115098 | 112273 | 32111
+(1 row)
+
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+
+DROP SCHEMA aocs_pushdown_sample CASCADE;
+psql:/tmp/aocs-predicate-pushdown-sample.sql:18: NOTICE:  drop cascades to table t
+DROP SCHEMA
