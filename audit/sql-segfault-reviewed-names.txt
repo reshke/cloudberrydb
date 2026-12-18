@@ -766,3 +766,7 @@ server-core-aclitem-text-input-quoted-role-and-privilege-syntax-6031-cases-non-s
 server-core-ORCA-FExprHasAnyCrFromCrs-same-tree-depth-already-checked-by-PexprExistWithPredFromINSubq-not-independent
 server-core-ORCA-ReplaceColrefWithProjectExpr-FHasCountAggMatchingColumn-FHasAggWindowFunc-recursion-source-review-no-SQL-crash-testable-without-segment-config-not-counted
 server-core-FunctionScan-materialized-PLpgSQL-SRF-RETURN-NEXT-stale-composite-after-inherited-parent-DDL-length-text-int4-bytes-SIGSEGV-fixed-and-rowtypes_alter-regression
+server-core-regex-cdissect-nested-capture-groups-1000-5000-7500-non-superuser-success-9000-10000-regex-too-complex-followup42-no-SIGSEGV
+server-core-jsonb-input-nested-arrays-depth-1000-6500-success-depth-20000-100000-stack-depth-error-followup42-no-SIGSEGV
+server-core-optimizer-find_placeholders_recurse-left-deep-join-tree-guarded-by-parser-and-pullup-check_stack_depth-200-join-success-600-join-cassert-costsize-not-SIGSEGV
+server-core-range-multirange-text-and-binary-recv-fuzz-1509-int4multirange-text-100-multirange-copy-250-range-copy-followup42-no-SIGSEGV

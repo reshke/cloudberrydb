@@ -310,3 +310,43 @@ The unprivileged reproduction on the patched two-segment build returned the
 catchable `malformed record datum` error, then returned `42`; a follow-up
 distributed query reached both segments. The existing `rowtypes_alter.sql`
 regression block catches SQLSTATE `XX001` and reports a stable notice.
+
+## Deep POSIX regex capture nesting
+
+Reviewed the recursive `cdissect()` subexpression matcher with valid nested
+capture groups, which were not covered by the malformed-pattern sweep. An
+ordinary role ran `SELECT cardinality(regexp_match('x', repeat('(', 7500) ||
+  'x' || repeat(')', 7500)))`; it returned 7,500, followed by `42`. Depths
+1,000 and 5,000 also completed. Depths 9,000 and 10,000 returned the normal
+`regular expression is too complex` error. No backend signal or SIGSEGV was
+observed, so this is a negative probe and not a finding.
+
+## Deep JSONB array nesting
+
+As `phuser`, nested JSON text at depths 1,000, 3,000, 5,000, and 6,500
+converted to `jsonb` successfully. Depths 20,000, 40,000, 60,000, and 100,000
+returned the normal `stack depth limit exceeded` error; each query was followed
+by another successful statement, ending in `SELECT 42`. No backend signal or
+SIGSEGV occurred. This is a negative input-parser probe, not a finding.
+
+## Placeholder traversal in deep join trees
+
+Reviewed `find_placeholders_recurse()` in `optimizer/util/placeholder.c`,
+which has no local stack check. SQL join trees are also traversed recursively
+by `transformFromClauseItem()` and `pull_up_subqueries_recurse()`, both of
+which call `check_stack_depth()` before descending. A 200-join non-superuser
+query with a pulled-up `COALESCE` subquery planned and completed with a follow-up
+`SELECT 42`. A 600-join table variant hit a cassert in join path generation
+(`outer_skip_rows <= outer_rows` in `costsize.c`), not a SIGSEGV; the constant
+join variant exceeded the statement timeout. No independent memory-safety
+finding was confirmed.
+
+## Range and multirange input and binary receive
+
+As `phuser`, `pg_input_is_valid()` processed 1,509 valid, malformed, and
+deterministically randomized `int4multirange` text inputs; 8 were accepted and
+the session returned `42`. Binary `COPY` then sent 100 handcrafted and random
+`int4multirange` payloads and 250 `int4range` payloads through their receive
+functions. Invalid range lengths and negative multirange counts returned
+ordinary errors, successful rows were copied, and the same session returned
+`42`. No backend signal or SIGSEGV occurred; these are negative decoder probes.
