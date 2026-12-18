@@ -12,6 +12,20 @@ the server log showed no backend termination, SIGSEGV, or PANIC. This is a
 negative probe, not a finding. See [`nonstrict-probes.sql`](nonstrict-probes.sql)
 and [`nonstrict-probes.out`](nonstrict-probes.out).
 
+## Immutable built-in scalar-call sweep
+
+Generated and ran calls to 458 supported scalar functions from
+`pg_catalog` implemented in C or the internal language. All selected
+signatures were immutable, non-set-returning, and not extension-owned; calls
+used small typed values across numeric, text, array, range, date/time, network,
+JSON, and geometric families. Some inputs produced ordinary errors (including
+unsupported XML in this build and invalid casts for a few system types). The
+same psql session completed all 458 calls and `SELECT 42`; there was no lost
+connection or observed backend termination. This is a negative probe, not a
+finding. The exact call corpus and output are in
+[`immutable-calls.sql`](immutable-calls.sql) and
+[`immutable-calls.out`](immutable-calls.out).
+
 ## Correlated aggregate with a deep strict expression
 
 An earlier single-user-only SIGSEGV candidate used a correlated aggregate with
