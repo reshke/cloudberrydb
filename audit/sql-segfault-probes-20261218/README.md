@@ -86,6 +86,37 @@ termination, `PANIC`, or SIGSEGV. This utility-mode pass did not confirm a
 crash. The SQL is in
 [`immutable-core-boundary-sweep.sql`](immutable-core-boundary-sweep.sql).
 
+## Extended immutable core type sweep
+
+Added polymorphic array/range/enum arguments, geometry types, `complex`,
+text-search types, JSONPath, XML, snapshot types, composite records, ACL items,
+and common array types. As `binfuzz`, the sweep attempted 5,912 boundary calls;
+1,297 raised catchable SQL errors and 369 functions remained unsupported by
+the literal map. The session returned `42`, the postmaster stayed up, and no
+SIGSEGV or PANIC was logged. This is negative evidence, not a finding. Repro:
+[`immutable-core-extended-type-sweep.sql`](immutable-core-extended-type-sweep.sql).
+
+## Stable/immutable set-returning core functions
+
+Ran 144 boundary calls against stable/immutable set-returning core functions,
+using `LIMIT 1`; 63 returned catchable errors and two functions were skipped.
+An initial run exposed that `generate_series(timestamp, timestamp, interval)`
+with a `-infinity` start does not advance. GDB showed the normal `FunctionScan`
+materialization path; I canceled that probe and excluded `generate_series`
+from the completed pass. This was a nontermination probe, not a SIGSEGV. The
+postmaster stayed up and the same session returned `42`. Repro:
+[`core-srf-boundary-sweep.sql`](core-srf-boundary-sweep.sql).
+
+## Non-strict core function NULL sweep
+
+As `binfuzz`, called every supported non-strict stable/immutable C or internal
+function in `pg_catalog` with NULL for every declared argument. The sweep
+attempted 172 calls; 124 raised catchable SQL errors and none were skipped.
+The session returned `42`, the postmaster stayed running, and its log showed
+no backend termination, PANIC, or SIGSEGV. This is negative evidence, not a
+finding. Reproduction SQL:
+[`nonstrict-core-catalog-sweep.sql`](nonstrict-core-catalog-sweep.sql).
+
 ## POSIX timezone text parsing
 
 Ran 8,192 deterministic malformed and boundary-generated timezone strings
