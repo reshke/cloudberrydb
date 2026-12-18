@@ -240,6 +240,17 @@ called, so this recursion cannot be made deep through SQL. The apparent
 large-`n` allocation arithmetic is likewise unreachable from a valid
 statistics object. No crash candidate was confirmed.
 
+## Extended-statistics build, load, and DDL invalidation
+
+Created statistics with `ndistinct`, `dependencies`, and `mcv` over eight
+columns and 20,000 rows, analyzed the table, and planned correlated predicates.
+Then dropped and recreated a statistics column, built expression statistics,
+changed a column type, and repeated `ANALYZE`/`EXPLAIN`. The isolated
+single-user backend completed every operation and reached `SELECT 42`; no
+SQL-reachable SIGSEGV was observed. Probe and output:
+[`extstats-ddl-probe.sql`](extstats-ddl-probe.sql) and
+[`extstats-ddl-probe.out`](extstats-ddl-probe.out).
+
 ## Built-in range and multirange operations at integer boundaries
 
 Ran [`range-multirange-boundary.sql`](range-multirange-boundary.sql) on the
