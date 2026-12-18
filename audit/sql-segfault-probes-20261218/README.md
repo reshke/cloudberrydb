@@ -84,3 +84,13 @@ and the schema was dropped. No backend termination occurred. This does not
 confirm a crash in `search_plan_tree()` and is not a finding. The SQL and
 client output are in [`current-of-depth-1200.sql`](current-of-depth-1200.sql)
 and [`current-of-depth-1200.out`](current-of-depth-1200.out).
+
+## Stable core set-returning built-ins
+
+Issued 30 `count(*)` queries against stable set-returning core built-ins,
+including timezone catalogs, statistics views, tsearch, JSON record conversion,
+and JSONPath. Twenty-nine produced a result; one publication-table function
+call was rejected by normal function resolution. The session returned `42`
+after the sweep, with no backend termination. This is a negative probe, not a
+finding. See [`stable-srf-core-sweep.sql`](stable-srf-core-sweep.sql) and
+[`stable-srf-core-sweep.out`](stable-srf-core-sweep.out).
