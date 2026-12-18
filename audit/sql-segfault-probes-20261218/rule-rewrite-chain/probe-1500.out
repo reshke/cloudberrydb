@@ -1,0 +1,138 @@
+\set ON_ERROR_STOP on
+DROP SCHEMA IF EXISTS rule_rewrite_chain_20261218 CASCADE;
+psql:audit/sql-segfault-probes-20261218/rule-rewrite-chain/probe-1500.sql:2: NOTICE:  schema "rule_rewrite_chain_20261218" does not exist, skipping
+DROP SCHEMA
+CREATE SCHEMA rule_rewrite_chain_20261218;
+CREATE SCHEMA
+DO $setup$
+DECLARE i int;
+BEGIN
+  FOR i IN 1..1500 LOOP
+    EXECUTE format('CREATE TABLE rule_rewrite_chain_20261218.t%s (v integer)', i);
+  END LOOP;
+  FOR i IN 1..1499 LOOP
+    EXECUTE format(
+      'CREATE RULE r%s AS ON INSERT TO rule_rewrite_chain_20261218.t%s DO INSTEAD INSERT INTO rule_rewrite_chain_20261218.t%s(v) VALUES (NEW.v)',
+      i, i, i + 1);
+  END LOOP;
+END
+$setup$;
+DO
+INSERT INTO rule_rewrite_chain_20261218.t1 VALUES (42);
+INSERT 0 1
+SELECT count(*) FROM rule_rewrite_chain_20261218.t1500 WHERE v = 42;
+ count 
+-------
+     1
+(1 row)
+
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+
+DROP SCHEMA rule_rewrite_chain_20261218 CASCADE;
+psql:audit/sql-segfault-probes-20261218/rule-rewrite-chain/probe-1500.sql:20: NOTICE:  drop cascades to 1500 other objects
+DETAIL:  drop cascades to table rule_rewrite_chain_20261218.t1
+drop cascades to table rule_rewrite_chain_20261218.t2
+drop cascades to table rule_rewrite_chain_20261218.t3
+drop cascades to table rule_rewrite_chain_20261218.t4
+drop cascades to table rule_rewrite_chain_20261218.t5
+drop cascades to table rule_rewrite_chain_20261218.t6
+drop cascades to table rule_rewrite_chain_20261218.t7
+drop cascades to table rule_rewrite_chain_20261218.t8
+drop cascades to table rule_rewrite_chain_20261218.t9
+drop cascades to table rule_rewrite_chain_20261218.t10
+drop cascades to table rule_rewrite_chain_20261218.t11
+drop cascades to table rule_rewrite_chain_20261218.t12
+drop cascades to table rule_rewrite_chain_20261218.t13
+drop cascades to table rule_rewrite_chain_20261218.t14
+drop cascades to table rule_rewrite_chain_20261218.t15
+drop cascades to table rule_rewrite_chain_20261218.t16
+drop cascades to table rule_rewrite_chain_20261218.t17
+drop cascades to table rule_rewrite_chain_20261218.t18
+drop cascades to table rule_rewrite_chain_20261218.t19
+drop cascades to table rule_rewrite_chain_20261218.t20
+drop cascades to table rule_rewrite_chain_20261218.t21
+drop cascades to table rule_rewrite_chain_20261218.t22
+drop cascades to table rule_rewrite_chain_20261218.t23
+drop cascades to table rule_rewrite_chain_20261218.t24
+drop cascades to table rule_rewrite_chain_20261218.t25
+drop cascades to table rule_rewrite_chain_20261218.t26
+drop cascades to table rule_rewrite_chain_20261218.t27
+drop cascades to table rule_rewrite_chain_20261218.t28
+drop cascades to table rule_rewrite_chain_20261218.t29
+drop cascades to table rule_rewrite_chain_20261218.t30
+drop cascades to table rule_rewrite_chain_20261218.t31
+drop cascades to table rule_rewrite_chain_20261218.t32
+drop cascades to table rule_rewrite_chain_20261218.t33
+drop cascades to table rule_rewrite_chain_20261218.t34
+drop cascades to table rule_rewrite_chain_20261218.t35
+drop cascades to table rule_rewrite_chain_20261218.t36
+drop cascades to table rule_rewrite_chain_20261218.t37
+drop cascades to table rule_rewrite_chain_20261218.t38
+drop cascades to table rule_rewrite_chain_20261218.t39
+drop cascades to table rule_rewrite_chain_20261218.t40
+drop cascades to table rule_rewrite_chain_20261218.t41
+drop cascades to table rule_rewrite_chain_20261218.t42
+drop cascades to table rule_rewrite_chain_20261218.t43
+drop cascades to table rule_rewrite_chain_20261218.t44
+drop cascades to table rule_rewrite_chain_20261218.t45
+drop cascades to table rule_rewrite_chain_20261218.t46
+drop cascades to table rule_rewrite_chain_20261218.t47
+drop cascades to table rule_rewrite_chain_20261218.t48
+drop cascades to table rule_rewrite_chain_20261218.t49
+drop cascades to table rule_rewrite_chain_20261218.t50
+drop cascades to table rule_rewrite_chain_20261218.t51
+drop cascades to table rule_rewrite_chain_20261218.t52
+drop cascades to table rule_rewrite_chain_20261218.t53
+drop cascades to table rule_rewrite_chain_20261218.t54
+drop cascades to table rule_rewrite_chain_20261218.t55
+drop cascades to table rule_rewrite_chain_20261218.t56
+drop cascades to table rule_rewrite_chain_20261218.t57
+drop cascades to table rule_rewrite_chain_20261218.t58
+drop cascades to table rule_rewrite_chain_20261218.t59
+drop cascades to table rule_rewrite_chain_20261218.t60
+drop cascades to table rule_rewrite_chain_20261218.t61
+drop cascades to table rule_rewrite_chain_20261218.t62
+drop cascades to table rule_rewrite_chain_20261218.t63
+drop cascades to table rule_rewrite_chain_20261218.t64
+drop cascades to table rule_rewrite_chain_20261218.t65
+drop cascades to table rule_rewrite_chain_20261218.t66
+drop cascades to table rule_rewrite_chain_20261218.t67
+drop cascades to table rule_rewrite_chain_20261218.t68
+drop cascades to table rule_rewrite_chain_20261218.t69
+drop cascades to table rule_rewrite_chain_20261218.t70
+drop cascades to table rule_rewrite_chain_20261218.t71
+drop cascades to table rule_rewrite_chain_20261218.t72
+drop cascades to table rule_rewrite_chain_20261218.t73
+drop cascades to table rule_rewrite_chain_20261218.t74
+drop cascades to table rule_rewrite_chain_20261218.t75
+drop cascades to table rule_rewrite_chain_20261218.t76
+drop cascades to table rule_rewrite_chain_20261218.t77
+drop cascades to table rule_rewrite_chain_20261218.t78
+drop cascades to table rule_rewrite_chain_20261218.t79
+drop cascades to table rule_rewrite_chain_20261218.t80
+drop cascades to table rule_rewrite_chain_20261218.t81
+drop cascades to table rule_rewrite_chain_20261218.t82
+drop cascades to table rule_rewrite_chain_20261218.t83
+drop cascades to table rule_rewrite_chain_20261218.t84
+drop cascades to table rule_rewrite_chain_20261218.t85
+drop cascades to table rule_rewrite_chain_20261218.t86
+drop cascades to table rule_rewrite_chain_20261218.t87
+drop cascades to table rule_rewrite_chain_20261218.t88
+drop cascades to table rule_rewrite_chain_20261218.t89
+drop cascades to table rule_rewrite_chain_20261218.t90
+drop cascades to table rule_rewrite_chain_20261218.t91
+drop cascades to table rule_rewrite_chain_20261218.t92
+drop cascades to table rule_rewrite_chain_20261218.t93
+drop cascades to table rule_rewrite_chain_20261218.t94
+drop cascades to table rule_rewrite_chain_20261218.t95
+drop cascades to table rule_rewrite_chain_20261218.t96
+drop cascades to table rule_rewrite_chain_20261218.t97
+drop cascades to table rule_rewrite_chain_20261218.t98
+drop cascades to table rule_rewrite_chain_20261218.t99
+drop cascades to table rule_rewrite_chain_20261218.t100
+and 1400 other objects (see server log for list)
+DROP SCHEMA

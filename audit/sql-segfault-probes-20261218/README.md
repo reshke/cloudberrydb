@@ -36,3 +36,18 @@ Running the same SQL through a normal postmaster returned the expected
 This is a test-harness false positive and is not counted. Reproduction and
 normal-postmaster output are in [`cdb-nullrec-15000.sql`](cdb-nullrec-15000.sql)
 and [`cdb-nullrec-normal-15000.out`](cdb-nullrec-normal-15000.out).
+
+## Nested `DO INSTEAD` rule rewrite chain
+
+Reviewed the unguarded recursive `RewriteQuery()` path by creating a chain of
+1,500 tables whose `ON INSERT DO INSTEAD` rules each inserted into the next
+table. In a normal postmaster, the insert reached the last table, the count
+was one, and the same session returned `42`. A 6,000-table chain caused the
+backend to be terminated by signal 9 during the insert; the postmaster
+recovered. The termination cause was not established, and no signal 11 or
+backtrace was recorded, so this is an inconclusive resource-limit probe and
+not a SIGSEGV finding. SQL and client output are in
+[`rule-rewrite-chain/probe-1500.sql`](rule-rewrite-chain/probe-1500.sql),
+[`rule-rewrite-chain/probe-1500.out`](rule-rewrite-chain/probe-1500.out),
+[`rule-rewrite-chain/probe-6000.sql`](rule-rewrite-chain/probe-6000.sql), and
+[`rule-rewrite-chain/probe-6000.out`](rule-rewrite-chain/probe-6000.out).
