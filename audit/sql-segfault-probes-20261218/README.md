@@ -51,3 +51,36 @@ not a SIGSEGV finding. SQL and client output are in
 [`rule-rewrite-chain/probe-1500.out`](rule-rewrite-chain/probe-1500.out),
 [`rule-rewrite-chain/probe-6000.sql`](rule-rewrite-chain/probe-6000.sql), and
 [`rule-rewrite-chain/probe-6000.out`](rule-rewrite-chain/probe-6000.out).
+
+## Stable core built-in call sweep
+
+A generated SQL block invoked 430 supported stable scalar functions in
+`pg_catalog` implemented in C or the internal language, with small non-NULL
+inputs cast to each declared argument type. Calls that rejected the sample
+input raised catchable SQL errors; 134 additional candidates were skipped
+because the argument types were outside the sweep's literal map. The block
+completed, reported 166 caught errors, and the same session returned `42`.
+No backend or postmaster termination was observed. This is a negative probe,
+not a finding. The exact calls and output are in
+[`stable-core-call-sweep.sql`](stable-core-call-sweep.sql) and
+[`stable-core-call-sweep.out`](stable-core-call-sweep.out).
+
+## POSIX timezone text parsing
+
+Ran 8,192 deterministic malformed and boundary-generated timezone strings
+through `timestamptz AT TIME ZONE`, catching ordinary parse errors per input.
+The block completed and the same session returned `42`; no backend loss or
+SIGSEGV occurred. This is a negative probe, not a finding. See
+[`timezone-posix-fuzz.sql`](timezone-posix-fuzz.sql) and
+[`timezone-posix-fuzz.out`](timezone-posix-fuzz.out).
+
+## `WHERE CURRENT OF` through a deep cursor plan
+
+Created a 1,200-view `LIMIT` chain over one heap table, fetched from a cursor
+on the top view, then updated the base table with `WHERE CURRENT OF`. The
+executor returned the ordinary error that the cursor is not a simply
+updatable scan; the aborted transaction rolled back, `SELECT 42` succeeded,
+and the schema was dropped. No backend termination occurred. This does not
+confirm a crash in `search_plan_tree()` and is not a finding. The SQL and
+client output are in [`current-of-depth-1200.sql`](current-of-depth-1200.sql)
+and [`current-of-depth-1200.out`](current-of-depth-1200.out).

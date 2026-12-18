@@ -1,0 +1,3 @@
+psql:/tmp/cb-sql-lab/stable-core-call-sweep.sql:110: WARNING:  relation of oid "1" is not dynamic table
+psql:/tmp/cb-sql-lab/stable-core-call-sweep.sql:110: NOTICE:  stable calls attempted=430, caught errors=166, skipped unsupported=134
+42

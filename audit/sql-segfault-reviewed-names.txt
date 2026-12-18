@@ -753,3 +753,6 @@ server-core-cdbsreh-gp_read_error_log-serialized-tuple-header-server-generated-n
 server-core-toast-dropped-composite-coordinator-alternatives-BEFORE-UPDATE-composite-function-and-INSERT-SELECT-complete-without-segfault
 server-core-Memoize-lateral-cache-eviction-rescan-work_mem-64kB-10100-rows-9990-hits-110-misses-68-evictions-no-crash-utility-mode
 server-core-int2vector-oidvector-binary-recv-valid-truncations-bitflips-deterministic-random-as-pg_read_all_data-output-functions-followup42-coordinator-start-time-unchanged-segments-0-1-no-SIGSEGV
+server-core-execCurrent-search_plan_tree-1200-nested-LIMIT-view-chain-WHERE-CURRENT-OF-ordinary-not-simply-updatable-error-followup42-cleanup-no-SIGSEGV
+server-core-timezone-POSIX-AT-TIME-ZONE-8192-deterministic-malformed-inputs-followup42-no-SIGSEGV
+server-core-pg_catalog-stable-C-internal-scalar-call-sweep-430-attempted-166-catchable-errors-134-unsupported-followup42-no-SIGSEGV

@@ -1,0 +1,16 @@
+SET client_min_messages = warning;
+DROP SCHEMA IF EXISTS currentprobe CASCADE;
+CREATE SCHEMA currentprobe;
+CREATE TABLE currentprobe.t(id int, v int);
+INSERT INTO currentprobe.t VALUES (1, 0);
+CREATE VIEW currentprobe.v0 AS SELECT * FROM currentprobe.t;
+DO $$DECLARE i int; BEGIN FOR i IN 1..1200 LOOP EXECUTE format('CREATE VIEW currentprobe.v%s AS SELECT * FROM currentprobe.v%s LIMIT 1', i, i - 1); END LOOP; END$$;
+BEGIN;
+DECLARE c NO SCROLL CURSOR FOR SELECT * FROM currentprobe.v1200;
+FETCH NEXT FROM c;
+UPDATE currentprobe.t SET v = v + 1 WHERE CURRENT OF c;
+CLOSE c;
+COMMIT;
+SELECT 42;
+SELECT * FROM currentprobe.t;
+DROP SCHEMA currentprobe CASCADE;

@@ -1,0 +1,5 @@
+1|0
+psql:/tmp/cb-sql-lab/current-of-depth-1200.sql:11: ERROR:  cursor "c" is not a simply updatable scan of table "t"
+psql:/tmp/cb-sql-lab/current-of-depth-1200.sql:12: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+42
+1|0
