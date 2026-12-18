@@ -1,0 +1,60 @@
+DROP PUBLICATION
+DROP SCHEMA
+ pg_drop_replication_slot 
+--------------------------
+(0 rows)
+
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE PUBLICATION
+        slot_name        |    lsn    
+-------------------------+-----------
+ probe_pgoutput_20261218 | 0/5373F38
+(1 row)
+
+INSERT 0 100
+ inserted_messages 
+-------------------
+               110
+(1 row)
+
+ALTER TABLE
+UPDATE 50
+ update_messages 
+-----------------
+              60
+(1 row)
+
+ALTER TABLE
+ALTER TABLE
+INSERT 0 1
+ post_ddl_messages 
+-------------------
+                 5
+(1 row)
+
+ ?column? 
+----------
+       42
+(1 row)
+
+DROP PUBLICATION
+DROP SCHEMA
+ pg_drop_replication_slot 
+--------------------------
+ 
+(1 row)
+
