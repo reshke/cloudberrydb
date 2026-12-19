@@ -1,0 +1,26 @@
+The rejected utility-mode probe was:
+
+```sql
+SELECT * FROM pg_catalog.get_ao_distribution(1259::regclass) LIMIT 4;
+```
+
+Server result:
+
+```text
+FATAL: Unexpected internal error (assert.c:46)
+DETAIL: ("Gp_role == GP_ROLE_DISPATCH", File: "aosegfiles.c", Line: 1356)
+server process was terminated by signal 6: Aborted
+```
+
+Top frames from the assert-build stack trace:
+
+```text
+#0 errstart
+#1 ExceptionalCondition
+#2 get_ao_distribution
+#3 ExecMakeTableFunctionResult
+#4 executor
+```
+
+This is SIGABRT in the standalone utility-role test server. The function asserts
+that it runs as a dispatcher; this does not establish a normal MPP SQL SIGSEGV.

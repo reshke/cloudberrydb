@@ -12,6 +12,8 @@ The block completed, `SELECT 42` succeeded, and no SIGSEGV occurred.
 utility-only test server hits its explicit `Gp_role == GP_ROLE_DISPATCH`
 assertion and aborts with SIGABRT. That is a harness-mode assertion, not a
 normal distributed SQL SIGSEGV candidate. The call is not counted.
+The exact SQL, abort report, and top stack frames are recorded in
+[`get-ao-distribution-utility-mode-abort.txt`](get-ao-distribution-utility-mode-abort.txt).
 
 Reproduction SQL and output are in [`probe.sql`](probe.sql) and
 [`probe.out`](probe.out).
