@@ -27,6 +27,7 @@
 #include "utils/datum.h"
 #include "utils/expandedrecord.h"
 #include "utils/memutils.h"
+#include "utils/rowtypes.h"
 #include "utils/typcache.h"
 
 
@@ -454,6 +455,13 @@ expanded_record_set_tuple(ExpandedRecordHeader *erh,
 	Assert(!(erh->flags & ER_FLAG_IS_DUMMY));
 
 	/*
+	 * A composite Datum can outlive the tuple descriptor it was formed with.
+	 * Validate it before domain checks or toast flattening read its attributes.
+	 */
+	if (tuple)
+		record_validate_tuple(tuple, erh->er_tupdesc);
+
+	/*
 	 * Before performing the assignment, see if result will satisfy domain.
 	 */
 	if (erh->flags & ER_FLAG_IS_DOMAIN)
@@ -879,6 +887,7 @@ deconstruct_expanded_record(ExpandedRecordHeader *erh)
 	if (erh->flags & ER_FLAG_FVALUE_VALID)
 	{
 		/* Deconstruct tuple */
+		record_validate_tuple(erh->fvalue, tupdesc);
 		heap_deform_tuple(erh->fvalue, tupdesc, dvalues, dnulls);
 	}
 	else

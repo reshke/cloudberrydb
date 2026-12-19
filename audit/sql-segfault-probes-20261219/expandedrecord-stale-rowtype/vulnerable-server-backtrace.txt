@@ -1,0 +1,19 @@
+PANIC: Unexpected internal error: Segment process received signal SIGSEGV
+1    0x563f0ddda0b0 postgres gp_backtrace + 0x50
+2    0x563f0ddda385 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7f93dd575330 libc.so.6 <symbol not found> + 0xdd575330
+4    0x563f0d6d33d4 postgres detoast_attr + 0x114
+5    0x563f0dd8aac6 postgres text_to_cstring + 0x16
+6    0x563f0dddd544 postgres FunctionCall1Coll + 0x54
+7    0x563f0ddde513 postgres OidOutputFunctionCall + 0x33
+8    0x7f93cebc6e9c ??:0
+9    0x7f93cebcaceb ??:0
+10   0x7f93cebccf40 ??:0
+11   0x7f93cebcd06b ??:0
+12   0x7f93cebcd4c ??:0
+13   0x7f93cebd83db ??:0
+14   0x563f0d8e7bc7 postgres ExecuteCallStmt + 0x257
+
+Server log:
+server process (PID 2719816) was terminated by signal 11: Segmentation fault
+Failed process was running: CALL expandedrecord_probe('c');

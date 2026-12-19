@@ -1,0 +1,19 @@
+SET
+CREATE TYPE
+CREATE TABLE
+INSERT 0 2
+CREATE PROCEDURE
+BEGIN
+DECLARE CURSOR
+COMMIT
+DROP TABLE
+ALTER TYPE
+ALTER TYPE
+ALTER TYPE
+MOVE 1
+ERROR:  malformed record datum
+CONTEXT:  PL/pgSQL function expandedrecord_probe(refcursor) line 7 at assignment
+ ?column?
+----------
+       42
+(1 row)
