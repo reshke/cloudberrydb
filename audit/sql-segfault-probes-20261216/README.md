@@ -1284,6 +1284,13 @@ At 20,000 arms with `max_stack_depth = 6MB`, the query also returned zero rows
 and `42`, without a crash: [`setop-pushdown-depth-20000.sql`](setop-pushdown-depth-20000.sql)
 and [`setop-pushdown-depth-20000.out`](setop-pushdown-depth-20000.out).
 
+Also reviewed `coerceSetOpTypes()` in `src/backend/parser/analyze.c`, which
+recurses through the transformed set-operation tree without its own stack-depth
+check. Executed `count(*)` over 2,000-, 5,000-, and 10,000-arm `UNION ALL`
+queries; each returned the correct count, and the same utility backend then
+returned `42`. The preceding `transformSetOperationTree_internal()` pass has
+its own stack-depth check. No SIGSEGV was observed; this is not a finding.
+
 ## Deserializing a deep stored view expression
 
 Created a temporary view whose target expression is a 20,000-deep left-
