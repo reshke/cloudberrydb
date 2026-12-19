@@ -1,0 +1,6 @@
+SET
+ERROR:  time zone format value too long
+RESET
+
+Post-fix health query:
+42

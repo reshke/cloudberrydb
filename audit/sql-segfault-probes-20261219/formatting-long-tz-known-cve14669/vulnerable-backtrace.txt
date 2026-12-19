@@ -1,0 +1,31 @@
+PANIC: Unexpected internal error: Segment process received signal SIGSEGV
+1    0x562c17358110 postgres gp_backtrace + 0x50
+2    0x562c173583e5 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+3    0x7ff06d323330 libc.so.6 <symbol not found>
+4    0x7ff06d477af0 libc.so.6 <symbol not found>
+5    0x562c17220edf postgres <symbol not found>
+6    0x562c172224c5 postgres timestamptz_to_char + 0x175
+7    0x562c16ee5601 postgres <symbol not found>
+8    0x562c16f33593 postgres <symbol not found>
+9    0x562c16ef4542 postgres <symbol not found>
+10   0x562c16ee94fa postgres <symbol not found>
+11   0x562c16ee9e64 postgres standard_ExecutorRun + 0x254
+12   0x562c16eea5f5 postgres ExecutorRun + 0xf5
+13   0x562c171b2d0a postgres <symbol not found>
+14   0x562c171b4f2a postgres PortalRun + 0x29a
+15   0x562c171ad490 postgres exec_simple_query + 0x730
+16   0x562c171b2352 postgres PostgresMain + 0x2402
+17   0x562c170e834b postgres <symbol not found>
+18   0x562c170e93cf postgres PostmasterMain + 0xfbf
+19   0x562c16c34358 postgres main + 0x5d8
+20   0x7ff06d3081ca libc.so.6 <symbol not found>
+21   0x7ff06d30828b libc.so.6 __libc_start_main + 0x8b
+22   0x562c16c39735 postgres _start + 0x25
+
+Failed process was running:
+SELECT length(to_char(now(), repeat('TZ', 1000)));
+
+addr2line against the still-loaded deleted test executable resolved frame 5 to
+strcpy in DCH_to_char (formatting.c:2645, inlined through
+datetime_to_char_body), and frame 6 to timestamptz_to_char
+(formatting.c:4127).
