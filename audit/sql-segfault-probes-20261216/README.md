@@ -2112,3 +2112,13 @@ was passed through numeric text output, addition, subtraction, multiplication,
 463 cases completed all those operations; other inputs raised catchable SQL
 errors. The same utility backend returned `42`; no SIGSEGV or PANIC occurred.
 This is a negative probe, not a finding.
+
+## Nested join-OR extraction
+
+Reviewed the recursive call to `extract_or_clause()` in
+`src/backend/optimizer/util/orclauses.c`. A generated join condition of the
+form `((a.k = b.k AND previous_or) OR (a.k = b.k AND a.k = n))` reached
+planning with 2,000 nested OR/AND levels and produced a plan; the backend then
+returned `42`. At 3,000 levels, the parser returned its ordinary
+`memory exhausted` error before planning. No SIGSEGV or PANIC was observed. This
+candidate is not counted as a finding.
