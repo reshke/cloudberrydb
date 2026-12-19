@@ -801,3 +801,4 @@ server-core-volatile-SRF-catalog-probe-22-read-only-calls-4-catchable-errors-fol
 server-core-cbdb_relation_size-NULL-args-candidate-rejected-proisstrict-BKI_DEFAULT_t-ordinary-role-execute-returns-zero-rows-followup42-no-SIGSEGV
 server-core-one-segment-MPP-mix-500-ordinary-role-optimizer-on-off-full-join-lateral-grouping-sets-windows-CTE-setops-jsonb-final42-no-SIGSEGV; LATERAL-path-active_recv_id-deadlock-hazard-LOG-but-query-returned
 server-core-trigger-tgnargs-int16-overflow-32768-args-created-by-table-owner-plpgsql-TG_ARGV-empty-array-trigger-fires-insert-count1-followup42-no-SIGSEGV-not-counted
+server-core-relchecks-int16-overflow-32768-owner-created-CHECKs-relchecks-minus32768-table-opens-insert-violating-row-count1-followup42-no-SIGSEGV-not-counted
