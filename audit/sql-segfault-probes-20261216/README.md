@@ -2046,18 +2046,25 @@ after its own context reset; prior output remains valid until the parent
 consumes it. Representative-tuple ownership transfers once to the scan slot.
 No concrete SQL-reachable stale pointer or out-of-bounds path was identified.
 
-## Built-in geometric binary receive fuzzing
+## Geometry binary receive count-boundary extension
 
-Reviewed and exercised the built-in binary receivers for `point`, `box`,
-`line`, `lseg`, `path`, `polygon`, and `circle`. The harness sends each type's
-valid binary representation, every truncated prefix, every one-bit mutation,
-256 deterministic short random payloads, and (for `path`/`polygon`) counts
-including negative, zero, small valid, and near-`INT_MAX` values. Each accepted
-value is sent through its text output function and `pg_column_size`; invalid
-binary inputs return catchable errors. The assert-enabled utility backend
-remained connected, the postmaster start time did not change, and a final
-`SELECT 42` succeeded. No SQL-reachable SIGSEGV or PANIC was observed. This is
-a negative probe, not a finding. Harness and results:
+The built-in geometry binary receivers were already covered by
+[`geo-binary-recv-probe.c`](geo-binary-recv-probe.c), including ordinary
+malformed `path` and `polygon` point counts through one million. Extended that
+coverage with counts near signed 32-bit and allocation-size boundaries, and
+random payloads with bounded flexible-array counts. Also reran valid binary
+representations, every truncated prefix, every one-bit mutation, and 256
+deterministic short random payloads for `point`, `box`, `line`, `lseg`, `path`,
+`polygon`, and `circle`. Each accepted value is sent through its text output
+function and `pg_column_size`; invalid binary inputs return catchable errors.
+The assert-enabled utility backend remained connected, the same postmaster
+remained live, and a final `SELECT 42` succeeded. No SQL-reachable SIGSEGV or
+PANIC was observed. This is an extended negative probe, not a finding. Harness
+and results:
 [`geometry-binary-recv-fuzz.c`](../sql-segfault-probes-20261219/geometry-binary-recv-fuzz.c)
 and
 [`geometry-binary-recv-fuzz.out`](../sql-segfault-probes-20261219/geometry-binary-recv-fuzz.out).
+
+Run with `cc -O2 -Wall -Wextra -Werror -I/usr/include/postgresql
+geometry-binary-recv-fuzz.c -lpq -o geometry-binary-recv-fuzz` and
+`./geometry-binary-recv-fuzz 'host=/tmp port=56791 dbname=postgres user=reshke'`.

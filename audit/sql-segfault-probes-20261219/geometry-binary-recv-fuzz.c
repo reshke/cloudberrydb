@@ -85,11 +85,12 @@ get_type_oid(PGconn *conn, TypeProbe *probe)
 	snprintf(sql, sizeof(sql), "SELECT 'pg_catalog.%s'::regtype::oid",
 			 probe->name);
 	res = PQexec(conn, sql);
-	if (PQresultStatus(res) != PGRES_TUPLES_OK)
+	if (res == NULL || PQresultStatus(res) != PGRES_TUPLES_OK)
 	{
 		fprintf(stderr, "%s: type lookup failed: %s\n", probe->name,
-				PQresultErrorMessage(res));
-		PQclear(res);
+				res ? PQresultErrorMessage(res) : PQerrorMessage(conn));
+		if (res)
+			PQclear(res);
 		return 0;
 	}
 	probe->oid = (Oid) strtoul(PQgetvalue(res, 0, 0), NULL, 10);
@@ -107,11 +108,12 @@ get_seed(PGconn *conn, TypeProbe *probe, Payload *seed)
 								 lengths, formats, 1);
 	int len;
 
-	if (PQresultStatus(res) != PGRES_TUPLES_OK)
+	if (res == NULL || PQresultStatus(res) != PGRES_TUPLES_OK)
 	{
 		fprintf(stderr, "%s: seed input failed: %s\n", probe->name,
-				PQresultErrorMessage(res));
-		PQclear(res);
+				res ? PQresultErrorMessage(res) : PQerrorMessage(conn));
+		if (res)
+			PQclear(res);
 		return 0;
 	}
 	len = PQgetlength(res, 0, 0);
@@ -216,6 +218,16 @@ main(int argc, char **argv)
 
 			while (random.len < len)
 				random.data[random.len++] = (unsigned char) next_random();
+			/* Keep flexible-array allocations bounded in random cases. */
+			if (random.len >= (strcmp(probes[i].name, "path") == 0 ? 5 : 4) &&
+				(strcmp(probes[i].name, "path") == 0 ||
+				 strcmp(probes[i].name, "polygon") == 0))
+			{
+				int offset = strcmp(probes[i].name, "path") == 0 ? 1 : 0;
+				uint32_t bounded_npts = htonl(next_random() % 65);
+
+				memcpy(random.data + offset, &bounded_npts, sizeof(bounded_npts));
+			}
 			ok = send_payload(conn, &probes[i], &random);
 		}
 	}
