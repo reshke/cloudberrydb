@@ -1896,6 +1896,17 @@ batches, but `skewEnabled` was already false at both rescan entries; the
 suspected `ExecHashTableReset()` path was not reached. No SIGSEGV occurred, so
 this remains an unconfirmed candidate and is not counted.
 
+A parameterized follow-up confined the correlated value to the probe-side scan
+and used a fixed, skewed hash-build table. The plan had a four-batch
+`Hash Left Join`, but `Hash` and its build scan both ran five times, so the
+executor rebuilt the hash table on each lateral iteration instead of reaching
+the suspected reuse/reset path. The query returned all five rows and then
+`SELECT 42`; no SIGSEGV occurred. This still does not confirm the candidate.
+Exact SQL and output are in
+[`hashjoin-skew-rescan.sql`](../sql-segfault-probes-20261219/hashjoin-skew-rescan.sql)
+and
+[`hashjoin-skew-rescan.out`](../sql-segfault-probes-20261219/hashjoin-skew-rescan.out).
+
 ## NestedLoop and MergeJoin tuple-lifetime review
 
 Reviewed rescan parameters, child-slot lifetimes, join projection, and

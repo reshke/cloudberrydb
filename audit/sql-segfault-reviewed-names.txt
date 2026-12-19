@@ -779,3 +779,4 @@ server-core-record-out-held-composite-after-ALTER-TABLE-ADD-COLUMN-record_deform
 server-core-HashJoin-skew-multibatch-lateral-rescan-200000-rows-four-batches-but-hash-rebuilt-three-loops-does-not-hit-table-reuse-path-no-crash
 server-core-recursive-CTE-SEARCH-DEPTH-FIRST-CYCLE-single-chain-depth-6000-actual-cycle-stops-at-6001-utility-mode-final42-no-crash
 server-core-geo_ops-binary-receive-path-polygon-count-boundary-extension-near-INT_MAX-bounded-random-payloads-followup42-no-SIGSEGV-existing-geometry-probe-extended
+server-core-HashJoin-skew-multibatch-parameterized-probe-side-rescan-fixed-build-table-Hash-and-child-loops5-rebuilt-not-reuse-followup42-no-SIGSEGV

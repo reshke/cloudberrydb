@@ -1,0 +1,90 @@
+SET work_mem = '512kB';
+SET
+SET hash_mem_multiplier = 1;
+SET
+SET enable_hashjoin = on;
+SET
+SET enable_nestloop = off;
+SET
+SET enable_mergejoin = off;
+SET
+SET enable_memoize = off;
+SET
+SET statement_timeout = '120s';
+SET
+BEGIN;
+BEGIN
+CREATE TEMP TABLE hj_probe_outer AS
+SELECT g::int AS k,
+       (SELECT string_agg(md5((g * 37 + i)::text), '' ORDER BY i)
+          FROM generate_series(1, 16) i) AS payload
+FROM generate_series(1, 100000) g;
+SELECT 100000
+CREATE TEMP TABLE hj_probe_build AS
+SELECT CASE WHEN g <= 100 THEN 1 ELSE g END::int AS k,
+       md5(g::text)||md5((g+7)::text)||md5((g+11)::text)||md5((g+17)::text) AS payload
+FROM generate_series(1, 10000) g;
+SELECT 10000
+ALTER TABLE hj_probe_build ALTER COLUMN k SET STATISTICS 1000;
+ALTER TABLE
+ANALYZE hj_probe_outer;
+ANALYZE
+ANALYZE hj_probe_build;
+ANALYZE
+EXPLAIN (ANALYZE, VERBOSE, COSTS OFF, TIMING OFF)
+SELECT count(length(s.payload))
+FROM generate_series(1, 5) o(i)
+CROSS JOIN LATERAL (
+    SELECT b.payload
+    FROM (SELECT a.k, a.payload FROM hj_probe_outer a WHERE a.k >= o.i) a
+    LEFT JOIN hj_probe_build b
+      ON a.k = b.k AND length(a.payload) > 0
+    LIMIT 1
+) s;
+                                                           QUERY PLAN                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual rows=1 loops=1)
+   Output: count(length(b.payload))
+   ->  Nested Loop (actual rows=5 loops=1)
+         Output: b.payload
+         ->  Function Scan on pg_catalog.generate_series o (actual rows=5 loops=1)
+               Output: o.i
+               Function Call: generate_series(1, 5)
+               work_mem: 17kB  Segments: 1  Max: 17kB (segment -1)
+         ->  Materialize (actual rows=1 loops=5)
+               Output: b.payload
+               ->  Limit (actual rows=1 loops=5)
+                     Output: b.payload
+                     ->  Hash Left Join (actual rows=1 loops=5)
+                           Output: b.payload
+                           Hash Cond: (a.k = b.k)
+                           Join Filter: (length(a.payload) > 0)
+                           work_mem: 413kB  Segments: 1  Max: 413kB (segment -1)  Workfile: (1 spilling)
+                           Work_mem wanted: 1501K bytes to lessen workfile I/O.
+                           Extra Text: Initial batch 0:
+   Wrote 1088K bytes to inner workfile.
+ Hash chain length 2.6 avg, 8 max, using 946 of 1024 buckets.  Skipped 3 empty batches.
+                           ->  Seq Scan on pg_temp.hj_probe_outer a (actual rows=4 loops=5)
+                                 Output: a.k, a.payload
+                                 Filter: (a.k >= o.i)
+                                 Rows Removed by Filter: 2
+                           ->  Hash (actual rows=10000 loops=5)
+                                 Output: b.payload, b.k
+                                 Buckets: 1024  Batches: 4  Memory Usage: 413kB
+                                 ->  Seq Scan on pg_temp.hj_probe_build b (actual rows=10000 loops=5)
+                                       Output: b.payload, b.k
+ Settings: work_mem = '512kB', enable_hashjoin = 'on', enable_nestloop = 'off', enable_mergejoin = 'off', enable_memoize = 'off'
+ Planning Time: 0.549 ms
+ * (slice0)    Executor memory: 650K bytes.  Work_mem: 413K bytes max, 1501K bytes wanted.
+ Optimizer: Postgres query optimizer
+ Execution Time: 10.104 ms
+(35 rows)
+
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+
+ROLLBACK;
+ROLLBACK
