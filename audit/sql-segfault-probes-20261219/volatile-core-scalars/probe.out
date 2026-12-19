@@ -1,0 +1,66 @@
+DROP ROLE
+CREATE ROLE
+SET
+SET
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.clock_timestamp()
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.current_query()
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.gen_random_uuid()
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.gp_distributed_xid()
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.gp_execution_dbid()
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.gp_execution_segment()
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.gp_foreign_server_id(0::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.get_ao_compression_ratio('pg_catalog.pg_class'::regclass)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  CAUGHT 22023: 'pg_class' is not an append-only relation
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.gp_ao_segment_file_count('pg_catalog.pg_class'::regclass)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_notification_queue_usage()
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_clear_snapshot()
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_force_next_flush()
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_get_xact_blocks_fetched(0::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_get_xact_blocks_hit(0::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_get_xact_function_calls(0::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_get_xact_function_self_time(0::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_get_xact_function_total_time(0::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_get_xact_numscans(0::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_get_xact_tuples_deleted(0::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_get_xact_tuples_fetched(0::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_get_xact_tuples_hot_updated(0::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_get_xact_tuples_inserted(0::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_get_xact_tuples_newpage_updated(0::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_get_xact_tuples_returned(0::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_get_xact_tuples_updated(0::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_stat_have_stats('', 0::oid, 0::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  CAUGHT 42501: permission denied for function pg_stat_have_stats
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_tablespace_size(1663::oid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_tablespace_size('pg_default'::name)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_relation_size('pg_catalog.pg_class'::regclass, 'main')
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_table_size('pg_catalog.pg_class'::regclass)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_total_relation_size('pg_catalog.pg_class'::regclass)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_try_advisory_lock(2147483647, -2147483648)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_try_advisory_lock_shared('-9223372036854775808'::int8)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_try_advisory_xact_lock(9223372036854775807::int8)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_advisory_unlock_all()
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_safe_snapshot_blocking_pids(0)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_xact_commit_timestamp('0'::xid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  CAUGHT 22023: cannot retrieve commit timestamp for transaction 0
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_xact_commit_timestamp_origin('0'::xid)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  CAUGHT 22023: cannot retrieve commit timestamp for transaction 0
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.pg_xact_status('0'::xid8)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.random()
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.random_normal(0::float8, 1::float8)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.random_normal(0::float8, 0::float8)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.setseed(0::float8)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.timeofday()
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.txid_status('-9223372036854775808'::int8)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.txid_status(9223372036854775807::int8)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  CAUGHT 22023: transaction ID 9223372036854775807 is in the future
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.array_shuffle(ARRAY[NULL::int, 1, 2, 3])
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.array_sample(ARRAY[NULL::int, 1, 2, 3], 3)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  TRY SELECT pg_catalog.array_sample(ARRAY[1,2,3], 0)
+psql:audit/sql-segfault-probes-20261219/volatile-core-scalars/probe.sql:74: NOTICE:  completed 49 volatile scalar probes; 5 returned catchable errors
+DO
+RESET
+ ?column? 
+----------
+       42
+(1 row)
+

@@ -1,0 +1,39 @@
+DO
+SET
+CREATE TABLE
+INSERT 0 3
+SET
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.cbdb_relation_size(ARRAY[]::oid[])
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.cbdb_relation_size(ARRAY[1259,1249,0,999999]::oid[])
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.gp_current_snapshot() LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.gp_distributed_log LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.gp_distributed_xacts LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.gp_transaction_log LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.gp_pgdatabase LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  CAUGHT 21000: number of segment databases cannot be 0
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.gp_get_segment_configuration() LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  CAUGHT 0A000: Should not call this function when using internal fts module
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.gp_dist_wait_status() LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.pg_stat_get_io() LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.pg_stat_get_recovery_prefetch() LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.pg_lock_status() LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.pg_get_wal_resource_managers() LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.pg_prepared_xact() LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.pg_exttable LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  CAUGHT 42501: permission denied for view pg_exttable
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.pg_partition_tree('pg_catalog.pg_class'::regclass) LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.pg_partition_ancestors('pg_catalog.pg_class'::regclass) LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.pg_stat_bgwriter_func() LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.ts_stat('SELECT v FROM volatile_ts_probe') LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.ts_stat('SELECT v FROM volatile_ts_probe', 'AB') LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT * FROM pg_catalog.pg_get_multixact_members('0'::xid) LIMIT 4
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  CAUGHT 22023: invalid MultiXactId: 0
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  TRY SELECT 42
+psql:/tmp/volatile-srf-probe.sql:48: NOTICE:  completed 22 volatile set-returning probes; 4 returned catchable errors
+DO
+RESET
+ ?column? 
+----------
+       42
+(1 row)
+
