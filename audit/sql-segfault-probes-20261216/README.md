@@ -1100,6 +1100,14 @@ outputs: [`lock-view-chain-1000.sql`](lock-view-chain-1000.sql),
 [`lock-view-chain-4000.sql`](lock-view-chain-4000.sql),
 [`lock-view-chain-10000.sql`](lock-view-chain-10000.sql).
 
+## DML rewrite through nested updatable views
+
+Created a temporary base table and chains of 1,000 and 3,000 simple views,
+each defined as `SELECT * FROM previous_view`. `INSERT INTO` the top view
+completed at both depths; the base table contained the inserted row, and the
+same utility backend returned `42` afterward. No SIGSEGV or PANIC was
+observed. This DML rewrite path is not a crash finding.
+
 ## `pgoutput` with a partition pending concurrent detach
 
 Compared `src/backend/replication/pgoutput/pgoutput.c` with PostgreSQL commit
