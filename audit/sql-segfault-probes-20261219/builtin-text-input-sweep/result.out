@@ -1,0 +1,10 @@
+psql:audit/sql-segfault-probes-20261219/builtin-text-input-sweep/probe.sql:30: NOTICE:  text-search query doesn't contain lexemes: ""
+LINE 1: SELECT ''::pg_catalog.tsquery
+               ^
+QUERY:  SELECT ''::pg_catalog.tsquery
+DO
+ ?column? 
+----------
+       42
+(1 row)
+

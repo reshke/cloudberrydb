@@ -1,0 +1,87 @@
+2026-12-19 06:53:51.952632 MSK,,,p2120769,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","starting PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",,,,,,,0,,"postmaster.c",1458,
+2026-12-19 06:53:51.953379 MSK,,,p2120769,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","listening on Unix socket ""/tmp/.s.PGSQL.56780""",,,,,,,0,,"pqcomm.c",601,
+2026-12-19 06:53:51.955943 MSK,,,p2120773,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","database system was shut down at 2026-12-19 06:52:36 MSK",,,,,,,0,,"xlog.c",5362,
+2026-12-19 06:53:51.956470 MSK,,,p2120773,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","latest completed transaction id is 933 and next transaction id is 934",,,,,,,0,,"xlog.c",6060,
+2026-12-19 06:53:51.958959 MSK,,,p2120769,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,,0,,"postmaster.c",3670,
+2026-12-19 06:53:51.958974 MSK,,,p2120769,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","database system is ready to accept connections","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,0,,"postmaster.c",3672,
+2026-12-19 06:54:11.100551 MSK,"reshke","postgres",p2121316,th-1314227840,"[local]",,2026-12-19 06:54:11 MSK,0,,cmd5,seg-1,,,,sx1,"FATAL","XX000","Unexpected internal error (assert.c:46)","(""num_proj_atts > 0"", File: ""aocssegfiles.c"", Line: 527)",,,,,"SELECT count(*) FROM ao_zero;",0,,"assert.c",46,"Stack trace:
+1    0x55de8226b7a2 postgres errstart + 0x292
+2    0x55de81b08941 postgres ExceptionalCondition + 0x7f
+3    0x55de81c8e92e postgres GetAOCSSSegFilesTotalsWithProj + 0x18e
+4    0x55de81c8ea77 postgres GetAOCSSSegFilesTotals + 0x107
+5    0x55de81c79c45 postgres <symbol not found> + 0x81c79c45
+6    0x55de81fd8ef5 postgres get_relation_info + 0x4f5
+7    0x55de81fde2f7 postgres build_simple_rel + 0x387
+8    0x55de81f97177 postgres add_base_rels_to_query + 0x97
+9    0x55de81f9b91e postgres query_planner + 0xae
+10   0x55de81fa4648 postgres <symbol not found> + 0x81fa4648
+11   0x55de81fa7231 postgres subquery_planner + 0xce1
+12   0x55de81fa7700 postgres standard_planner + 0x220
+13   0x55de81fa8464 postgres planner + 0x1f4
+14   0x55de820c9bce postgres pg_plan_query + 0x4e
+15   0x55de820c9cb3 postgres pg_plan_queries + 0x43
+16   0x55de820ca77d postgres exec_simple_query + 0x9fd
+17   0x55de820cf372 postgres PostgresMain + 0x2402
+18   0x55de8200543b postgres <symbol not found> + 0x8200543b
+19   0x55de820064bf postgres PostmasterMain + 0xfbf
+20   0x55de81b51b68 postgres main + 0x5d8
+21   0x7fd5b47dd1ca libc.so.6 <symbol not found> + 0xb47dd1ca
+22   0x7fd5b47dd28b libc.so.6 __libc_start_main + 0x8b
+23   0x55de81b56f45 postgres _start + 0x25
+"
+2026-12-19 06:54:11.101382 MSK,,,p2120769,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","server process (PID 2121316) was terminated by signal 6: Aborted","Failed process was running: SELECT count(*) FROM ao_zero;",,,,,,0,,"postmaster.c",4278,
+2026-12-19 06:54:11.101393 MSK,,,p2120769,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","terminating any other active server processes",,,,,,,0,,"postmaster.c",4071,
+2026-12-19 06:54:11.102228 MSK,,,p2120769,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","all server processes terminated; reinitializing",,,,,,,0,,"postmaster.c",4551,
+2026-12-19 06:54:11.118390 MSK,,,p2121320,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","database system was interrupted; last known up at 2026-12-19 06:53:51 MSK",,,,,,,0,,"xlog.c",5396,
+2026-12-19 06:54:11.118439 MSK,,,p2121320,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","Synchronization of the wal directory starts.",,,,,,,0,,"fd.c",3677,
+2026-12-19 06:54:11.119250 MSK,,,p2121320,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","synchronization of the wal directory finishes.",,,,,,,0,,"fd.c",3679,
+2026-12-19 06:54:11.119367 MSK,,,p2121320,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","database system was not properly shut down; automatic recovery in progress",,,,,,,0,,"xlogrecovery.c",943,
+2026-12-19 06:54:11.120246 MSK,,,p2121320,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","redo starts at 0/48EA188",,,,,,,0,,"xlogrecovery.c",1760,
+2026-12-19 06:54:11.121266 MSK,,,p2121320,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","invalid record length at 0/49490D8: expected at least 24, got 0",,,,,,,0,,"xlogrecovery.c",3249,
+2026-12-19 06:54:11.121283 MSK,,,p2121320,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","redo done at 0/49490A8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s",,,,,,,0,,"xlogrecovery.c",1906,
+2026-12-19 06:54:11.122022 MSK,,,p2121320,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","latest completed transaction id is 935 and next transaction id is 936",,,,,,,0,,"xlog.c",6060,
+2026-12-19 06:54:11.122673 MSK,,,p2121321,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint starting: end-of-recovery immediate wait",,,,,,,0,,"xlog.c",6678,
+2026-12-19 06:54:11.127870 MSK,,,p2121321,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 38 buffers (0.9%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.002 s, total=0.006 s; sync files=33, longest=0.001 s, average=0.001 s; distance=379 kB, estimate=379 kB; lsn=0/49490D8, redo lsn=0/49490D8",,,,,,,0,,"xlog.c",6767,
+2026-12-19 06:54:11.129712 MSK,,,p2120769,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,,0,,"postmaster.c",3670,
+2026-12-19 06:54:11.129723 MSK,,,p2120769,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","database system is ready to accept connections","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,0,,"postmaster.c",3672,
+2026-12-19 06:55:11.191959 MSK,,,p2122821,th-1314227840,,,,0,con7,,seg-1,,,,sx1,"ERROR","21000","number of segment databases cannot be 0",,,,,,,0,,"cdbutil.c",554,
+2026-12-19 06:55:20.705654 MSK,"reshke","postgres",p2123074,th-1314227840,"[local]",,2026-12-19 06:55:20 MSK,940,,cmd1,seg-1,,,x940,sx1,"FATAL","XX000","Unexpected internal error (assert.c:46)","(""num_proj_atts > 0"", File: ""aocssegfiles.c"", Line: 527)",,,,,"CREATE INDEX ao_zero_const ON ao_zero ((1));",0,,"assert.c",46,"Stack trace:
+1    0x55de8226b7a2 postgres errstart + 0x292
+2    0x55de81b08941 postgres ExceptionalCondition + 0x7f
+3    0x55de81c8e92e postgres GetAOCSSSegFilesTotalsWithProj + 0x18e
+4    0x55de81c8ea77 postgres GetAOCSSSegFilesTotals + 0x107
+5    0x55de81c7b48f postgres <symbol not found> + 0x81c7b48f
+6    0x55de81bf6537 postgres btbuild + 0xea7
+7    0x55de81cada17 postgres index_build + 0x697
+8    0x55de81caed22 postgres index_create_internal + 0xf12
+9    0x55de81d83d30 postgres DefineIndex + 0xc10
+10   0x55de820d5347 postgres <symbol not found> + 0x820d5347
+11   0x55de820d35e8 postgres standard_ProcessUtility + 0x1f8
+12   0x55de820d4325 postgres ProcessUtility + 0x185
+13   0x55de820d1413 postgres <symbol not found> + 0x820d1413
+14   0x55de820d1686 postgres <symbol not found> + 0x820d1686
+15   0x55de820d1e53 postgres PortalRun + 0x1a3
+16   0x55de820ca4b0 postgres exec_simple_query + 0x730
+17   0x55de820cf372 postgres PostgresMain + 0x2402
+18   0x55de8200543b postgres <symbol not found> + 0x8200543b
+19   0x55de820064bf postgres PostmasterMain + 0xfbf
+20   0x55de81b51b68 postgres main + 0x5d8
+21   0x7fd5b47dd1ca libc.so.6 <symbol not found> + 0xb47dd1ca
+22   0x7fd5b47dd28b libc.so.6 __libc_start_main + 0x8b
+23   0x55de81b56f45 postgres _start + 0x25
+"
+2026-12-19 06:55:20.706569 MSK,,,p2120769,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","server process (PID 2123074) was terminated by signal 6: Aborted","Failed process was running: CREATE INDEX ao_zero_const ON ao_zero ((1));",,,,,,0,,"postmaster.c",4278,
+2026-12-19 06:55:20.706593 MSK,,,p2120769,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","terminating any other active server processes",,,,,,,0,,"postmaster.c",4071,
+2026-12-19 06:55:20.708164 MSK,,,p2120769,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","all server processes terminated; reinitializing",,,,,,,0,,"postmaster.c",4551,
+2026-12-19 06:55:20.724221 MSK,,,p2123078,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","database system was interrupted; last known up at 2026-12-19 06:54:11 MSK",,,,,,,0,,"xlog.c",5396,
+2026-12-19 06:55:20.724241 MSK,,,p2123078,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","Synchronization of the wal directory starts.",,,,,,,0,,"fd.c",3677,
+2026-12-19 06:55:20.724686 MSK,,,p2123078,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","synchronization of the wal directory finishes.",,,,,,,0,,"fd.c",3679,
+2026-12-19 06:55:20.724798 MSK,,,p2123078,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","database system was not properly shut down; automatic recovery in progress",,,,,,,0,,"xlogrecovery.c",943,
+2026-12-19 06:55:20.725714 MSK,,,p2123078,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","redo starts at 0/4949160",,,,,,,0,,"xlogrecovery.c",1760,
+2026-12-19 06:55:20.726950 MSK,,,p2123078,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","invalid magic number 0000 in WAL segment 000000010000000000000001, LSN 0/49A8000, offset 10125312",,,,,,,0,,"xlogrecovery.c",3249,
+2026-12-19 06:55:20.726957 MSK,,,p2123078,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","redo done at 0/49A7FC0 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s",,,,,,,0,,"xlogrecovery.c",1906,
+2026-12-19 06:55:20.727744 MSK,,,p2123078,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","latest completed transaction id is 939 and next transaction id is 940",,,,,,,0,,"xlog.c",6060,
+2026-12-19 06:55:20.728615 MSK,,,p2123079,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint starting: end-of-recovery immediate wait",,,,,,,0,,"xlog.c",6678,
+2026-12-19 06:55:20.733677 MSK,,,p2123079,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 44 buffers (1.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.002 s, total=0.006 s; sync files=36, longest=0.001 s, average=0.001 s; distance=379 kB, estimate=379 kB; lsn=0/49A8048, redo lsn=0/49A8048",,,,,,,0,,"xlog.c",6767,
+2026-12-19 06:55:20.735689 MSK,,,p2120769,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,,0,,"postmaster.c",3670,
+2026-12-19 06:55:20.735703 MSK,,,p2120769,th-1314227840,,,,0,,,seg-1,,,,,"LOG","00000","database system is ready to accept connections","PostgreSQL 16.9 (Apache Cloudberry 3.0.0-devel+dev.9243.g3a1ba4e1fd1 build dev) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit compiled on Dec 12 2026 19:26:06 (with assert checking)",,,,,,0,,"postmaster.c",3672,

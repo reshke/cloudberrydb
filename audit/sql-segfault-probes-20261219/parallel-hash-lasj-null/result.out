@@ -1,0 +1,83 @@
+\pset pager off
+Pager usage is off.
+DROP TABLE IF EXISTS lasj_probe_a;
+DROP TABLE
+DROP TABLE IF EXISTS lasj_probe_b;
+DROP TABLE
+SET optimizer = off;
+SET
+SET max_parallel_workers_per_gather = 2;
+SET
+SET max_parallel_workers = 4;
+SET
+SET min_parallel_table_scan_size = 0;
+SET
+SET parallel_setup_cost = 0;
+SET
+SET parallel_tuple_cost = 0;
+SET
+SET enable_parallel = on;
+SET
+SET debug_parallel_query = on;
+SET
+SET work_mem = '64kB';
+SET
+SET enable_hashjoin = on;
+SET
+SET enable_nestloop = off;
+SET
+SET enable_mergejoin = off;
+SET
+CREATE TABLE lasj_probe_a (k int, id int) DISTRIBUTED BY (k);
+CREATE TABLE
+CREATE TABLE lasj_probe_b (k int) DISTRIBUTED BY (k);
+CREATE TABLE
+INSERT INTO lasj_probe_a SELECT g, g FROM generate_series(1, 100000) AS g;
+INSERT 0 100000
+INSERT INTO lasj_probe_b
+SELECT CASE WHEN g = 1 THEN NULL::int ELSE g END
+FROM generate_series(1, 100000) AS g;
+INSERT 0 100000
+ANALYZE lasj_probe_a;
+ANALYZE
+ANALYZE lasj_probe_b;
+ANALYZE
+EXPLAIN (ANALYZE, VERBOSE, COSTS OFF)
+SELECT count(*)
+FROM lasj_probe_a AS a
+WHERE a.k NOT IN (SELECT b.k FROM lasj_probe_b AS b);
+                                                                                                                 QUERY PLAN                                                                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate (actual time=4.658..4.660 rows=1 loops=1)
+   Output: count(*)
+   ->  Gather Motion 4:1  (slice1; segments: 4) (actual time=4.407..4.650 rows=4 loops=1)
+         Output: (PARTIAL count(*))
+         ->  Partial Aggregate (actual time=3.052..3.054 rows=1 loops=1)
+               Output: PARTIAL count(*)
+               ->  Parallel Hash Left Anti Semi (Not-In) Join (actual time=3.050..3.052 rows=0 loops=1)
+                     Hash Cond: (a.k = b.k)
+                     ->  Parallel Seq Scan on public.lasj_probe_a a (never executed)
+                           Output: a.k, a.id
+                     ->  Parallel Hash (actual time=0.428..0.429 rows=2068 loops=1)
+                           Output: b.k
+                           Buckets: 524288  Batches: 1  Memory Usage: 4224kB
+                           ->  Broadcast Workers Motion 4:4  (slice2; segments: 4) (actual time=0.021..0.179 rows=2068 loops=1)
+                                 Output: b.k
+                                 ->  Parallel Seq Scan on public.lasj_probe_b b (actual time=0.037..0.415 rows=7201 loops=1)
+                                       Output: b.k
+ Settings: optimizer = 'off', min_parallel_table_scan_size = '0', parallel_setup_cost = '0', parallel_tuple_cost = '0', enable_parallel = 'on', work_mem = '64kB', enable_hashjoin = 'on', enable_nestloop = 'off', enable_mergejoin = 'off'
+ Planning Time: 0.336 ms
+   (slice0)    Executor memory: 121K bytes.
+   (slice1)    Executor memory: 176K bytes avg x 4x(0) workers, 176K bytes max (seg0).
+   (slice2)    Executor memory: 112K bytes avg x 4x(0) workers, 112K bytes max (seg0).
+ Memory used:  128000kB
+ Optimizer: Postgres query optimizer
+ Execution Time: 11.901 ms
+(25 rows)
+
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+

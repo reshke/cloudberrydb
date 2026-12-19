@@ -1,0 +1,45 @@
+psql:audit/sql-segfault-probes-20261219/planner-targetlist-bounds/probe.sql:1: NOTICE:  table "planner_bounds_a" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+INSERT 0 20
+                             QUERY PLAN                              
+---------------------------------------------------------------------
+ Append
+   ->  Subquery Scan on "*SELECT* 1"
+         ->  HashAggregate
+               Group Key: planner_bounds_a.x, planner_bounds_a.y
+               ->  Seq Scan on planner_bounds_a
+                     Filter: (x > 5)
+   ->  Subquery Scan on "*SELECT* 2"
+         ->  HashAggregate
+               Group Key: planner_bounds_a_1.x, planner_bounds_a_1.y
+               ->  Seq Scan on planner_bounds_a planner_bounds_a_1
+                     Filter: (x > 5)
+ Optimizer: Postgres query optimizer
+(12 rows)
+
+                                 QUERY PLAN                                 
+----------------------------------------------------------------------------
+ Subquery Scan on q
+   Filter: (q.x > 5)
+   ->  Append
+         ->  Subquery Scan on "*SELECT* 1"
+               ->  WindowAgg
+                     Partition By: planner_bounds_a.y
+                     Order By: planner_bounds_a.x
+                     ->  Sort
+                           Sort Key: planner_bounds_a.y, planner_bounds_a.x
+                           ->  Seq Scan on planner_bounds_a
+         ->  Subquery Scan on "*SELECT* 2"
+               ->  HashAggregate
+                     Group Key: planner_bounds_a_1.x, planner_bounds_a_1.y
+                     ->  Seq Scan on planner_bounds_a planner_bounds_a_1
+ Optimizer: Postgres query optimizer
+(15 rows)
+
+ ?column? 
+----------
+       42
+(1 row)
+
+DROP TABLE

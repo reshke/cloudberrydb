@@ -1,0 +1,10 @@
+2026-12-19 06:22:26.904008 MSK: server process (PID 2066368) was terminated by signal 9: Killed
+Failed process was running: EXPLAIN (COSTS OFF, SUMMARY OFF) SELECT * FROM v3000;
+Postmaster shutdown because restart_after_crash=off. No SIGSEGV, signal 11, stack trace, or ASan report was produced.
+
+Client output:
+SET
+SET
+DO
+server closed the connection unexpectedly
+connection to server was lost

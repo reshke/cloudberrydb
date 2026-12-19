@@ -711,7 +711,7 @@ server-core-gp_percentile_cont-interval-two-row-ordered-window-prior-signal11-re
 server-core-gp_percentile_cont-interval-window-total_rows-peer_count-int64-min-max-overflow-cases-followup42-no-crash
 server-core-AOCS-drop-3-alternating-columns-add-2-update-delete-12000-original-4000-appended-zstd-vacuum-full-analyze-final-scan-no-SIGSEGV-followup42
 server-core-fireRIRrules-4000-nested-LIMIT-views-final-SELECT-backend-signal9-Killed-postmaster-recovers-SIGKILL-cause-unconfirmed-not-SIGSEGV-not-counted
-server-core-pgoutput-pending-concurrent-partition-detach-empty-ancestors-source-candidate-unverified-on-normal-QD-WAL-path-not-counted
+server-core-pgoutput-pending-concurrent-partition-detach-empty-ancestors-refuted-cloudberry-ATExecDetachPartition-rejects-concurrent-before-MarkInheritDetached-no-SQL-path
 server-core-ruleutils-has_dangerous_join_using-set_using_names-left-deep-4000-using-full-join-pg_get_viewdef-success;depth8000-stack-depth-error-during-create-view-no-SIGSEGV
 server-core-statistics-mcv_get_match_bitmap-alternating-AND-OR-depth-1000-and-3000-postgres-planner-EXPLAIN-depth4500-parser-memory-exhausted-followup42-no-SIGSEGV
 server-core-tsearch-LexizeExec-thesaurus-fallback-recursion-1000-and-3000-complete-5000-statement-timeout-60s-followup42-after-restart-no-SIGSEGV-not-counted
@@ -780,3 +780,14 @@ server-core-HashJoin-skew-multibatch-lateral-rescan-200000-rows-four-batches-but
 server-core-recursive-CTE-SEARCH-DEPTH-FIRST-CYCLE-single-chain-depth-6000-actual-cycle-stops-at-6001-utility-mode-final42-no-crash
 server-core-geo_ops-binary-receive-path-polygon-count-boundary-extension-near-INT_MAX-bounded-random-payloads-followup42-no-SIGSEGV-existing-geometry-probe-extended
 server-core-HashJoin-skew-multibatch-parameterized-probe-side-rescan-fixed-build-table-Hash-and-child-loops5-rebuilt-not-reuse-followup42-no-SIGSEGV
+server-core-Parallel-Hash-LASJ-NOT-IN-inner-NULL-distributed-two-primary-assert-MPP-phs_lasj_has_null-short-circuit-outer-scan-not-executed-2068-build-tuples-42-followup-no-SIGSEGV-not-counted
+server-core-analyze-partitioned-root-merge-MCV-and-statistics-target-zero-two-range-partitions-150-rows-final42-assert-build-no-crash-not-counted
+server-core-cdb-shareinput-walker-nested-limit-view-plan-depth-3000-EXPLAIN-backend-SIGKILL-no-SIGSEGV-no-backtrace-not-counted; overlaps-existing-deep-view-and-shareinput-walker-probes
+server-core-cdb-strip_aggdistinct_mutator-recursion-review-expression_tree_mutator_impl-and-copyObject-both-check-stack-depth-no-independent-crash-candidate
+server-core-AOCS-zero-physical-column-count-and-constant-index-create-assert-num_proj_atts-0-signal6-not-SIGSEGV; all-dropped-physical-column-constant-index-BitmapHeapScan-count100-followup42-no-crash
+server-core-allpaths-subquery-pushdown-unsafeFlags-index-resno-allocation-list-length-hidden-GROUP-BY-junk-columns-in-UNION-ALL-and-window-leaves-resnos-contiguous-pushdown-plan-final42-no-SIGSEGV
+server-core-pg_snapshot-text-input-10000-malformed-boundary-values-valid-20k-ordered-xip-growth-final42-no-SIGSEGV; built-in-scalar-text-input-sweep-77-pg_catalog-base-domain-range-multirange-types-x15-1155-casts-final42-no-SIGSEGV
+server-core-clang-static-analyzer-optimizer-files-no-confirmed-SQL-SIGSEGV; joinrels-partition-pair-lists-built-to-nparts; pathkeys-canonical-nodes-nonnull; planner-grouping-data-gated-by-groupingSets; setrefs-AlternativeSubPlan-nonempty-invariant; prepjointree-replacement-expression-nonnull; plancat-RestrictInfo-clause-nonnull
+server-core-clang-static-analyzer-tcop-files-no-confirmed-SQL-SIGSEGV; ADD-FOREIGN-SEGMENT-with-ddl_command_end-pg_event_trigger_ddl_commands-gets-uninitialized-ObjectAddress-invalid-objectSubId-SQL-error-followup42-postmaster-alive-not-SIGSEGV; QE-slice-loop-error-path-terminates-via-elog; other-warnings-dead-stores
+server-core-clang-static-analyzer-storage-replication-no-confirmed-SQL-SIGSEGV; md_openseg-MemoryContextAlloc-repalloc-OOM-throws-before-null-deref; remaining-warnings-dead-stores
+server-core-clang-static-analyzer-postmaster-libpq-no-confirmed-SQL-SIGSEGV; auth_failed-port-hba-null-warning-is-connection-authentication-path-not-authenticated-SQL
