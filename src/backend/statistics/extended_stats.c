@@ -104,6 +104,19 @@ static StatsBuildData *make_build_data(Relation rel, StatExtEntry *stat,
 									   int numrows, HeapTuple *rows,
 									   VacAttrStats **stats, int stattarget);
 
+static void
+report_ext_stats_not_computed(Relation onerel, StatExtEntry *stat)
+{
+	if (!IsAutoVacuumWorkerProcess())
+		ereport(WARNING,
+				(errcode(ERRCODE_INVALID_OBJECT_DEFINITION),
+				 errmsg("statistics object \"%s.%s\" could not be computed for relation \"%s.%s\"",
+						 stat->schema, stat->name,
+						 get_namespace_name(onerel->rd_rel->relnamespace),
+						 RelationGetRelationName(onerel)),
+				 errtable(onerel)));
+}
+
 
 /*
  * Compute requested extended stats, using the rows sampled for the plain
@@ -193,14 +206,7 @@ BuildRelationExtStatistics(Relation onerel, bool inh, double totalrows,
 									  natts, vacattrstats);
 		if (!stats)
 		{
-			if (!IsAutoVacuumWorkerProcess())
-				ereport(WARNING,
-						(errcode(ERRCODE_INVALID_OBJECT_DEFINITION),
-						 errmsg("statistics object \"%s.%s\" could not be computed for relation \"%s.%s\"",
-								stat->schema, stat->name,
-								get_namespace_name(onerel->rd_rel->relnamespace),
-								RelationGetRelationName(onerel)),
-						 errtable(onerel)));
+			report_ext_stats_not_computed(onerel, stat);
 			continue;
 		}
 
@@ -219,6 +225,11 @@ BuildRelationExtStatistics(Relation onerel, bool inh, double totalrows,
 
 		/* evaluate expressions (if the statistics object has any) */
 		data = make_build_data(onerel, stat, numrows, rows, stats, stattarget);
+		if (!data)
+		{
+			report_ext_stats_not_computed(onerel, stat);
+			continue;
+		}
 
 		/* compute statistic of each requested type */
 		foreach(lc2, stat->types)
@@ -241,6 +252,12 @@ BuildRelationExtStatistics(Relation onerel, bool inh, double totalrows,
 					elog(ERROR, "requested expression stats, but there are no expressions");
 
 				exprdata = build_expr_data(stat->exprs, stattarget);
+				if (!exprdata)
+				{
+					report_ext_stats_not_computed(onerel, stat);
+					data = NULL;
+					break;
+				}
 				nexprs = list_length(stat->exprs);
 
 				compute_expr_stats(onerel, totalrows,
@@ -250,6 +267,8 @@ BuildRelationExtStatistics(Relation onerel, bool inh, double totalrows,
 				exprstats = serialize_expr_stats(exprdata, nexprs);
 			}
 		}
+		if (!data)
+			continue;
 
 		/* store the statistics in the catalog */
 		statext_store(stat->statOid, inh,
@@ -783,6 +802,15 @@ lookup_var_attr_stats(Relation rel, Bitmapset *attrs, List *exprs,
 		Node	   *expr = (Node *) lfirst(lc);
 
 		stats[i] = examine_attribute(expr);
+		if (!stats[i])
+		{
+			/*
+			 * The type's typanalyze function declined the expression. We
+			 * cannot build this statistics object without its statistics.
+			 */
+			pfree(stats);
+			return NULL;
+		}
 
 		/*
 		 * XXX We need tuple descriptor later, and we just grab it from
@@ -2310,6 +2338,11 @@ build_expr_data(List *exprs, int stattarget)
 
 		thisdata->expr = expr;
 		thisdata->vacattrstat = examine_expression(expr, stattarget);
+		if (!thisdata->vacattrstat)
+		{
+			pfree(exprdata);
+			return NULL;
+		}
 		idx++;
 	}
 
@@ -2581,6 +2614,11 @@ make_build_data(Relation rel, StatExtEntry *stat, int numrows, HeapTuple *rows,
 
 		result->attnums[idx] = k;
 		result->stats[idx] = examine_expression(expr, stattarget);
+		if (!result->stats[idx])
+		{
+			pfree(result);
+			return NULL;
+		}
 
 		idx++;
 		k--;
