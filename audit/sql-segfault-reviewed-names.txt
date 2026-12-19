@@ -803,3 +803,4 @@ server-core-one-segment-MPP-mix-500-ordinary-role-optimizer-on-off-full-join-lat
 server-core-trigger-tgnargs-int16-overflow-32768-args-created-by-table-owner-plpgsql-TG_ARGV-empty-array-trigger-fires-insert-count1-followup42-no-SIGSEGV-not-counted
 server-core-relchecks-int16-overflow-32768-owner-created-CHECKs-relchecks-minus32768-table-opens-insert-violating-row-count1-followup42-no-SIGSEGV-not-counted
 server-core-AO-blockdir-findFileSegInfo-partial-scan-OOB-candidate-rejected-invalid-BRIN-range-has-zero-block-sequence-so-helper-not-called; compacted-AOCS-seginfo-retained-reusable-segno-and-old-blkdir-rows-removed; brin_summarize_range-4261412864-returns-0-followup42
+server-core-COPY-zero-column-heap-table-one-row-text-and-binary-COPY-TO-and-empty-targetlist-query-followup42-no-SIGSEGV
