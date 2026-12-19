@@ -2079,3 +2079,36 @@ and
 Run with `cc -O2 -Wall -Wextra -Werror -I/usr/include/postgresql
 geometry-binary-recv-fuzz.c -lpq -o geometry-binary-recv-fuzz` and
 `./geometry-binary-recv-fuzz 'host=/tmp port=56791 dbname=postgres user=reshke'`.
+
+## Recursive MCV boolean matcher
+
+Reviewed `mcv_get_match_bitmap()` in `src/backend/statistics/mcv.c`, which
+recurses into nested `AND`, `OR`, and `NOT` clauses without a local stack-depth
+check. On a table with perfectly correlated boolean columns and MCV
+statistics, `EXPLAIN ... WHERE a AND b` estimated 600 rows (the actual count
+was 600). A 1,000-view chain of `(a AND (b OR x))` expressions also completed
+planning and returned 600 rows. The recursive matcher was not instrumented,
+so this establishes reachability of the surrounding statistics path, not
+that every nested clause took that exact recursive branch. Extending the
+chain to 2,500 views caused the single-user backend to be killed with exit
+status 137 while planning. The next invocation recovered the temporary
+cluster and returned `42`; no SIGSEGV or backtrace was captured. This is an
+inconclusive resource kill and is excluded from the SIGSEGV count.
+
+A direct 3,000-level boolean expression completed with `SELECT 42`. At 5,000
+levels the parser returned `memory exhausted` before planning. A stored view
+with a 3,000-level expression also completed `pg_get_viewdef()` (22,539-byte
+result), a scan, and `SELECT 42`; creating the 4,000-level view returned the
+parser's ordinary `memory exhausted` error. These are negative results for the
+tested paths, not findings.
+
+## Numeric binary receive and consumers
+
+Submitted 1,200 deterministic one-column `COPY BINARY` payloads to
+`numeric_recv()`, including truncated/random payloads, sign/scale/digit
+boundaries, extreme weights, and one 65,535-digit value. Each accepted value
+was passed through numeric text output, addition, subtraction, multiplication,
+`abs`, `trunc`, `round`, and comparison inside an error-catching SQL block.
+463 cases completed all those operations; other inputs raised catchable SQL
+errors. The same utility backend returned `42`; no SIGSEGV or PANIC occurred.
+This is a negative probe, not a finding.
