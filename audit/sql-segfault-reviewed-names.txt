@@ -798,3 +798,4 @@ server-core-clang-static-analyzer-appendonly-utils-adt-no-new-confirmed-SQL-SIGS
 server-core-task-manual-SQL-entry-review-no-confirmed-SIGSEGV; parse_cron_entry-rejects-schedule-length-at-buffer-capacity-before-strcpy; get_string-reserves-terminator; get_number-bounds-temp; file_buffer-unget-only-used-once-by-skip_comments; PollForTasks-arrays-sized-by-list-length-and-loop-index-bounded-by-task-count-and-max_running_tasks
 server-core-volatile-scalar-catalog-probe-49-calls-ordinary-role-5-catchable-errors-followup42-no-SIGSEGV-utility-mode
 server-core-volatile-SRF-catalog-probe-22-read-only-calls-4-catchable-errors-followup42-no-SIGSEGV; get_ao_distribution-utility-mode-assert-SIGABRT-excluded
+server-core-cbdb_relation_size-NULL-args-candidate-rejected-proisstrict-BKI_DEFAULT_t-ordinary-role-execute-returns-zero-rows-followup42-no-SIGSEGV
