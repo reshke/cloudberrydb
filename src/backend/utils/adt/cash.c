@@ -388,9 +388,11 @@ cash_out(PG_FUNCTION_ARGS)
 {
 	Cash		value = PG_GETARG_CASH(0);
 	char	   *result;
-	char		buf[128];
-	char	   *bufptr;
+	char		digits[20];
 	int			digit_pos;
+	int			ndigits = 0;
+	uint64		magnitude;
+	StringInfoData buf;
 	int			points,
 				mon_group;
 	char		dsymbol;
@@ -429,8 +431,8 @@ cash_out(PG_FUNCTION_ARGS)
 
 	if (value < 0)
 	{
-		/* make the amount positive for digit-reconstruction loop */
-		value = -value;
+		/* Convert without overflowing for INT64_MIN. */
+		magnitude = (uint64) (-(value + 1)) + 1;
 		/* set up formatting data */
 		signsymbol = (*lconvert->negative_sign != '\0') ? lconvert->negative_sign : "-";
 		sign_posn = lconvert->n_sign_posn;
@@ -439,41 +441,42 @@ cash_out(PG_FUNCTION_ARGS)
 	}
 	else
 	{
+		magnitude = (uint64) value;
 		signsymbol = lconvert->positive_sign;
 		sign_posn = lconvert->p_sign_posn;
 		cs_precedes = lconvert->p_cs_precedes;
 		sep_by_space = lconvert->p_sep_by_space;
 	}
 
-	/* we build the digits+decimal-point+sep string right-to-left in buf[] */
-	bufptr = buf + sizeof(buf) - 1;
-	*bufptr = '\0';
-
 	/*
-	 * Generate digits till there are no non-zero digits left and we emitted
-	 * at least one to the left of the decimal point.  digit_pos is the
-	 * current digit position, with zero as the digit just left of the decimal
-	 * point, increasing to the right.
+	 * Build the number's digits in reverse order.  A money value needs at most
+	 * 19 digits, and points is limited to 10 above, so this array is sufficient
+	 * even when the value has leading fractional zeroes.
 	 */
-	digit_pos = points;
 	do
 	{
-		if (points && digit_pos == 0)
-		{
-			/* insert decimal point, but not if value cannot be fractional */
-			*(--bufptr) = dsymbol;
-		}
-		else if (digit_pos < 0 && (digit_pos % mon_group) == 0)
-		{
-			/* insert thousands sep, but only to left of radix point */
-			bufptr -= strlen(ssymbol);
-			memcpy(bufptr, ssymbol, strlen(ssymbol));
-		}
+		digits[ndigits++] = (magnitude % 10) + '0';
+		magnitude /= 10;
+	} while (magnitude != 0);
+	while (ndigits < points + 1)
+		digits[ndigits++] = '0';
 
-		*(--bufptr) = ((uint64) value % 10) + '0';
-		value = ((uint64) value) / 10;
-		digit_pos--;
-	} while (value || digit_pos >= 0);
+	/*
+	 * Emit from the most significant digit.  StringInfo grows as needed, so
+	 * locale-provided separators of any length cannot overrun a fixed buffer.
+	 */
+	initStringInfo(&buf);
+	for (digit_pos = ndigits - 1; digit_pos >= 0; digit_pos--)
+	{
+		if (digit_pos >= points && digit_pos < ndigits - 1 &&
+			(digit_pos - points + 1) % mon_group == 0)
+			appendStringInfoString(&buf, ssymbol);
+
+		appendStringInfoChar(&buf, digits[digit_pos]);
+
+		if (points > 0 && digit_pos == points)
+			appendStringInfoChar(&buf, dsymbol);
+	}
 
 	/*----------
 	 * Now, attach currency symbol and sign symbol in the correct order.
@@ -506,10 +509,10 @@ cash_out(PG_FUNCTION_ARGS)
 				result = psprintf("(%s%s%s)",
 								  csymbol,
 								  (sep_by_space == 1) ? " " : "",
-								  bufptr);
+								  buf.data);
 			else
 				result = psprintf("(%s%s%s)",
-								  bufptr,
+								  buf.data,
 								  (sep_by_space == 1) ? " " : "",
 								  csymbol);
 			break;
@@ -521,12 +524,12 @@ cash_out(PG_FUNCTION_ARGS)
 								  (sep_by_space == 2) ? " " : "",
 								  csymbol,
 								  (sep_by_space == 1) ? " " : "",
-								  bufptr);
+								  buf.data);
 			else
 				result = psprintf("%s%s%s%s%s",
 								  signsymbol,
 								  (sep_by_space == 2) ? " " : "",
-								  bufptr,
+								  buf.data,
 								  (sep_by_space == 1) ? " " : "",
 								  csymbol);
 			break;
@@ -535,12 +538,12 @@ cash_out(PG_FUNCTION_ARGS)
 				result = psprintf("%s%s%s%s%s",
 								  csymbol,
 								  (sep_by_space == 1) ? " " : "",
-								  bufptr,
+								  buf.data,
 								  (sep_by_space == 2) ? " " : "",
 								  signsymbol);
 			else
 				result = psprintf("%s%s%s%s%s",
-								  bufptr,
+								  buf.data,
 								  (sep_by_space == 1) ? " " : "",
 								  csymbol,
 								  (sep_by_space == 2) ? " " : "",
@@ -553,10 +556,10 @@ cash_out(PG_FUNCTION_ARGS)
 								  (sep_by_space == 2) ? " " : "",
 								  csymbol,
 								  (sep_by_space == 1) ? " " : "",
-								  bufptr);
+								  buf.data);
 			else
 				result = psprintf("%s%s%s%s%s",
-								  bufptr,
+								  buf.data,
 								  (sep_by_space == 1) ? " " : "",
 								  signsymbol,
 								  (sep_by_space == 2) ? " " : "",
@@ -569,16 +572,18 @@ cash_out(PG_FUNCTION_ARGS)
 								  (sep_by_space == 2) ? " " : "",
 								  signsymbol,
 								  (sep_by_space == 1) ? " " : "",
-								  bufptr);
+								  buf.data);
 			else
 				result = psprintf("%s%s%s%s%s",
-								  bufptr,
+								  buf.data,
 								  (sep_by_space == 1) ? " " : "",
 								  csymbol,
 								  (sep_by_space == 2) ? " " : "",
 								  signsymbol);
 			break;
 	}
+
+	pfree(buf.data);
 
 	PG_RETURN_CSTRING(result);
 }
