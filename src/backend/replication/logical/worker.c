@@ -807,6 +807,16 @@ slot_fill_defaults(LogicalRepRelMapEntry *rel, EState *estate,
  * Incoming data can be either text or binary format.
  */
 static void
+check_tuple_column_count(LogicalRepTupleData *tupleData, int remoteattnum)
+{
+	if (remoteattnum >= tupleData->ncols)
+		ereport(ERROR,
+				(errcode(ERRCODE_PROTOCOL_VIOLATION),
+				 errmsg("logical replication tuple has %d columns but requires remote column %d",
+						tupleData->ncols, remoteattnum + 1)));
+}
+
+static void
 slot_store_data(TupleTableSlot *slot, LogicalRepRelMapEntry *rel,
 				LogicalRepTupleData *tupleData)
 {
@@ -824,9 +834,10 @@ slot_store_data(TupleTableSlot *slot, LogicalRepRelMapEntry *rel,
 
 		if (!att->attisdropped && remoteattnum >= 0)
 		{
-			StringInfo	colvalue = &tupleData->colvalues[remoteattnum];
+			StringInfo	colvalue;
 
-			Assert(remoteattnum < tupleData->ncols);
+			check_tuple_column_count(tupleData, remoteattnum);
+			colvalue = &tupleData->colvalues[remoteattnum];
 
 			/* Set attnum for error callback */
 			apply_error_callback_arg.remote_attnum = remoteattnum;
@@ -937,7 +948,7 @@ slot_modify_data(TupleTableSlot *slot, TupleTableSlot *srcslot,
 		if (remoteattnum < 0)
 			continue;
 
-		Assert(remoteattnum < tupleData->ncols);
+		check_tuple_column_count(tupleData, remoteattnum);
 
 		if (tupleData->colstatus[remoteattnum] != LOGICALREP_COLUMN_UNCHANGED)
 		{
@@ -2608,7 +2619,7 @@ apply_handle_update(StringInfo s)
 
 		if (!att->attisdropped && remoteattnum >= 0)
 		{
-			Assert(remoteattnum < newtup.ncols);
+			check_tuple_column_count(&newtup, remoteattnum);
 			if (newtup.colstatus[remoteattnum] != LOGICALREP_COLUMN_UNCHANGED)
 				target_perminfo->updatedCols =
 					bms_add_member(target_perminfo->updatedCols,
