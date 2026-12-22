@@ -52,7 +52,22 @@ A regression case was added to `src/test/subscription/t/028_row_filter.pl`: it c
 
 ## Verification
 
-- Vulnerable baseline: exact ordinary-role SQL above produced the ASan UAF.
+The SQL path was also checked in a CASSERT-disabled Cloudberry 16.9 build
+(`--disable-cassert`, `-O1 -g`) without ASan. In an isolated single-user
+PGDATA, the setup and slot creation ran as the superuser, then decoding ran as
+`logical_probe_runtime2` after `SET ROLE`; that role had only `LOGIN
+REPLICATION` and database `CREATE`. The retry `DO` was submitted as one SQL
+line because the single-user frontend reads one command per line.
+
+With only `src/backend/replication/logical/logicalfuncs.c` replaced by the
+version from the parent of this fix commit, the same retry terminated the
+Cloudberry backend with SIGSEGV (exit status 139). After restoring the patched
+file and relinking the same release-type backend, the retry completed and the
+following `SELECT 42` returned 42 (exit status 0). The exact SQL is the
+reproducer above; no GDB backtrace was captured for this release run. The ASan
+baseline report remains the memory-access trace.
+
+- Vulnerable ASan baseline: exact ordinary-role SQL above produced the ASan UAF.
 - Patched ASan build: same scenario completed both caught errors, returned `42`, and successfully dropped the slot; no ASan report.
 - Backend rebuild passed.
 - `perl -Isrc/test/perl -c src/test/subscription/t/028_row_filter.pl` passed.
