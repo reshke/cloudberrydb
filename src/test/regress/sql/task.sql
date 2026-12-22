@@ -13,6 +13,8 @@ grant create on database regression to task_create_test;
 set role task_create_test;
 create task null_schedule schedule NULL as 'select 1';
 create task null_command schedule '0 10 * * *' as NULL;
+create task task_hourly_schedule schedule '@hourly' as 'select 1';
+drop task task_hourly_schedule;
 reset role;
 revoke create on database regression from task_create_test;
 drop role task_create_test;

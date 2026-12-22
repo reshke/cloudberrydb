@@ -17,6 +17,10 @@ create task null_schedule schedule NULL as 'select 1';
 ERROR:  task schedule must not be NULL
 create task null_command schedule '0 10 * * *' as NULL;
 ERROR:  task command must not be NULL
+create task task_hourly_schedule schedule '@hourly' as 'select 1';
+CREATE TASK
+drop task task_hourly_schedule;
+DROP TASK
 reset role;
 RESET
 revoke create on database regression from task_create_test;
