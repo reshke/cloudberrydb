@@ -1419,6 +1419,18 @@ select dat, count(*) from mpp7863 group by 1 order by 2,1;
 --
 -- Test handling of dropped columns in SPLIT PARTITION. (PR #9386)
 --
+-- An incompatible split bound for an expression partition key must report a
+-- stable name. Expression keys have no attribute number to use as an attnum.
+CREATE TABLE split_expr_error (k int, v int)
+  DISTRIBUTED BY (k)
+  PARTITION BY RANGE ((k % 10));
+CREATE TABLE split_expr_error_p0 PARTITION OF split_expr_error
+  FOR VALUES FROM (0) TO (10);
+ALTER TABLE split_expr_error SPLIT PARTITION FOR (0)
+  AT ('not-an-integer'::text)
+  INTO (PARTITION split_expr_error_lo, PARTITION split_expr_error_hi);
+DROP TABLE split_expr_error;
+
 DROP TABLE IF EXISTS users_test;
 
 CREATE TABLE users_test

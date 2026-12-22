@@ -781,9 +781,11 @@ AtExecGPSplitPartition(Relation rel, AlterTableCmd *cmd)
 		Assert(partkey->partnatts == 1);
 		partcomp.level = list_length(ancestors) + 1;
 
-		part_col_name      =
-			NameStr(TupleDescAttr(RelationGetDescr(rel),
-								  partkey->partattrs[0] - 1)->attname);
+		if (partkey->partattrs[0] > 0)
+			part_col_name = get_attname(RelationGetRelid(rel),
+										partkey->partattrs[0], false);
+		else
+			part_col_name = "partition expression";
 		part_col_typid     = get_partition_col_typid(partkey, 0);
 		part_col_typmod    = get_partition_col_typmod(partkey, 0);
 		part_col_collation = get_partition_col_collation(partkey, 0);
