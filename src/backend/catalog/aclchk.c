@@ -5244,11 +5244,20 @@ CopyRelationAcls(Oid srcId, Oid destId)
 	{
 		HeapTuple	attSrcTuple = &attlist->members[i]->tuple;
 		Form_pg_attribute attSrcForm = (Form_pg_attribute) GETSTRUCT(attSrcTuple);
-		AttrNumber	attnum = attSrcForm->attnum;
+		AttrNumber	destAttnum;
 		HeapTuple	attDestTuple;
+		Form_pg_attribute attDestForm;
 		Datum		values[Natts_pg_attribute];
 		bool		nulls[Natts_pg_attribute];
 		bool		replaces[Natts_pg_attribute];
+
+		/*
+		 * A child partition omits dropped parent columns, so its physical
+		 * attribute numbers need not match the parent's.  Dropped attributes
+		 * can retain an ACL in pg_attribute; never try to copy those ACLs.
+		 */
+		if (attSrcForm->attisdropped)
+			continue;
 
 		aclDatum = SysCacheGetAttr(ATTNUM, attSrcTuple, Anum_pg_attribute_attacl,
 								   &isNull);
@@ -5256,7 +5265,13 @@ CopyRelationAcls(Oid srcId, Oid destId)
 			continue;
 		acl = DatumGetAclPCopy(aclDatum);
 
-		attDestTuple = SearchSysCache2(ATTNUM, destId, attnum);
+		/* Match the live child column by name, not the parent's attnum. */
+		attDestTuple = SearchSysCacheAttName(destId, NameStr(attSrcForm->attname));
+		if (!HeapTupleIsValid(attDestTuple))
+			elog(ERROR, "cache lookup failed for attribute \"%s\" of relation %u",
+				 NameStr(attSrcForm->attname), destId);
+		attDestForm = (Form_pg_attribute) GETSTRUCT(attDestTuple);
+		destAttnum = attDestForm->attnum;
 
 		(void) SysCacheGetAttr(ATTNUM, attDestTuple, Anum_pg_attribute_attacl,
 								   &isNull);
@@ -5287,7 +5302,7 @@ CopyRelationAcls(Oid srcId, Oid destId)
 		ownerId = pg_class_tuple->relowner;
 		nnewmembers = aclmembers(acl, &newmembers);
 
-		updateAclDependencies(RelationRelationId, destId, attnum,
+		updateAclDependencies(RelationRelationId, destId, destAttnum,
 							  ownerId,
 							  0, NULL,
 							  nnewmembers, newmembers);

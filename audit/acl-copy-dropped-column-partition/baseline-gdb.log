@@ -1,0 +1,176 @@
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+PostgreSQL stand-alone backend 16.9
+backend> backend> backend> backend> backend> backend> 
+Program received signal SIGSEGV, Segmentation fault.
+heap_getattr (isnull=0x7fffffffcb67, tupleDesc=0x55555ca22908, attnum=23, tup=0x0) at ../../../../src/include/access/htup_details.h:832
+832			if (attnum > (int) HeapTupleHeaderGetNatts(tup->t_data))
+
+Thread 1 (Thread 0x7ffff400b980 (LWP 892067) "postgres"):
+#0  heap_getattr (isnull=0x7fffffffcb67, tupleDesc=0x55555ca22908, attnum=23, tup=0x0) at ../../../../src/include/access/htup_details.h:832
+No locals.
+#1  SysCacheGetAttr (cacheId=cacheId@entry=7, tup=tup@entry=0x0, attributeNumber=attributeNumber@entry=23, isNull=isNull@entry=0x7fffffffcb67) at syscache.c:1372
+        __func__ = "SysCacheGetAttr"
+        __errno_location = <optimized out>
+#2  0x0000555555bd91d1 in CopyRelationAcls (srcId=srcId@entry=13142, destId=destId@entry=13145) at aclchk.c:5261
+        attSrcTuple = <optimized out>
+        values = {93825115519024, 93825115538200, 140737488342144, 93825004965715, 23028929790, 93823560594262, 93825115519024, 8621625044561081088, 93825115540344, 93824999111808, 140737488342192, 140737488342240, 23, 72057598332895231, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 93823577358336, 8621625044561081088}
+        attSrcForm = <optimized out>
+        attnum = 3
+        attDestTuple = 0x0
+        nulls = {176, 81, 174, 92, 85, 85, false, false, 24, 53, 170, 92, 85, 85, false, false, 24, 195, 174, 92, 85, 85, false, false, 200, 100}
+        replaces = {86, 51, false, false, false, false, false, false, 213, 166, 24, 86, 85, 85, false, false, 176, 81, 174, 92, 85, 85, false, false, 64, false}
+        pg_class_rel = 0x55555ca194c8
+        pg_attribute_rel = 0x55555ca1a828
+        aclDatum = <optimized out>
+        isNull = false
+        acl = 0x55555caecb28
+        pg_class_tuple = 0x55555cab2730
+        srcTuple = 0x55555caae5f8
+        destTuple = 0x55555cab26e8
+        newTuple = <optimized out>
+        values = {0 <repeats 36 times>}
+        nulls = {false <repeats 33 times>, true, false, false}
+        replaces = {false <repeats 33 times>, true, false, false}
+        nnewmembers = <optimized out>
+        newmembers = 0x0
+        ownerId = <optimized out>
+        attlist = 0x55555cb22f28
+        i = 10
+        __func__ = "CopyRelationAcls"
+#3  0x0000555555cf1811 in DefineRelation (stmt=stmt@entry=0x55555caa64c8, relkind=114 'r', ownerId=13136, typaddress=typaddress@entry=0x0, queryString=queryString@entry=0x55555ca3cc38 "CREATE TABLE acl_child_20261222 PARTITION OF acl_parent_20261222 FOR VALUES FROM (0) TO (10);\n", dispatch=dispatch@entry=false, useChangedOpts=true, intoPolicy=0x0) at tablecmds.c:1530
+        defaultPartOid = <optimized out>
+        parent = 0x55555cae7830
+        defaultRel = <optimized out>
+        nsitem = <optimized out>
+        bound = 0x55555caec318
+        pstate = <optimized out>
+        parentId = 13142
+        relname = "acl_child_20261222", '\000' <repeats 39 times>, "ߣ\\UU\000"
+        namespaceId = 13141
+        policy = 0x0
+        relationId = 13145
+        tablespaceId = <optimized out>
+        rel = 0x55555cae51b0
+        descriptor = <optimized out>
+        inheritOids = <optimized out>
+        old_constraints = 0x0
+        rawDefaults = <optimized out>
+        cookedDefaults = <optimized out>
+        parentenc = 0x0
+        reloptions = 0
+        oldoptions = <optimized out>
+        listptr = <optimized out>
+        attnum = <optimized out>
+        partitioned = false
+        validnsps = {0x5555567860fc "toast", 0x0}
+        ofTypeId = 0
+        address = <optimized out>
+        parentLockmode = <optimized out>
+        accessMethod = <optimized out>
+        accessMethodId = <optimized out>
+        amHandlerOid = <optimized out>
+        schema = 0x55555caa4ab8
+        cooked_constraints = 0x0
+        shouldDispatch = false
+        __func__ = "DefineRelation"
+        valid_opts = 254
+#4  0x000055555600cf44 in ProcessUtilitySlow (pstate=pstate@entry=0x55555ca9b048, pstmt=pstmt@entry=0x55555ca3df00, queryString=queryString@entry=0x55555ca3cc38 "CREATE TABLE acl_child_20261222 PARTITION OF acl_parent_20261222 FOR VALUES FROM (0) TO (10);\n", context=context@entry=PROCESS_UTILITY_TOPLEVEL, params=params@entry=0x0, queryEnv=queryEnv@entry=0x0, qc=0x7fffffffd830, dest=<optimized out>) at utility.c:1528
+        cstmt = 0x55555caa64c8
+        relKind = 114 'r'
+        toast_options = <optimized out>
+        validnsps = {0x5555567860fc "toast", 0x0}
+        stmt = 0x55555caa64c8
+        stmts = 0x0
+        table_rv = <optimized out>
+        _save_exception_stack = 0x7fffffffd4b0
+        _save_context_stack = 0x0
+        _local_sigjmp_buf = {{__jmpbuf = {93825114824448, -4293658153360023918, 93825114822832, 93825114819640, 0, 93825115205704, 4293658151917723282, 7981346836264001170}, __mask_was_saved = 0, __saved_mask = {__val = {93825005279364, 21, 14, 93825114822176, 93825005297238, 11, 2048, 93825115207848, 72057594037941072, 93825018105584, 93825018105584, 0, 56418690400262, 93825115205704, 93825114062496, 0}}}}
+        _do_rethrow = false
+        _saved_dispatch_nest_level = <optimized out>
+        parsetree = 0x55555ca3d8b0
+        isTopLevel = true
+        isCompleteQuery = true
+        needCleanup = false
+        commandCollected = false
+        address = {classId = 1259, objectId = 13142, objectSubId = 0}
+        secondaryObject = {classId = 0, objectId = 0, objectSubId = 0}
+        __func__ = "ProcessUtilitySlow"
+#5  0x000055555600bdb8 in standard_ProcessUtility (pstmt=pstmt@entry=0x55555ca3df00, queryString=queryString@entry=0x55555ca3cc38 "CREATE TABLE acl_child_20261222 PARTITION OF acl_parent_20261222 FOR VALUES FROM (0) TO (10);\n", readOnlyTree=<optimized out>, context=context@entry=PROCESS_UTILITY_TOPLEVEL, params=params@entry=0x0, queryEnv=queryEnv@entry=0x0, dest=0x555556d4eee0 <debugtupDR>, qc=0x7fffffffd830) at utility.c:1373
+        parsetree = 0x55555ca3d8b0
+        isTopLevel = <optimized out>
+        isAtomicContext = false
+        pstate = 0x55555ca9b048
+        readonly_flags = <optimized out>
+        __func__ = "standard_ProcessUtility"
+        stmt = <optimized out>
+#6  0x000055555600caf5 in ProcessUtility (pstmt=pstmt@entry=0x55555ca3df00, queryString=0x55555ca3cc38 "CREATE TABLE acl_child_20261222 PARTITION OF acl_parent_20261222 FOR VALUES FROM (0) TO (10);\n", readOnlyTree=false, context=context@entry=PROCESS_UTILITY_TOPLEVEL, params=0x0, queryEnv=0x0, dest=0x555556d4eee0 <debugtupDR>, qc=0x7fffffffd830) at utility.c:604
+        _save_exception_stack = 0x7fffffffd6d0
+        _save_context_stack = 0x0
+        _local_sigjmp_buf = {{__jmpbuf = {0, 7981335042742034066, 93825017376480, 140737488345136, 93825114375752, 93825114822832, 4293658152098078354, 7981346836091379346}, __mask_was_saved = 0, __saved_mask = {__val = {1805521, 93825115197168, 192, 192, 192, 192, 93825005415936, 93825115197168, 93825018113952, 93825115197480, 93825005621533, 93825018113952, 93825115197480, 1, 140737488345136, 93825114375752}}}}
+        _do_rethrow = <optimized out>
+        _saved_dispatch_nest_level = 0
+#7  0x0000555556009be3 in PortalRunUtility (portal=portal@entry=0x55555c9d0648, pstmt=pstmt@entry=0x55555ca3df00, isTopLevel=isTopLevel@entry=true, setHoldSnapshot=setHoldSnapshot@entry=false, dest=dest@entry=0x555556d4eee0 <debugtupDR>, qc=qc@entry=0x7fffffffd830) at pquery.c:1381
+        utilityStmt = 0x55555ca3d8b0
+#8  0x0000555556009e56 in PortalRunMulti (portal=portal@entry=0x55555c9d0648, isTopLevel=isTopLevel@entry=true, setHoldSnapshot=setHoldSnapshot@entry=false, dest=dest@entry=0x555556d4eee0 <debugtupDR>, altdest=altdest@entry=0x555556d4eee0 <debugtupDR>, qc=qc@entry=0x7fffffffd830) at pquery.c:1538
+        pstmt = 0x55555ca3df00
+        stmtlist_item__state = {l = 0x55555ca3e010, i = 0}
+        active_snapshot_set = false
+        stmtlist_item = 0x55555ca3e028
+#9  0x000055555600a623 in PortalRun (portal=portal@entry=0x55555c9d0648, count=count@entry=9223372036854775807, isTopLevel=isTopLevel@entry=true, run_once=run_once@entry=true, dest=dest@entry=0x555556d4eee0 <debugtupDR>, altdest=altdest@entry=0x555556d4eee0 <debugtupDR>, qc=0x7fffffffd830) at pquery.c:1006
+        _save_exception_stack = 0x7fffffffd9e0
+        _save_context_stack = 0x0
+        _local_sigjmp_buf = {{__jmpbuf = {93825114823184, 7981334644695244434, 140737488345136, 93825017376480, 93825114823232, 93825114823256, 4293658152030969490, 7981346839224786578}, __mask_was_saved = 0, __saved_mask = {__val = {0, 1, 93823560581120, 93825114823232, 93825114753944, 93825011499277, 93825114375752, 93825011499277, 1, 1, 93825114823232, 93825114823256, 8621625044561081088, 140737488345504, 93825114823184, 93825114375752}}}}
+        _do_rethrow = <optimized out>
+        _saved_dispatch_nest_level = 0
+        result = false
+        nprocessed = <optimized out>
+        saveTopTransactionResourceOwner = 0x55555c99f238
+        saveTopTransactionContext = 0x55555ca98ef0
+        saveActivePortal = 0x0
+        saveResourceOwner = 0x55555c99f238
+        savePortalContext = 0x0
+        saveMemoryContext = 0x55555ca98ef0
+        __func__ = "PortalRun"
+#10 0x000055555600272a in exec_simple_query (query_string=0x55555ca3cc38 "CREATE TABLE acl_child_20261222 PARTITION OF acl_parent_20261222 FOR VALUES FROM (0) TO (10);\n") at postgres.c:2013
+        commandTagName = 0x55555678b4c6 "CREATE TABLE"
+        snapshot_set = <optimized out>
+        per_parsetree_context = 0x0
+        plantree_list = 0x55555ca3e010
+        parsetree = 0x55555ca3da10
+        qc = {commandTag = CMDTAG_UNKNOWN, nprocessed = 0}
+        querytree_list = <optimized out>
+        portal = 0x55555c9d0648
+        receiver = 0x555556d4eee0 <debugtupDR>
+        format = 0
+        parsetree_item__state = {l = 0x55555ca3da40, i = 0}
+        dest = DestDebug
+        oldcontext = 0x55555ca98ef0
+        parsetree_list = 0x55555ca3da40
+        parsetree_item = 0x55555ca3da58
+        save_log_statement_stats = false
+        was_logged = <optimized out>
+        use_implicit_block = false
+        msec_str = "\240\376)k\000\000\000\0008̣\\UU\000\000\000\000\000\000\000\000\000\000\340\022\034VUU\000\001"
+        __func__ = "exec_simple_query"
+#11 0x0000555556007b42 in PostgresMain (dbname=<optimized out>, username=username@entry=0x55555c931ed0 "segsearch") at postgres.c:5940
+        query_string = 0x55555ca3cc38 "CREATE TABLE acl_child_20261222 PARTITION OF acl_parent_20261222 FOR VALUES FROM (0) TO (10);\n"
+        firstchar = <optimized out>
+        input_message = {data = 0x55555ca3cc38 "CREATE TABLE acl_child_20261222 PARTITION OF acl_parent_20261222 FOR VALUES FROM (0) TO (10);\n", len = 95, maxlen = 1024, cursor = 95}
+        local_sigjmp_buf = {{__jmpbuf = {93825018108848, 7981347659098365586, 93825003418768, 0, 93825003418768, 140737354125312, 4293658152242781842, 7981346832379420306}, __mask_was_saved = 1, __saved_mask = {__val = {0, 140737488345712, 140737335806162, 140734396415293, 0, 140737488345847, 29376, 29376, 29312, 93825018108888, 93825005434371, 140737280893576, 93825113931920, 29320, 93825005371094, 93825113931920}}}}
+        send_ready_for_query = false
+        idle_in_transaction_timeout_enabled = false
+        idle_session_timeout_enabled = false
+        __func__ = "PostgresMain"
+#12 0x00005555560081ce in PostgresSingleUserMain (argc=argc@entry=5, argv=argv@entry=0x55555c963fd0, username=0x55555c931ed0 "segsearch") at postgres.c:5262
+        dbname = 0x55555c931960 "postgres"
+        __func__ = "PostgresSingleUserMain"
+#13 0x0000555555a85c65 in main (argc=5, argv=0x55555c963fd0) at main.c:255
+        do_check_root = <optimized out>

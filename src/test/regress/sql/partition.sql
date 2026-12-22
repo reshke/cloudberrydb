@@ -4246,3 +4246,20 @@ PARTITION BY RANGE (last_modified_date)
 
 \d+ t_issue_795_par
 DROP TABLE t_issue_795_par;
+
+-- Column ACLs must be copied to the matching child column when a parent has
+-- dropped columns before it.  Child attnums are packed and can differ from
+-- the parent's attnums.
+CREATE ROLE acl_dropcol_part_role;
+CREATE TABLE acl_dropcol_part_parent (a int, b int, c int)
+    DISTRIBUTED BY (b) PARTITION BY RANGE (b);
+GRANT SELECT (c) ON acl_dropcol_part_parent TO acl_dropcol_part_role;
+ALTER TABLE acl_dropcol_part_parent DROP COLUMN a;
+CREATE TABLE acl_dropcol_part_child PARTITION OF acl_dropcol_part_parent
+    FOR VALUES FROM (0) TO (10);
+SELECT has_column_privilege('acl_dropcol_part_role',
+                            'acl_dropcol_part_child', 'b', 'SELECT') AS b_select,
+       has_column_privilege('acl_dropcol_part_role',
+                            'acl_dropcol_part_child', 'c', 'SELECT') AS c_select;
+DROP TABLE acl_dropcol_part_parent;
+DROP ROLE acl_dropcol_part_role;
