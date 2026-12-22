@@ -366,6 +366,35 @@ select pg_database_size(current_database());
 ERROR:  path name too long
 drop directory table dbsize_path_probe.dt_child with content;
 drop directory table dbsize_path_probe.dt_root with content;
+-- A zero-length record in a persistent error log must be rejected before
+-- writing or reading a HeapTupleHeader beyond the allocation.
+do $$
+declare
+    db_oid text;
+    nsp_oid text;
+    relname text := '/../../../../../../../../dev/zero';
+begin
+    select oid::text into db_oid
+      from pg_database where datname = current_database();
+    select oid::text into nsp_oid
+      from pg_namespace where nspname = 'dbsize_path_probe';
+
+    execute format(
+        'CREATE DIRECTORY TABLE dbsize_path_probe.%I WITH LOCATION %L',
+        relname, '../errlogpersistent/' || db_oid || '_' || nsp_oid || '_');
+end
+$$;
+DO
+select count(*)
+from pg_catalog.gp_read_persistent_error_log(
+    'dbsize_path_probe."/../../../../../../../../dev/zero"');
+ count
+-------
+     0
+(1 row)
+
+drop directory table dbsize_path_probe."/../../../../../../../../dev/zero" with content;
+
 reset role;
 drop schema dbsize_path_probe;
 drop role dbsize_path_probe;

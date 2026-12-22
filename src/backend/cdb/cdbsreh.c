@@ -531,6 +531,20 @@ ErrorLogRead(FILE *fp, pg_crc32c *crc)
 			break;
 
 		/*
+		 * The file is not trusted to contain a valid in-memory HeapTuple.
+		 * In particular, a zero or truncated length would put t_data at the
+		 * end of the allocation, where later tuple-header accesses would
+		 * write out of bounds.  Bound the allocation too, before adding the
+		 * HeapTupleData size.
+		 */
+		if (t_len < sizeof(HeapTupleHeaderData) ||
+			(Size) t_len > MaxAllocSize - HEAPTUPLESIZE)
+		{
+			elog(LOG, "invalid tuple length %u in error log", t_len);
+			break;
+		}
+
+		/*
 		 * The tuple is "in-memory" format of HeapTuple.  Allocate the whole
 		 * chunk consecutively.
 		 */
