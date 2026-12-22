@@ -684,12 +684,7 @@ make_partitionedrel_pruneinfo(PlannerInfo *root, RelOptInfo *parentrel,
 			int			subplanidx;
 			int			subpartidx;
 
-			/*
-			 * COPY IGNORE EXTERNAL PARTITIONS leaves the partition's index in
-			 * live_parts, but skips building a RelOptInfo for the foreign table.
-			 * Such a partition has no subplan or subpartition to include in the
-			 * pruning maps.
-			 */
+			/* A missing RelOptInfo cannot have a pruning-map entry. */
 			if (partrel == NULL)
 				continue;
 

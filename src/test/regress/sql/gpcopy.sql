@@ -1224,6 +1224,15 @@ TO '/tmp/test_sales_pruned' IGNORE EXTERNAL PARTITIONS;
 RESET optimizer;
 DROP TABLE sales_prune_key;
 
+-- Partitionwise aggregation also consumes live_parts.  A skipped foreign
+-- partition must not retain an index with no matching part_rels entry.
+SET optimizer = off;
+SET enable_partitionwise_aggregate = on;
+COPY (SELECT date, count(*) FROM sales GROUP BY date)
+TO '/tmp/test_sales_partwise' IGNORE EXTERNAL PARTITIONS;
+RESET enable_partitionwise_aggregate;
+RESET optimizer;
+
 COPY sales TO PROGRAM 'cat > /tmp/test_sales_<SEGID>' ON SEGMENT IGNORE EXTERNAL PARTITIONS;
 
 -- Verify that the files don't contain the row from the external partition.

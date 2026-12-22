@@ -1462,6 +1462,20 @@ RESET optimizer;
 RESET
 DROP TABLE sales_prune_key;
 DROP TABLE
+-- Partitionwise aggregation also consumes live_parts.  A skipped foreign
+-- partition must not retain an index with no matching part_rels entry.
+SET optimizer = off;
+SET
+SET enable_partitionwise_aggregate = on;
+SET
+COPY (SELECT date, count(*) FROM sales GROUP BY date)
+TO '/tmp/test_sales_partwise' IGNORE EXTERNAL PARTITIONS;
+NOTICE:  COPY ignores external partition(s)
+COPY 9
+RESET enable_partitionwise_aggregate;
+RESET
+RESET optimizer;
+RESET
 COPY sales TO PROGRAM 'cat > /tmp/test_sales_<SEGID>' ON SEGMENT IGNORE EXTERNAL PARTITIONS;
 NOTICE:  COPY ignores external partition(s)
 COPY 24

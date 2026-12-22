@@ -406,6 +406,13 @@ expand_partitioned_rtentry(PlannerInfo *root, RelOptInfo *relinfo,
 		if (childrel->rd_rel->relkind == RELKIND_FOREIGN_TABLE &&
 			root->glob->skip_foreign_partitions)
 		{
+			/*
+			 * This relation will not be expanded, so remove its index from
+			 * live_parts as well.  Planner consumers of live_parts expect a
+			 * corresponding part_rels entry for every member.
+			 */
+			relinfo->live_parts = bms_del_member(relinfo->live_parts, i);
+
 			/* print a NOTICE on the first skipped partition */
 			if (!root->glob->foreign_partition_was_skipped)
 			{

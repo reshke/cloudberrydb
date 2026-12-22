@@ -1,12 +1,12 @@
 # COPY IGNORE EXTERNAL PARTITIONS: runtime-pruning null `partrel`
 
-Status: confirmed SQL-reachable release SIGSEGV; minimal fix and regression added on branch `sql-segfault-copy-ignore-external-partitions-null-map`.
+Status: confirmed SQL-reachable release SIGSEGVs in runtime pruning and partitionwise aggregation; fix and regression coverage are on branch `sql-segfault-copy-ignore-external-partitions-null-map`.
 
 ## Root cause
 
-`inherit.c` omits `RelOptInfo` construction for a foreign partition when `root->glob->skip_foreign_partitions` is set, while its partition index remains in `live_parts`. `make_partitionedrel_pruneinfo()` iterates that bitmap and dereferenced `partrel->relid` at `partprune.c:689` without a release-build null check. Execution-time pruning from a scalar subquery causes that path while planning a `COPY (SELECT ...) ... IGNORE EXTERNAL PARTITIONS` statement.
+`inherit.c` omits `RelOptInfo` construction for a foreign partition when `root->glob->skip_foreign_partitions` is set, while its partition index remains in `live_parts` and its `part_rels` slot remains null. Two planner consumers assume each `live_parts` index has a corresponding relation: `make_partitionedrel_pruneinfo()` dereferences `partrel->relid` at `partprune.c:689`, and `create_partitionwise_grouping_paths()` passes `part_rels[i]` to `is_dummy_rel()` at `planner.c:9573`.
 
-The fix skips a null partition relation. Its map entries were initialized to the absent values (`-1` / `InvalidOid`), so the excluded foreign partition is omitted from pruning maps just as it is omitted from the plan.
+The fix removes the skipped foreign partition index from `relinfo->live_parts`, matching the existing behavior for a partition that cannot be opened. The null check in `partprune.c` remains as defense in depth; its map entries are initialized to absent values (`-1` / `InvalidOid`).
 
 ## Reproduction
 
@@ -31,6 +31,14 @@ TO STDOUT WITH IGNORE EXTERNAL PARTITIONS;
 ```
 
 The scalar subquery supplies an execution-time pruning parameter. `IGNORE EXTERNAL PARTITIONS` causes the foreign partition's `part_rels[i]` entry to be null.
+
+The separate partitionwise-aggregate route is:
+
+```sql
+SET enable_partitionwise_aggregate = on;
+COPY (SELECT k, count(*) FROM prune_parent GROUP BY k)
+TO STDOUT WITH IGNORE EXTERNAL PARTITIONS;
+```
 
 ## Release evidence
 
@@ -67,8 +75,52 @@ Program terminated with signal SIGSEGV, Segmentation fault.
 
 GDB's `bt full` at frame 4 reported `partrel = 0x0`; `nparts = 3`. The CASSERT build reaches the same code and raises its `partrel != NULL` assertion (SIGABRT), but the SIGSEGV confirmation above is from a CASSERT-disabled backend.
 
+With only the `partprune.c` null check applied, the partitionwise-aggregate query independently crashed in the release build:
+
+```text
+Program terminated with signal SIGSEGV, Segmentation fault.
+#0  0x00007f0b2c680bec in pthread_kill () from /lib/x86_64-linux-gnu/libc.so.6
+#0  0x00007f0b2c680bec in pthread_kill () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007f0b2c62727e in raise () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000055891a6970b6 in StandardHandlerForSigillSigsegvSigbus_OnMainThread (processName=<optimized out>, postgres_signal_arg=11) at elog.c:5567
+#3  <signal handler called>
+#4  is_dummy_rel (rel=rel@entry=0x0) at joinrels.c:1527
+#5  0x000055891a3f9260 in create_partitionwise_grouping_paths (extra=0x7ffde6dd5eb0, patype=<optimized out>, gd=0x0, agg_costs=0x7ffde6dd5e80, partially_grouped_rel=<optimized out>, grouped_rel=0x55891bff08c8, input_rel=0x55891bfe6438, root=0x55891bfefe40) at planner.c:9573
+#6  create_ordinary_grouping_paths (root=<optimized out>, input_rel=0x55891bfe6438, grouped_rel=0x55891bff08c8, agg_costs=0x7ffde6dd5e80, gd=0x0, extra=0x7ffde6dd5eb0, partially_grouped_rel_p=0x7ffde6dd5e38) at planner.c:4929
+#7  0x000055891a3fc1e5 in create_grouping_paths (gd=0x0, target_parallel_safe=true, target=0x55891bffd0c0, input_rel=0x55891bfe6438, root=0x55891bfefe40) at planner.c:4667
+#8  grouping_planner (root=root@entry=0x55891bfefe40, tuple_fraction=<optimized out>, tuple_fraction@entry=0) at planner.c:2177
+#9  0x000055891a3fde4b in subquery_planner (glob=glob@entry=0x55891bfe6640, parse=<optimized out>, parse@entry=0x55891bfe5e68, parent_root=parent_root@entry=0x0, hasRecursion=hasRecursion@entry=false, tuple_fraction=tuple_fraction@entry=0, config=<optimized out>) at planner.c:1449
+#10 0x000055891a3fe28c in standard_planner (parse=0x55891bfe5e68, parse@entry=0x55891bfe6070, query_string=query_string@entry=0x55891bea8548 "COPY (SELECT k, count(*) FROM prune_parent GROUP BY k) TO STDOUT WITH IGNORE EXTERNAL PARTITIONS;\n", cursorOptions=cursorOptions@entry=6144, boundParams=boundParams@entry=0x0, optimizer_options=optimizer_options@entry=0x55891bfe77b8) at planner.c:612
+#11 0x000055891a3fedf4 in planner (parse=0x55891bfe6070, query_string=0x55891bea8548 "COPY (SELECT k, count(*) FROM prune_parent GROUP BY k) TO STDOUT WITH IGNORE EXTERNAL PARTITIONS;\n", cursorOptions=6144, boundParams=boundParams@entry=0x0) at planner.c:366
+#12 0x000055891a5002d6 in pg_plan_query (querytree=<optimized out>, query_string=<optimized out>, cursorOptions=<optimized out>, boundParams=boundParams@entry=0x0) at postgres.c:1065
+#13 0x000055891a1cd046 in BeginCopy (pstate=0x55891bfe5168, rel=rel@entry=0x0, raw_query=0x55891bfe5370, queryRelId=0, attnamelist=0x0, options=0x55891bea9468, tupDesc=0x0) at copyto.c:1250
+#14 0x000055891a1cd20e in BeginCopyTo (pstate=pstate@entry=0x55891bfe5168, rel=rel@entry=0x0, raw_query=raw_query@entry=0x55891bfe5370, queryRelId=queryRelId@entry=0, filename=0x0, is_program=false, data_dest_cb=0x0, attnamelist=0x0, options=0x55891bea9468) at copyto.c:329
+#15 0x000055891a1c1a3d in DoCopy (pstate=pstate@entry=0x55891bfe5168, stmt=stmt@entry=0x55891bea94b0, stmt_location=<optimized out>, stmt_len=96, processed=processed@entry=0x7ffde6dd6650) at copy.c:514
+#16 0x000055891a5092b0 in standard_ProcessUtility (pstmt=pstmt@entry=0x55891bea9a00, queryString=queryString@entry=0x55891bea8548 "COPY (SELECT k, count(*) FROM prune_parent GROUP BY k) TO STDOUT WITH IGNORE EXTERNAL PARTITIONS;\n", readOnlyTree=<optimized out>, context=context@entry=PROCESS_UTILITY_TOPLEVEL, params=params@entry=0x0, queryEnv=queryEnv@entry=0x0, dest=0x55891aae9880 <debugtupDR>, qc=0x7ffde6dd6a90) at utility.c:876
+#17 0x000055891a509ebd in ProcessUtility (pstmt=pstmt@entry=0x55891bea9a00, queryString=0x55891bea8548 "COPY (SELECT k, count(*) FROM prune_parent GROUP BY k) TO STDOUT WITH IGNORE EXTERNAL PARTITIONS;\n", readOnlyTree=false, context=context@entry=PROCESS_UTILITY_TOPLEVEL, params=0x0, queryEnv=0x0, dest=0x55891aae9880 <debugtupDR>, qc=0x7ffde6dd6a90) at utility.c:604
+#18 0x000055891a5073e3 in PortalRunUtility (portal=portal@entry=0x55891be32dc8, pstmt=pstmt@entry=0x55891bea9a00, isTopLevel=isTopLevel@entry=true, setHoldSnapshot=setHoldSnapshot@entry=false, dest=dest@entry=0x55891aae9880 <debugtupDR>, qc=qc@entry=0x7ffde6dd6a90) at pquery.c:1381
+#19 0x000055891a5075e6 in PortalRunMulti (portal=portal@entry=0x55891be32dc8, isTopLevel=isTopLevel@entry=true, setHoldSnapshot=setHoldSnapshot@entry=false, dest=dest@entry=0x55891aae9880 <debugtupDR>, altdest=altdest@entry=0x55891aae9880 <debugtupDR>, qc=qc@entry=0x7ffde6dd6a90) at pquery.c:1538
+#20 0x000055891a507c6b in PortalRun (portal=portal@entry=0x55891be32dc8, count=count@entry=9223372036854775807, isTopLevel=isTopLevel@entry=true, run_once=run_once@entry=true, dest=dest@entry=0x55891aae9880 <debugtupDR>, altdest=altdest@entry=0x55891aae9880 <debugtupDR>, qc=0x7ffde6dd6a90) at pquery.c:1006
+#21 0x000055891a50064a in exec_simple_query (query_string=0x55891bea8548 "COPY (SELECT k, count(*) FROM prune_parent GROUP BY k) TO STDOUT WITH IGNORE EXTERNAL PARTITIONS;\n") at postgres.c:2013
+#22 0x000055891a505472 in PostgresMain (dbname=<optimized out>, username=username@entry=0x55891bd98420 "postgres") at postgres.c:5940
+#23 0x000055891a505c8c in PostgresSingleUserMain (argc=argc@entry=5, argv=argv@entry=0x55891bdca7e0, username=0x55891bd98420 "postgres") at postgres.c:5262
+#24 0x000055891a00d365 in main (argc=5, argv=0x55891bdca7e0) at main.c:255
+```
+
 ## Fix verification and limits
 
-The patched release backend completed the same COPY in the disposable single-user database (exit status 0, no ERROR or signal). The standalone backend does not print COPY command tags. A later repeat could not launch because this session's synthetic UID 76026 has no passwd/NSS entry; the earlier successful post-fix run is retained in `/tmp/cb-prune-ignore-foreign-20261222-1240/fixed-repro.log`.
+After removing the skipped partition index from `live_parts`, a CASSERT-disabled release backend completed both COPY queries in the disposable single-user database with exit status 0 and no error or signal. Sentinel SELECTs immediately after the pruning and aggregate COPY statements returned `42` and `43`. The standalone backend does not print COPY command tags.
 
-Added a regression to `src/test/regress/sql/gpcopy.sql` and `expected/gpcopy.out`. It uses that test's existing `sales` table after exchanging an external partition, chooses that partition through a scalar-subquery pruning parameter, forces the standard planner, and expects `COPY 0` with `IGNORE EXTERNAL PARTITIONS`. The full multi-segment regression suite was not run in this disposable single-user environment.
+The post-fix commands were:
+
+```sql
+COPY (SELECT * FROM prune_parent WHERE k = (SELECT k FROM prune_keys LIMIT 1))
+TO STDOUT WITH IGNORE EXTERNAL PARTITIONS;
+SELECT 42;
+SET enable_partitionwise_aggregate = on;
+COPY (SELECT k, count(*) FROM prune_parent GROUP BY k)
+TO STDOUT WITH IGNORE EXTERNAL PARTITIONS;
+SELECT 43;
+```
+
+Added regressions to `src/test/regress/sql/gpcopy.sql` and `expected/gpcopy.out`. They use the existing `sales` table after exchanging an external partition, force the standard planner, and cover scalar-subquery runtime pruning (`COPY 0`) and partitionwise aggregation (`COPY 9`). The full multi-segment regression suite was not run in this disposable single-user environment.
