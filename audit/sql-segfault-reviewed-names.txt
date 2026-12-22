@@ -809,3 +809,4 @@ server-core-clang-static-analyzer-sequence-portal-prepare-vacuum-aggregate-index
 server-core-AOCS-blockdir-minipage-size-PGC_USERSET-lowered-below-buffered-entry-count-equality-full-check-skipped-entry-array-OOB-persisted-nEntry162-gp_toolkit.__gp_aoblkdir-copy_out_minipage-ASAN-heap-buffer-overflow-owned-table-no-superuser-confirmed
 server-core-datumstream-LOB-length-review-varlena-size-limited-to-1GB-encryption-prefix-addition-safe-stored-block-header-validated-malformed-blob-needs-corrupt-AO-file-no-SQL-repro-not-counted
 server-core-predicate-lock-OOM-local-held-after-shared-hash-error-only-SSI-correctness-local-state-has-no-shared-pointer-shared-consumers-walk-shared-lists-cleanup-destroys-local-hash-no-SIGSEGV-not-counted
+server-core-PLpgSQL-record-assignment-RETURN-NEXT-QUERY-exception-cleanup-and-dynamic-EXECUTE-USING-size-and-lifetime-review-compiler-bounded-row-fields-and-descriptor-walks-no-SQL-memory-safety-candidate-not-counted
