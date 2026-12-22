@@ -589,3 +589,41 @@ END
 $$;
 
 ROLLBACK;
+
+-- Reject function results that cannot be represented by a tuple descriptor.
+DO $$
+DECLARE
+	arglist text;
+	rejected boolean;
+BEGIN
+	SELECT string_agg(format('OUT out_%s integer', i), ', ')
+	  INTO arglist
+	  FROM generate_series(1, 1665) AS i;
+
+	rejected := false;
+	BEGIN
+		EXECUTE format(
+			'CREATE FUNCTION too_many_plpgsql_out(%s) RETURNS record '
+			'LANGUAGE plpgsql AS %L',
+			arglist, 'BEGIN RETURN; END');
+	EXCEPTION WHEN too_many_columns THEN
+		rejected := true;
+	END;
+	IF NOT rejected THEN
+		RAISE EXCEPTION 'oversized PL/pgSQL result was accepted';
+	END IF;
+
+	rejected := false;
+	BEGIN
+		EXECUTE format(
+			'CREATE FUNCTION too_many_sql_out(%s) RETURNS record '
+			'LANGUAGE SQL AS %L',
+			arglist, 'SELECT 1');
+	EXCEPTION WHEN too_many_columns THEN
+		rejected := true;
+	END;
+	IF NOT rejected THEN
+		RAISE EXCEPTION 'oversized SQL result was accepted';
+	END IF;
+END
+$$;

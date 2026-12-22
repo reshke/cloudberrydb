@@ -1888,6 +1888,17 @@ build_function_result_tupdesc_d(char prokind,
 	if (numoutargs < 2 && prokind != PROKIND_PROCEDURE)
 		return NULL;
 
+	/*
+	 * TupleDescInitEntry() takes an AttrNumber, so reject oversized output
+	 * lists before the attribute number can overflow when narrowed to int16.
+	 */
+	if (numoutargs > MaxTupleAttributeNumber)
+		ereport(ERROR,
+				(errcode(ERRCODE_TOO_MANY_COLUMNS),
+				 errmsg("function result has too many columns"),
+				 errdetail("A function result can have at most %d columns.",
+						   MaxTupleAttributeNumber)));
+
 	desc = CreateTemplateTupleDesc(numoutargs);
 	for (i = 0; i < numoutargs; i++)
 	{

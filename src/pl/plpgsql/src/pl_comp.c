@@ -1989,6 +1989,14 @@ build_row_from_vars(PLpgSQL_variable **vars, int numvars)
 	PLpgSQL_row *row;
 	int			i;
 
+	/* TupleDescInitEntry() takes an AttrNumber, which is an int16. */
+	if (numvars > MaxTupleAttributeNumber)
+		ereport(ERROR,
+				(errcode(ERRCODE_TOO_MANY_COLUMNS),
+				 errmsg("function result has too many columns"),
+				 errdetail("A function result can have at most %d columns.",
+						   MaxTupleAttributeNumber)));
+
 	row = palloc0(sizeof(PLpgSQL_row));
 	row->dtype = PLPGSQL_DTYPE_ROW;
 	row->refname = "(unnamed row)";

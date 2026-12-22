@@ -635,3 +635,4 @@ NOTICE:  f_print_x(1)
 NOTICE:  f_get_x(2)
 NOTICE:  f_print_x(2)
 ROLLBACK;
+DO
