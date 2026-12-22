@@ -2383,6 +2383,7 @@ readGpSegConfig(char * buff, int *total_dbs)
 	GpSegConfigEntry *configs = NULL;
 	GpSegConfigEntry *config = NULL;
 	int rc;
+	int parsed_chars;
 
 	char	hostname[MAXHOSTNAMELEN];
 	char	address[MAXHOSTNAMELEN];
@@ -2398,12 +2399,14 @@ readGpSegConfig(char * buff, int *total_dbs)
 	{
 
 		config = &configs[idx];
+		parsed_chars = -1;
 
-		rc = sscanf(ptr, "%d %d %c %c %c %c %d %s %s %s", (int *)&config->dbid, (int *)&config->segindex,
+		rc = sscanf(ptr, "%d %d %c %c %c %c %d %63s %63s %4095s %n",
+				   (int *)&config->dbid, (int *)&config->segindex,
 				   &config->role, &config->preferred_role, &config->mode, &config->status,
-				   &config->port, hostname, address, datadir);
+				   &config->port, hostname, address, datadir, &parsed_chars);
 
-		if (rc != GPSEGCONFIGNUMATTR)
+		if (rc != GPSEGCONFIGNUMATTR || parsed_chars < 0 || ptr[parsed_chars] != '\0')
 		{
 			cleanGpSegConfigs(configs, idx);
 			ereport(ERROR,
