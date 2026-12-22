@@ -253,7 +253,7 @@ static int get_list(
 	/* list = range {"," range} */
 
 	/* clear the bit string, since the default is 'off'.*/
-	bit_nclear(bits, 0, (high-low+1));
+	bit_nclear(bits, 0, high - low);
 
 	/* process all ranges */
 	done = FALSE;
