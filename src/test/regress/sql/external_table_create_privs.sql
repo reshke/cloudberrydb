@@ -45,8 +45,11 @@ SET SESSION AUTHORIZATION ext_u3;
 create readable external table priv_ext_test1(a int) location ('gpfdist://host.invalid:8000/writable_ext_tbl/file') format 'text';  -- fail
 create writable external table priv_ext_test2(a int) location ('gpfdist://host.invalid:8000/writable_ext_tbl/file') format 'text';  -- fail
 create readable external web table priv_ext_test3(a int) location ('http://host.invalid:8000/writable_ext_tbl/file') format 'text';
+create readable external web table priv_ext_valid_ipv6(a int) location ('http://[::1]/file') on all format 'text';
+create readable external web table priv_ext_bad_ipv6(a int) location ('http://[x/a]:1') format 'text'; -- fail
 
 drop external table priv_ext_test3;
+drop external table priv_ext_valid_ipv6;
 RESET SESSION AUTHORIZATION;
 
 --

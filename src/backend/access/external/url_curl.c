@@ -1050,11 +1050,16 @@ make_url(const char *url, bool is_ipv6)
 					 errmsg("unexpected IPv6 format %s", url)));
 		hostname_end += 1;
 
+		if (hostname_end > authority_end)
+			ereport(ERROR,
+					(errcode(ERRCODE_SYNTAX_ERROR),
+					 errmsg("unexpected IPv6 format %s", url)));
+
 		if (hostname_end[0] == ':')
 		{
 			/* port number exists in this url. get it */
 			len = authority_end - hostname_end;
-			if (len > 8)
+			if (len < 0 || len > 8)
 				ereport(ERROR,
 						(errcode(ERRCODE_SYNTAX_ERROR),
 						 errmsg("<port> substring size must not exceed 8 characters")));

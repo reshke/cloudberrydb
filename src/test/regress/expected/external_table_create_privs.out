@@ -53,7 +53,11 @@ ERROR:  permission denied: no privilege to create a readable gpfdist(s) external
 create writable external table priv_ext_test2(a int) location ('gpfdist://host.invalid:8000/writable_ext_tbl/file') format 'text';  -- fail
 ERROR:  permission denied: no privilege to create a writable gpfdist(s) external table
 create readable external web table priv_ext_test3(a int) location ('http://host.invalid:8000/writable_ext_tbl/file') format 'text';
+create readable external web table priv_ext_valid_ipv6(a int) location ('http://[::1]/file') on all format 'text';
+create readable external web table priv_ext_bad_ipv6(a int) location ('http://[x/a]:1') format 'text'; -- fail
+ERROR:  invalid URI 'http://[x/a]:1': IPv6 host is missing closing bracket
 drop external table priv_ext_test3;
+drop external table priv_ext_valid_ipv6;
 RESET SESSION AUTHORIZATION;
 --
 -- Role to create RET gpfdist and create RET gpfdist

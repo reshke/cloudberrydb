@@ -142,6 +142,11 @@ ParseExternalTableUri(const char *uri_str)
 			 * (e.g. [2620:0:170:610::11]:8080/path/data.txt ) then we 
 			 * we start our search for the :port after the closing ].
 			 */
+			if (uri->hostname[0] == '[' && strchr(uri->hostname, ']') == NULL)
+				ereport(ERROR,
+						(errcode(ERRCODE_SYNTAX_ERROR),
+						 errmsg("invalid URI '%s': IPv6 host is missing closing bracket", uri_str)));
+
 			p = strchr(uri->hostname, ']');
 			if (p) 
 			{
