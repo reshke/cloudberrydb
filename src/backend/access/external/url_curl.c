@@ -89,6 +89,7 @@ typedef struct
 	{
 		char	   	*ptr;		/* palloc-ed buffer */
 		char		*cptr;
+		size_t		cmax;		/* capacity of the compressed-data buffer */
 		int			max;
 		int			bot,
 					top;
@@ -425,8 +426,10 @@ header_callback(void *ptr_, size_t size, size_t nmemb, void *userp)
 			if (url->for_write && url->zstd)
 			{	
 				url->curl->zstd_cctx = ZSTD_createCCtx();
-				// allocate out.cptr whose size equals to out.ptr
-				url->out.cptr = (char *) palloc(writable_external_table_bufsize * 1024);
+				if (url->curl->zstd_cctx == NULL)
+					ereport(ERROR,
+							(errcode(ERRCODE_OUT_OF_MEMORY),
+							 errmsg("could not initialize ZSTD compressor")));
 				url->lastsize = 0;
 			}
 			else if (url->zstd)
@@ -1633,10 +1636,38 @@ decompress_zstd_data(ZSTD_DCtx* ctx, ZSTD_inBuffer* bin, ZSTD_outBuffer* bout)
 	return ret;
 }
 
-static int
+static size_t
 compress_zstd_data(URL_CURL_FILE *file)
 {
-	return ZSTD_compressCCtx(file->curl->zstd_cctx, file->out.cptr, file->out.top, file->out.ptr, file->out.top, file->zstd);
+	size_t		compressed_capacity;
+	size_t		compressed_size;
+
+	compressed_capacity = ZSTD_compressBound((size_t) file->out.top);
+	if (compressed_capacity == 0 || ZSTD_isError(compressed_capacity))
+		ereport(ERROR,
+				(errcode(ERRCODE_CONNECTION_FAILURE),
+				 errmsg("could not determine ZSTD compression buffer size")));
+
+	if (file->out.cmax < compressed_capacity)
+	{
+		if (file->out.cptr == NULL)
+			file->out.cptr = palloc(compressed_capacity);
+		else
+			file->out.cptr = repalloc(file->out.cptr, compressed_capacity);
+		file->out.cmax = compressed_capacity;
+	}
+
+	compressed_size = ZSTD_compressCCtx(file->curl->zstd_cctx,
+										 file->out.cptr, file->out.cmax,
+										 file->out.ptr, (size_t) file->out.top,
+										 file->zstd);
+	if (ZSTD_isError(compressed_size))
+		ereport(ERROR,
+				(errcode(ERRCODE_CONNECTION_FAILURE),
+				 errmsg("ZSTD compression failed: %s",
+						ZSTD_getErrorName(compressed_size))));
+
+	return compressed_size;
 }
 #endif
 
@@ -1911,9 +1942,10 @@ static void
 gp_proto0_write(URL_CURL_FILE *file, CopyToState pstate)
 {	
 	char*		buf;
-	int		nbytes;
+	size_t		nbytes;
 #ifdef USE_ZSTD
-	if(file->zstd){
+	if (file->zstd)
+	{
 		nbytes = compress_zstd_data(file);
 		buf = file->out.cptr;
 	}
@@ -1921,7 +1953,7 @@ gp_proto0_write(URL_CURL_FILE *file, CopyToState pstate)
 #endif
 	{
 		buf = file->out.ptr;
-	 	nbytes = file->out.top;
+		nbytes = (size_t) file->out.top;
 	}
 
 	if (nbytes == 0)
@@ -1931,7 +1963,8 @@ gp_proto0_write(URL_CURL_FILE *file, CopyToState pstate)
 	CURL_EASY_SETOPT(file->curl->handle, CURLOPT_POSTFIELDS, buf);
 
 	/* set the size of the postfields data */
-	CURL_EASY_SETOPT(file->curl->handle, CURLOPT_POSTFIELDSIZE, nbytes);
+	CURL_EASY_SETOPT(file->curl->handle, CURLOPT_POSTFIELDSIZE_LARGE,
+					 (curl_off_t) nbytes);
 
 	/* set sequence number */
 	char seq[128] = {0};
@@ -2022,14 +2055,6 @@ curl_fwrite(char *buf, int nbytes, URL_CURL_FILE *file, CopyToState pstate)
 			if (!newbuf)
 				elog(ERROR, "out of memory (curl_fwrite)");
 			file->out.ptr = newbuf;
-			
-			if (file->zstd) 
-			{
-				newbuf = repalloc(file->out.cptr, n);
-				if (!newbuf)
-					elog(ERROR, "out of compress memory (curl_fwrite)");
-				file->out.cptr = newbuf;
-			}
 
 			file->out.max = n;
 
