@@ -2773,7 +2773,7 @@ updateSegmentModeStatus(int16 dbid, char mode, char status)
 
 	configs = readGpSegConfigFromETCD(&total_dbs, false);
 
-	rewrite_buf = palloc0(SEGMENT_CONFIGURATION_ONE_LINE_LENGTH * (total_dbs - 1));
+	rewrite_buf = palloc0(SEGMENT_CONFIGURATION_ONE_LINE_LENGTH * (total_dbs + 1));
 	rewrite_ptr = rewrite_buf;
 	for (index = 0; index < total_dbs; index++)
 	{
