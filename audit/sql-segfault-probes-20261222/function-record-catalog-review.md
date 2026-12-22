@@ -92,16 +92,21 @@ Program terminated with signal SIGSEGV, Segmentation fault.
 #9  PostgresSingleUserMain ()
 ```
 
-The Cloudberry source-level path has the same unchecked `AttrNumber` call and
-the Cloudberry debug run confirms SQL reachability. A release Cloudberry binary
-was not available in this worktree, so its release signal is inferred from the
-unchecked Cloudberry source and corroborated by the PostgreSQL 16.15 release
-run; no Cloudberry release SIGSEGV is claimed here.
+The Cloudberry source-level path has the same unchecked `AttrNumber` call.
+I later confirmed the crash on a CASSERT-disabled Cloudberry 16.9 build
+(configured with `--disable-cassert`, `-O1 -g`). To isolate the vulnerable
+site, I temporarily rebuilt only `src/pl/plpgsql/src/pl_comp.c` from the
+parent of this finding's fix commit; the rest of the build was the rollup
+release-type build. Running the generated 32,768-OUT function definition as
+`fn_probe` in an isolated single-user PGDATA terminated Cloudberry with
+SIGSEGV (exit status 139).
 
-The cassert run used the isolated single-user backend because this environment
-does not permit TCP or Unix-domain socket creation. The release corroboration
-also used single-user mode. At the time of these crash runs, production source
-had not been changed.
+After restoring the patched `pl_comp.c` and reinstalling `plpgsql.so`, the
+same SQL returned `ERROR 54011: function result has too many columns`, and the
+following `SELECT 42` succeeded (process exit status 0). The release Cloudberry
+run used single-user mode and `SET ROLE fn_probe`; no GDB backtrace was
+captured for that release run. The separate PostgreSQL 16.15 release run above
+still provides the GDB stack through `TupleDescInitEntry()`.
 
 ## Patch and verification
 
