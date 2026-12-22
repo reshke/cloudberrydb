@@ -119,3 +119,24 @@ HINT:  For non-partitioned tables, run analyze <table_name>(<column_list>). For 
   1 | test_update | 11
 (10 rows)
 
+-- Lowering the minipage limit below the number of already buffered entries
+-- must flush the current minipage before adding another entry.
+create table uaocs_minipage_size_test (i int) with (appendonly=true, orientation=column) distributed by (i);
+CREATE TABLE
+create index uaocs_minipage_size_test_idx on uaocs_minipage_size_test(i);
+CREATE INDEX
+insert into uaocs_minipage_size_test select generate_series(1,60000);
+INSERT 0 60000
+set gp_blockdirectory_minipage_size = 1;
+SET
+reset gp_blockdirectory_minipage_size;
+RESET
+select count(*) > 0 from gp_toolkit.__gp_aoblkdir('uaocs_minipage_size_test'::regclass);
+ ?column? 
+----------
+ t
+(1 row)
+
+drop table uaocs_minipage_size_test;
+DROP TABLE
+
