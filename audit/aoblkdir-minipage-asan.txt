@@ -1,0 +1,105 @@
+PostgreSQL stand-alone backend 16.9
+backend> backend> backend> =================================================================
+==5==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x520000005fe0 at pc 0x7f16c1122303 bp 0x7fffc36915d0 sp 0x7fffc3690d78
+WRITE of size 3904 at 0x520000005fe0 thread T0
+    #0 0x7f16c1122302 in memcpy ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors_memintrinsics.inc:115
+    #1 0x5630598adbcf in memcpy /usr/include/x86_64-linux-gnu/bits/string_fortified.h:29
+    #2 0x5630598adbcf in copy_out_minipage ../../../../src/include/cdb/cdbappendonlyblockdirectory.h:360
+    #3 0x5630598adbcf in gp_aoblkdir src/backend/access/appendonly/appendonly_blkdir_udf.c:150
+    #4 0x7f16bd004345 in gp_aoblkdir_wrapper gpcontrib/gp_internal_tools/gp_ao_co_diagnostics.c:247
+    #5 0x563059d02b36 in ExecMakeTableFunctionResult src/backend/executor/execSRF.c:241
+    #6 0x563059d46d8a in FunctionNext_guts src/backend/executor/nodeFunctionscan.c:163
+    #7 0x563059d46d8a in FunctionNext src/backend/executor/nodeFunctionscan.c:343
+    #8 0x563059d052cd in ExecScanFetch src/backend/executor/execScan.c:136
+    #9 0x563059d05561 in ExecScan src/backend/executor/execScan.c:187
+    #10 0x563059d44a40 in ExecFunctionScan src/backend/executor/nodeFunctionscan.c:375
+    #11 0x563059cfc4a9 in ExecProcNodeGPDB src/backend/executor/execProcnode.c:672
+    #12 0x563059cfc5d1 in ExecProcNodeFirst src/backend/executor/execProcnode.c:633
+    #13 0x563059d2165a in ExecProcNode ../../../src/include/executor/executor.h:305
+    #14 0x563059d2165a in fetch_input_tuple src/backend/executor/nodeAgg.c:581
+    #15 0x563059d360a9 in agg_retrieve_direct src/backend/executor/nodeAgg.c:2573
+    #16 0x563059d360a9 in ExecAgg src/backend/executor/nodeAgg.c:2381
+    #17 0x563059cfc4a9 in ExecProcNodeGPDB src/backend/executor/execProcnode.c:672
+    #18 0x563059cfc5d1 in ExecProcNodeFirst src/backend/executor/execProcnode.c:633
+    #19 0x563059cdd83e in ExecProcNode ../../../src/include/executor/executor.h:305
+    #20 0x563059cdd83e in ExecutePlan src/backend/executor/execMain.c:2900
+    #21 0x563059cde4ce in standard_ExecutorRun src/backend/executor/execMain.c:1038
+    #22 0x563059cdf83a in ExecutorRun src/backend/executor/execMain.c:846
+    #23 0x56305a40e526 in PortalRunSelect src/backend/tcop/pquery.c:1142
+    #24 0x56305a413bad in PortalRun src/backend/tcop/pquery.c:983
+    #25 0x56305a4039bb in exec_simple_query src/backend/tcop/postgres.c:2013
+    #26 0x56305a4090da in PostgresMain src/backend/tcop/postgres.c:5940
+    #27 0x56305a40dfd4 in PostgresSingleUserMain src/backend/tcop/postgres.c:5262
+    #28 0x563059e657c2 in main src/backend/main/main.c:255
+    #29 0x7f16c04231c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #30 0x7f16c042328a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #31 0x5630595fee94 in _start (/tmp/cb-url-curl-zstd-write-install/bin/postgres+0x488e94) (BuildId: 26eabfc544da362234102eecfc9c5b6574e36d7a)
+0x520000005fe0 is located 0 bytes after 3936-byte region [0x520000005080,0x520000005fe0)
+allocated by thread T0 here:
+    #0 0x7f16c11249c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0x56305a835919 in malloc_and_store_metadata src/backend/utils/mmgr/memprot.c:408
+    #2 0x56305a835919 in gp_malloc src/backend/utils/mmgr/memprot.c:488
+    #3 0x56305a81e79d in AllocSetAlloc src/backend/utils/mmgr/aset.c:899
+    #4 0x56305a82dfc3 in palloc0 src/backend/utils/mmgr/mcxt.c:1549
+    #5 0x5630598ad787 in gp_aoblkdir src/backend/access/appendonly/appendonly_blkdir_udf.c:115
+    #6 0x7f16bd004345 in gp_aoblkdir_wrapper gpcontrib/gp_internal_tools/gp_ao_co_diagnostics.c:247
+    #7 0x563059d02b36 in ExecMakeTableFunctionResult src/backend/executor/execSRF.c:241
+    #8 0x563059d46d8a in FunctionNext_guts src/backend/executor/nodeFunctionscan.c:163
+    #9 0x563059d46d8a in FunctionNext src/backend/executor/nodeFunctionscan.c:343
+    #10 0x563059d052cd in ExecScanFetch src/backend/executor/execScan.c:136
+    #11 0x563059d05561 in ExecScan src/backend/executor/execScan.c:187
+    #12 0x563059d44a40 in ExecFunctionScan src/backend/executor/nodeFunctionscan.c:375
+    #13 0x563059cfc4a9 in ExecProcNodeGPDB src/backend/executor/execProcnode.c:672
+    #14 0x563059cfc5d1 in ExecProcNodeFirst src/backend/executor/execProcnode.c:633
+    #15 0x563059d2165a in ExecProcNode ../../../src/include/executor/executor.h:305
+    #16 0x563059d2165a in fetch_input_tuple src/backend/executor/nodeAgg.c:581
+    #17 0x563059d360a9 in agg_retrieve_direct src/backend/executor/nodeAgg.c:2573
+    #18 0x563059d360a9 in ExecAgg src/backend/executor/nodeAgg.c:2381
+    #19 0x563059cfc4a9 in ExecProcNodeGPDB src/backend/executor/execProcnode.c:672
+    #20 0x563059cfc5d1 in ExecProcNodeFirst src/backend/executor/execProcnode.c:633
+    #21 0x563059cdd83e in ExecProcNode ../../../src/include/executor/executor.h:305
+    #22 0x563059cdd83e in ExecutePlan src/backend/executor/execMain.c:2900
+    #23 0x563059cde4ce in standard_ExecutorRun src/backend/executor/execMain.c:1038
+    #24 0x563059cdf83a in ExecutorRun src/backend/executor/execMain.c:846
+    #25 0x56305a40e526 in PortalRunSelect src/backend/tcop/pquery.c:1142
+    #26 0x56305a413bad in PortalRun src/backend/tcop/pquery.c:983
+    #27 0x56305a4039bb in exec_simple_query src/backend/tcop/postgres.c:2013
+    #28 0x56305a4090da in PostgresMain src/backend/tcop/postgres.c:5940
+    #29 0x56305a40dfd4 in PostgresSingleUserMain src/backend/tcop/postgres.c:5262
+    #30 0x563059e657c2 in main src/backend/main/main.c:255
+    #31 0x7f16c04231c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #32 0x7f16c042328a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #33 0x5630595fee94 in _start (/tmp/cb-url-curl-zstd-write-install/bin/postgres+0x488e94) (BuildId: 26eabfc544da362234102eecfc9c5b6574e36d7a)
+SUMMARY: AddressSanitizer: heap-buffer-overflow ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors_memintrinsics.inc:115 in memcpy
+Shadow bytes around the buggy address:
+  0x520000005d00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x520000005d80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x520000005e00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x520000005e80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x520000005f00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x520000005f80: 00 00 00 00 00 00 00 00 00 00 00 00[fa]fa fa fa
+  0x520000006000: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x520000006080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x520000006100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x520000006180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x520000006200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==5==ABORTING

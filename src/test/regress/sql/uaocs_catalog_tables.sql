@@ -40,3 +40,22 @@ select * from gp_toolkit.__gp_aovisimap_hidden_info('uaocs_table_check_hidden_tu
 vacuum full uaocs_table_check_hidden_tup_count_after_update;
 select segno,hidden_tupcount from gp_toolkit.__gp_aovisimap_hidden_info('uaocs_table_check_hidden_tup_count_after_update'::regclass);
 select * from uaocs_table_check_hidden_tup_count_after_update;
+
+-- Lowering the minipage limit below the number of already buffered entries
+-- must flush the current minipage before adding another entry.
+create table uaocs_minipage_size_test (i int) with (appendonly=true, orientation=column) distributed by (i);
+create index uaocs_minipage_size_test_idx on uaocs_minipage_size_test(i);
+insert into uaocs_minipage_size_test select generate_series(1,60000);
+set gp_blockdirectory_minipage_size = 1;
+-- Send each INSERT as its own command so the buffered minipage is reloaded.
+\o /dev/null
+\set ECHO none
+select format('insert into uaocs_minipage_size_test select generate_series(%s, %s)',
+              60001 + (g - 1) * 10000, 70000 + (g - 1) * 10000)
+from generate_series(1, 160) as g
+\gexec
+\set ECHO all
+\o
+reset gp_blockdirectory_minipage_size;
+select count(*) > 0 from gp_toolkit.__gp_aoblkdir('uaocs_minipage_size_test'::regclass);
+drop table uaocs_minipage_size_test;

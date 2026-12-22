@@ -93,7 +93,7 @@ typedef struct MinipagePerColumnGroup
 							  / sizeof(MinipageEntry))
 
 #define IsMinipageFull(minipagePerColumnGroup) \
-	((minipagePerColumnGroup)->numMinipageEntries == (uint32) gp_blockdirectory_minipage_size)
+	((minipagePerColumnGroup)->numMinipageEntries >= (uint32) gp_blockdirectory_minipage_size)
 
 #define InvalidEntryNum (-1)
 
@@ -349,21 +349,33 @@ copy_out_minipage(MinipagePerColumnGroup *minipageInfo,
 {
 	struct varlena *value;
 	struct varlena *detoast_value;
+	uint32		detoast_size;
+	uint32		num_minipage_entries;
 
 	Assert(!minipage_isnull);
 
 	value = (struct varlena *)
 		DatumGetPointer(minipage_value);
 	detoast_value = pg_detoast_datum(value);
-	Assert(VARSIZE(detoast_value) <= minipage_size(NUM_MINIPAGE_ENTRIES));
+	detoast_size = VARSIZE(detoast_value);
+	if (detoast_size < minipage_size(0) ||
+		detoast_size > minipage_size(NUM_MINIPAGE_ENTRIES))
+		ereport(ERROR,
+				(errcode(ERRCODE_DATA_CORRUPTED),
+				 errmsg("invalid append-only block directory minipage size")));
 
-	memcpy(minipageInfo->minipage, detoast_value, VARSIZE(detoast_value));
+	memcpy(minipageInfo->minipage, detoast_value, detoast_size);
 	if (detoast_value != value)
 		pfree(detoast_value);
 
-	Assert(minipageInfo->minipage->nEntry <= NUM_MINIPAGE_ENTRIES);
+	num_minipage_entries = minipageInfo->minipage->nEntry;
+	if (num_minipage_entries > NUM_MINIPAGE_ENTRIES ||
+		detoast_size < minipage_size(num_minipage_entries))
+		ereport(ERROR,
+				(errcode(ERRCODE_DATA_CORRUPTED),
+				 errmsg("invalid append-only block directory minipage entry count")));
 
-	minipageInfo->numMinipageEntries = minipageInfo->minipage->nEntry;
+	minipageInfo->numMinipageEntries = num_minipage_entries;
 }
 
 static inline void

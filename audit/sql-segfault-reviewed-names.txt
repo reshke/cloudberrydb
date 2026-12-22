@@ -806,3 +806,4 @@ server-core-AO-blockdir-findFileSegInfo-partial-scan-OOB-candidate-rejected-inva
 server-core-COPY-zero-column-heap-table-one-row-text-and-binary-COPY-TO-and-empty-targetlist-query-followup42-no-SIGSEGV
 server-core-runtime-filter-heterogeneous-partition-physical-attnums-join-valid-explain-analyze-ERROR-invalid-attribute-number-3-not-SIGSEGV-not-counted
 server-core-clang-static-analyzer-sequence-portal-prepare-vacuum-aggregate-index-function-type-opclass-subscription-foreign-extension-commands-no-confirmed-SQL-SIGSEGV; extension-search_path_buffer-warning-false-positive-same-Gp_role-guard-initializes-before-dispatch; extension-strdup-leak-and-typecmds-dead-store-not-crash
+server-core-AOCS-blockdir-minipage-size-PGC_USERSET-lowered-below-buffered-entry-count-equality-full-check-skipped-entry-array-OOB-persisted-nEntry162-gp_toolkit.__gp_aoblkdir-copy_out_minipage-ASAN-heap-buffer-overflow-owned-table-no-superuser-confirmed
