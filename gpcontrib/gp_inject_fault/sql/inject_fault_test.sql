@@ -4,6 +4,28 @@
 -- m/ERROR:  extension "gp_inject_fault" already exists/
 -- end_matchignore
 CREATE EXTENSION gp_inject_fault;
+-- Oversized protocol tokens must be rejected before the fault handler parses
+-- them into its fixed-size fields.
+DO $$
+DECLARE
+    target_dbid int4;
+BEGIN
+    SELECT dbid INTO target_dbid
+      FROM gp_segment_configuration
+     WHERE role = 'p' AND content = 0;
+
+    BEGIN
+        PERFORM gp_inject_fault(repeat('H', 1000), 'invalid-type', target_dbid);
+        RAISE EXCEPTION 'expected an oversized fault name to be rejected';
+    EXCEPTION WHEN OTHERS THEN
+        IF position('invalid fault message' IN SQLERRM) = 0 THEN
+            RAISE;
+        END IF;
+    END;
+
+    RAISE NOTICE 'oversized fault name rejected';
+END
+$$;
 begin;
 -- inject fault of type sleep on all primaries
 select gp_inject_fault('finish_prepared_after_record_commit_prepared',
