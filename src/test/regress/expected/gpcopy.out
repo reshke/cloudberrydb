@@ -1446,6 +1446,22 @@ NOTICE:  COPY ignores external partition(s)
 COPY 24
 COPY sales TO PROGRAM 'cat > /tmp/test_sales_with_external';
 COPY 25
+-- Runtime pruning must tolerate the ignored external partition, which has no
+-- RelOptInfo in the planner's partition relation array.
+CREATE TABLE sales_prune_key(d date) DISTRIBUTED RANDOMLY;
+CREATE TABLE
+INSERT INTO sales_prune_key VALUES ('2017-12-01');
+INSERT 0 1
+SET optimizer = off;
+SET
+COPY (SELECT * FROM sales WHERE date = (SELECT d FROM sales_prune_key LIMIT 1))
+TO '/tmp/test_sales_pruned' IGNORE EXTERNAL PARTITIONS;
+NOTICE:  COPY ignores external partition(s)
+COPY 0
+RESET optimizer;
+RESET
+DROP TABLE sales_prune_key;
+DROP TABLE
 COPY sales TO PROGRAM 'cat > /tmp/test_sales_<SEGID>' ON SEGMENT IGNORE EXTERNAL PARTITIONS;
 NOTICE:  COPY ignores external partition(s)
 COPY 24

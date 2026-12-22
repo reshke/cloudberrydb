@@ -1213,6 +1213,17 @@ ALTER TABLE sales EXCHANGE PARTITION dec17 WITH TABLE ext_dec17;
 DROP TABLE ext_dec17;
 COPY sales TO PROGRAM 'cat > /tmp/test_sales_all' IGNORE EXTERNAL PARTITIONS;
 COPY sales TO PROGRAM 'cat > /tmp/test_sales_with_external';
+
+-- Runtime pruning must tolerate the ignored external partition, which has no
+-- RelOptInfo in the planner's partition relation array.
+CREATE TABLE sales_prune_key(d date) DISTRIBUTED RANDOMLY;
+INSERT INTO sales_prune_key VALUES ('2017-12-01');
+SET optimizer = off;
+COPY (SELECT * FROM sales WHERE date = (SELECT d FROM sales_prune_key LIMIT 1))
+TO '/tmp/test_sales_pruned' IGNORE EXTERNAL PARTITIONS;
+RESET optimizer;
+DROP TABLE sales_prune_key;
+
 COPY sales TO PROGRAM 'cat > /tmp/test_sales_<SEGID>' ON SEGMENT IGNORE EXTERNAL PARTITIONS;
 
 -- Verify that the files don't contain the row from the external partition.
