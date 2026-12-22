@@ -1,0 +1,172 @@
+==5==ERROR: AddressSanitizer: heap-use-after-free on address 0x51d000019b30 at pc 0x7f56c86b396f bp 0x7ffdec766bc0 sp 0x7ffdec766368
+READ of size 164 at 0x51d000019b30 thread T0
+    #0 0x7f56c86b396e in strlen ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:391
+    #1 0x562c348819d0 in dopr /tmp/cb-url-curl-probe-fcd0da1/src/port/snprintf.c:441
+    #2 0x562c34883347 in pg_vsnprintf /tmp/cb-url-curl-probe-fcd0da1/src/port/snprintf.c:195
+    #3 0x562c3486a046 in pvsnprintf /tmp/cb-url-curl-probe-fcd0da1/src/common/psprintf.c:107
+    #4 0x562c3486cf0a in appendStringInfoVA /tmp/cb-url-curl-probe-fcd0da1/src/common/stringinfo.c:162
+    #5 0x562c3466afc2 in errcontext_msg /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/error/elog.c:1612
+    #6 0x562c33c95b0a in _SPI_error_callback /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/spi.c:3209
+    #7 0x562c346606b7 in errfinish /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/error/elog.c:628
+    #8 0x562c343ee434 in int4div /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/adt/int.c:870
+    #9 0x562c33b8c502 in ExecInterpExpr /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execExprInterp.c:770
+    #10 0x562c33b7eb5b in ExecInterpExprStillValid /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execExprInterp.c:1956
+    #11 0x7f56c4207e0e in ExecEvalExprSwitchContext /tmp/cb-next30-work-20261222/src/include/executor/executor.h:404
+    #12 0x7f56c4207e0e in pgoutput_row_filter_exec_expr /tmp/cb-next30-work-20261222/src/backend/replication/pgoutput/pgoutput.c:852
+    #13 0x7f56c420db93 in pgoutput_row_filter /tmp/cb-next30-work-20261222/src/backend/replication/pgoutput/pgoutput.c:1306
+    #14 0x7f56c420db93 in pgoutput_change /tmp/cb-next30-work-20261222/src/backend/replication/pgoutput/pgoutput.c:1529
+    #15 0x562c34158d86 in change_cb_wrapper /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/logical.c:1118
+    #16 0x562c3417b388 in ReorderBufferApplyChange /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/reorderbuffer.c:1969
+    #17 0x562c3417b388 in ReorderBufferProcessTXN /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/reorderbuffer.c:2247
+    #18 0x562c3417fc38 in ReorderBufferReplay /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/reorderbuffer.c:2704
+    #19 0x562c3417fe91 in ReorderBufferCommit /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/reorderbuffer.c:2728
+    #20 0x562c3414e3aa in DecodeCommit /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/decode.c:738
+    #21 0x562c3414e3aa in xact_decode /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/decode.c:247
+    #22 0x562c3414d0b9 in LogicalDecodingProcessRecord /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/decode.c:119
+    #23 0x562c34162b4a in pg_logical_slot_get_changes_guts /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/logicalfuncs.c:258
+    #24 0x562c341633aa in pg_logical_slot_peek_binary_changes /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/logicalfuncs.c:352
+    #25 0x562c33bc058e in ExecMakeTableFunctionResult /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execSRF.c:241
+    #26 0x562c33c047e2 in FunctionNext_guts /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/nodeFunctionscan.c:163
+    #27 0x562c33c047e2 in FunctionNext /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/nodeFunctionscan.c:343
+    #28 0x562c33bc2d25 in ExecScanFetch /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execScan.c:136
+    #29 0x562c33bc31a1 in ExecScan /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execScan.c:204
+    #30 0x562c33c02498 in ExecFunctionScan /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/nodeFunctionscan.c:375
+    #31 0x562c33bb9f01 in ExecProcNodeGPDB /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execProcnode.c:672
+    #32 0x562c33bba029 in ExecProcNodeFirst /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execProcnode.c:633
+    #33 0x562c33b9b296 in ExecProcNode ../../../src/include/executor/executor.h:305
+    #34 0x562c33b9b296 in ExecutePlan /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execMain.c:2900
+    #35 0x562c33b9bf26 in standard_ExecutorRun /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execMain.c:1038
+    #36 0x562c33b9d292 in ExecutorRun /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execMain.c:846
+    #37 0x562c33c9d738 in _SPI_pquery /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/spi.c:3100
+    #38 0x562c33c9e99a in _SPI_execute_plan /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/spi.c:2793
+    #39 0x562c33ca009e in SPI_execute_plan_with_paramlist /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/spi.c:778
+    #40 0x7f56b607cad8 in exec_run_select /tmp/cb-url-curl-probe-fcd0da1/src/pl/plpgsql/src/pl_exec.c:5851
+    #41 0x7f56b6087a12 in exec_stmt_perform /tmp/cb-url-curl-probe-fcd0da1/src/pl/plpgsql/src/pl_exec.c:2174
+    #42 0x7f56b6087a12 in exec_stmts /tmp/cb-url-curl-probe-fcd0da1/src/pl/plpgsql/src/pl_exec.c:2026
+    #43 0x7f56b608f44d in exec_stmt_block /tmp/cb-url-curl-probe-fcd0da1/src/pl/plpgsql/src/pl_exec.c:1796
+    #44 0x7f56b60875ba in exec_stmts /tmp/cb-url-curl-probe-fcd0da1/src/pl/plpgsql/src/pl_exec.c:2018
+    #45 0x7f56b6090069 in exec_stmt_block /tmp/cb-url-curl-probe-fcd0da1/src/pl/plpgsql/src/pl_exec.c:1945
+    #46 0x7f56b6090434 in exec_toplevel_block /tmp/cb-url-curl-probe-fcd0da1/src/pl/plpgsql/src/pl_exec.c:1636
+    #47 0x7f56b6091aa9 in plpgsql_exec_function /tmp/cb-url-curl-probe-fcd0da1/src/pl/plpgsql/src/pl_exec.c:625
+    #48 0x7f56b60ac9d2 in plpgsql_inline_handler /tmp/cb-url-curl-probe-fcd0da1/src/pl/plpgsql/src/pl_handler.c:376
+    #49 0x562c346783fd in FunctionCall1Coll /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/fmgr/fmgr.c:1112
+    #50 0x562c3467ada2 in OidFunctionCall1Coll /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/fmgr/fmgr.c:1390
+    #51 0x562c33a13b91 in ExecuteDoStmt /tmp/cb-url-curl-probe-fcd0da1/src/backend/commands/functioncmds.c:2669
+    #52 0x562c342d4a34 in standard_ProcessUtility /tmp/cb-url-curl-probe-fcd0da1/src/backend/tcop/utility.c:834
+    #53 0x562c342d623c in ProcessUtility /tmp/cb-url-curl-probe-fcd0da1/src/backend/tcop/utility.c:604
+    #54 0x562c342cff84 in PortalRunUtility /tmp/cb-url-curl-probe-fcd0da1/src/backend/tcop/pquery.c:1381
+    #55 0x562c342d030a in PortalRunMulti /tmp/cb-url-curl-probe-fcd0da1/src/backend/tcop/pquery.c:1538
+    #56 0x562c342d1157 in PortalRun /tmp/cb-url-curl-probe-fcd0da1/src/backend/tcop/pquery.c:1006
+    #57 0x562c342c12c6 in exec_simple_query /tmp/cb-url-curl-probe-fcd0da1/src/backend/tcop/postgres.c:2013
+    #58 0x562c342c69e5 in PostgresMain /tmp/cb-url-curl-probe-fcd0da1/src/backend/tcop/postgres.c:5940
+    #59 0x562c342cb8df in PostgresSingleUserMain /tmp/cb-url-curl-probe-fcd0da1/src/backend/tcop/postgres.c:5262
+    #60 0x562c33d2321a in main /tmp/cb-url-curl-probe-fcd0da1/src/backend/main/main.c:255
+    #61 0x7f56c7a371c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #62 0x7f56c7a3728a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #63 0x562c334bce74 in _start (/tmp/cb-url-curl-asan-install/bin/postgres+0x488e74) (BuildId: f24688d87a971d9b33e5b241482b0ffef6fc1e14)
+
+0x51d000019b30 is located 176 bytes inside of 2056-byte region [0x51d000019a80,0x51d00001a288)
+freed by thread T0 here:
+    #0 0x7f56c87324d8 in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52
+    #1 0x562c346f3448 in gp_free /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/mmgr/memprot.c:558
+    #2 0x562c346dba99 in AllocSetReset /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/mmgr/aset.c:736
+    #3 0x562c346e9cce in MemoryContextResetOnly /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/mmgr/mcxt.c:398
+    #4 0x562c346dbe85 in AllocSetDelete /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/mmgr/aset.c:797
+    #5 0x562c346ea2c6 in MemoryContextDeleteImpl /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/mmgr/mcxt.c:477
+    #6 0x7f56c4208ece in get_rel_sync_entry /tmp/cb-next30-work-20261222/src/backend/replication/pgoutput/pgoutput.c:2116
+    #7 0x7f56c420d147 in pgoutput_change /tmp/cb-next30-work-20261222/src/backend/replication/pgoutput/pgoutput.c:1450
+    #8 0x562c34158d86 in change_cb_wrapper /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/logical.c:1118
+    #9 0x562c3417b388 in ReorderBufferApplyChange /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/reorderbuffer.c:1969
+    #10 0x562c3417b388 in ReorderBufferProcessTXN /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/reorderbuffer.c:2247
+    #11 0x562c3417fc38 in ReorderBufferReplay /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/reorderbuffer.c:2704
+    #12 0x562c3417fe91 in ReorderBufferCommit /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/reorderbuffer.c:2728
+    #13 0x562c3414e3aa in DecodeCommit /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/decode.c:738
+    #14 0x562c3414e3aa in xact_decode /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/decode.c:247
+    #15 0x562c3414d0b9 in LogicalDecodingProcessRecord /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/decode.c:119
+    #16 0x562c34162b4a in pg_logical_slot_get_changes_guts /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/logicalfuncs.c:258
+    #17 0x562c341633aa in pg_logical_slot_peek_binary_changes /tmp/cb-url-curl-probe-fcd0da1/src/backend/replication/logical/logicalfuncs.c:352
+    #18 0x562c33bc058e in ExecMakeTableFunctionResult /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execSRF.c:241
+    #19 0x562c33c047e2 in FunctionNext_guts /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/nodeFunctionscan.c:163
+    #20 0x562c33c047e2 in FunctionNext /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/nodeFunctionscan.c:343
+    #21 0x562c33bc2d25 in ExecScanFetch /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execScan.c:136
+    #22 0x562c33bc31a1 in ExecScan /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execScan.c:204
+    #23 0x562c33c02498 in ExecFunctionScan /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/nodeFunctionscan.c:375
+    #24 0x562c33bb9f01 in ExecProcNodeGPDB /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execProcnode.c:672
+    #25 0x562c33bba029 in ExecProcNodeFirst /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execProcnode.c:633
+    #26 0x562c33b9b296 in ExecProcNode ../../../src/include/executor/executor.h:305
+    #27 0x562c33b9b296 in ExecutePlan /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execMain.c:2900
+    #28 0x562c33b9bf26 in standard_ExecutorRun /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execMain.c:1038
+    #29 0x562c33b9d292 in ExecutorRun /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/execMain.c:846
+    #30 0x562c33c9d738 in _SPI_pquery /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/spi.c:3100
+    #31 0x562c33c9e99a in _SPI_execute_plan /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/spi.c:2793
+    #32 0x562c33ca009e in SPI_execute_plan_with_paramlist /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/spi.c:778
+    #33 0x7f56b607cad8 in exec_run_select /tmp/cb-url-curl-probe-fcd0da1/src/pl/plpgsql/src/pl_exec.c:5851
+
+previously allocated by thread T0 here:
+    #0 0x7f56c87339c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0x562c346f3255 in malloc_and_store_metadata /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/mmgr/memprot.c:408
+    #2 0x562c346f3255 in gp_malloc /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/mmgr/memprot.c:488
+    #3 0x562c346dc59a in AllocSetAlloc /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/mmgr/aset.c:1103
+    #4 0x562c346eafbd in MemoryContextAlloc /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/mmgr/mcxt.c:1295
+    #5 0x562c346ec38c in MemoryContextStrdup /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/mmgr/mcxt.c:2040
+    #6 0x562c346ec3bf in pstrdup /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/mmgr/mcxt.c:2050
+    #7 0x562c33d29f43 in _copyA_Const /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/copyfuncs.c:159
+    #8 0x562c33d29f43 in copyObjectImpl /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/copyfuncs.switch.c:232
+    #9 0x562c33d9a846 in list_copy_deep /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/list.c:1651
+    #10 0x562c33d36162 in copyObjectImpl /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/copyfuncs.c:428
+    #11 0x562c33d3f509 in _copyFuncCall /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/copyfuncs.funcs.c:1147
+    #12 0x562c33d2a068 in copyObjectImpl /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/copyfuncs.switch.c:244
+    #13 0x562c33d9a846 in list_copy_deep /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/list.c:1651
+    #14 0x562c33d36162 in copyObjectImpl /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/copyfuncs.c:428
+    #15 0x562c33d9a846 in list_copy_deep /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/list.c:1651
+    #16 0x562c33d36162 in copyObjectImpl /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/copyfuncs.c:428
+    #17 0x562c33d4065b in _copyRangeFunction /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/copyfuncs.funcs.c:1280
+    #18 0x562c33d2a108 in copyObjectImpl /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/copyfuncs.switch.c:274
+    #19 0x562c33d9a846 in list_copy_deep /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/list.c:1651
+    #20 0x562c33d36162 in copyObjectImpl /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/copyfuncs.c:428
+    #21 0x562c33d46a53 in _copySelectStmt /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/copyfuncs.funcs.c:1990
+    #22 0x562c33d2ac34 in copyObjectImpl /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/copyfuncs.switch.c:421
+    #23 0x562c33d45e71 in _copyRawStmt /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/copyfuncs.funcs.c:1904
+    #24 0x562c33d2abd4 in copyObjectImpl /tmp/cb-url-curl-probe-fcd0da1/src/backend/nodes/copyfuncs.switch.c:403
+    #25 0x562c34601c96 in CreateCachedPlan /tmp/cb-url-curl-probe-fcd0da1/src/backend/utils/cache/plancache.c:210
+    #26 0x562c33c961bf in _SPI_prepare_plan /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/spi.c:2317
+    #27 0x562c33c98601 in SPI_prepare_extended /tmp/cb-url-curl-probe-fcd0da1/src/backend/executor/spi.c:954
+    #28 0x7f56b6077300 in exec_prepare_plan /tmp/cb-url-curl-probe-fcd0da1/src/pl/plpgsql/src/pl_exec.c:4197
+    #29 0x7f56b607cb94 in exec_run_select /tmp/cb-url-curl-probe-fcd0da1/src/pl/plpgsql/src/pl_exec.c:5825
+    #30 0x7f56b6087a12 in exec_stmt_perform /tmp/cb-url-curl-probe-fcd0da1/src/pl/plpgsql/src/pl_exec.c:2174
+    #31 0x7f56b6087a12 in exec_stmts /tmp/cb-url-curl-probe-fcd0da1/src/pl/plpgsql/src/pl_exec.c:2026
+    #32 0x7f56b608f44d in exec_stmt_block /tmp/cb-url-curl-probe-fcd0da1/src/pl/plpgsql/src/pl_exec.c:1796
+
+SUMMARY: AddressSanitizer: heap-use-after-free ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:391 in strlen
+Shadow bytes around the buggy address:
+  0x51d000019880: fd fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x51d000019900: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x51d000019980: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x51d000019a00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x51d000019a80: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+=>0x51d000019b00: fd fd fd fd fd fd[fd]fd fd fd fd fd fd fd fd fd
+  0x51d000019b80: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+  0x51d000019c00: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+  0x51d000019c80: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+  0x51d000019d00: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+  0x51d000019d80: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==5==ABORTING

@@ -760,6 +760,45 @@ $result =
 	"SELECT a FROM tab_rowfilter_viaroot_part_1");
 is($result, qq(), 'check replicated rows to tab_rowfilter_viaroot_part_1');
 
+# A row-filter error from SQL logical decoding must clean up the pgoutput
+# relation cache before a caller catches the error and retries in the same
+# backend.  The second peek used to dereference state from the first decoding
+# context after it had been freed.
+$node_publisher->safe_psql('postgres',
+	"CREATE TABLE tab_rowfilter_cache_uaf (a int)");
+$node_publisher->safe_psql('postgres',
+	"CREATE PUBLICATION tap_pub_cache_uaf FOR TABLE tab_rowfilter_cache_uaf WHERE ((1 / (a - 1)) > 0)"
+);
+$node_publisher->safe_psql('postgres',
+	"SELECT pg_create_logical_replication_slot('tap_slot_cache_uaf', 'pgoutput')"
+);
+$node_publisher->safe_psql('postgres',
+	"INSERT INTO tab_rowfilter_cache_uaf VALUES (1)");
+$result = $node_publisher->safe_psql('postgres', qq[
+DO \$\$BEGIN
+  BEGIN
+    PERFORM 1 FROM pg_logical_slot_peek_binary_changes(
+      'tap_slot_cache_uaf', NULL, NULL,
+      'proto_version', '1', 'publication_names', 'tap_pub_cache_uaf');
+  EXCEPTION WHEN division_by_zero THEN NULL;
+  END;
+  BEGIN
+    PERFORM 1 FROM pg_logical_slot_peek_binary_changes(
+      'tap_slot_cache_uaf', NULL, NULL,
+      'proto_version', '1', 'publication_names', 'tap_pub_cache_uaf');
+  EXCEPTION WHEN division_by_zero THEN NULL;
+  END;
+END\$\$;
+SELECT 42;
+]);
+is($result, qq(42), 'retry pgoutput peek after a caught row-filter error');
+$node_publisher->safe_psql('postgres',
+	"SELECT pg_drop_replication_slot('tap_slot_cache_uaf')");
+$node_publisher->safe_psql('postgres',
+	"DROP PUBLICATION tap_pub_cache_uaf");
+$node_publisher->safe_psql('postgres',
+	"DROP TABLE tab_rowfilter_cache_uaf");
+
 # Testcase end: FOR TABLE with row filter publications
 # ======================================================
 

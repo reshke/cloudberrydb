@@ -109,7 +109,8 @@ pg_logical_slot_get_changes_guts(FunctionCallInfo fcinfo, bool confirm, bool bin
 	MemoryContext per_query_ctx;
 	MemoryContext oldcontext;
 	XLogRecPtr	end_of_wal;
-	LogicalDecodingContext *ctx;
+	LogicalDecodingContext *volatile ctx = NULL;
+	LogicalDecodingContext *ctx_to_free;
 	ResourceOwner old_resowner = CurrentResourceOwner;
 	ArrayType  *arr;
 	Size		ndim;
@@ -299,13 +300,32 @@ pg_logical_slot_get_changes_guts(FunctionCallInfo fcinfo, bool confirm, bool bin
 		}
 
 		/* free context, call shutdown callback */
-		FreeDecodingContext(ctx);
+		ctx_to_free = ctx;
+		ctx = NULL;
+		FreeDecodingContext(ctx_to_free);
 
 		ReplicationSlotRelease();
 		InvalidateSystemCaches();
 	}
 	PG_CATCH();
 	{
+		/*
+		 * Errors during decoding can leave output-plugin state attached to
+		 * ctx->context.  In particular, pgoutput keeps a backend-global
+		 * relation cache whose entries point into that context.  Run the
+		 * plugin shutdown callback before the caller can catch the error and
+		 * invoke logical decoding again.
+		 */
+		CurrentResourceOwner = old_resowner;
+		if (ctx != NULL)
+		{
+			ctx_to_free = ctx;
+			ctx = NULL;
+			FreeDecodingContext(ctx_to_free);
+		}
+
+		ReplicationSlotRelease();
+
 		/* clear all timetravel entries */
 		InvalidateSystemCaches();
 
