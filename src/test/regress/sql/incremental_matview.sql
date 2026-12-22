@@ -62,6 +62,12 @@ CREATE INCREMENTAL MATERIALIZED VIEW mv_ivm_unique AS SELECT DISTINCT * FROM mv_
 CREATE UNIQUE INDEX ON mv_ivm_unique(__ivm_count__);
 CREATE UNIQUE INDEX ON mv_ivm_unique((__ivm_count__));
 CREATE UNIQUE INDEX ON mv_ivm_unique((__ivm_count__ + 1));
+-- System attributes and whole-row references must not read outside the IVM descriptor.
+CREATE UNIQUE INDEX ON mv_ivm_unique ((xmin::text));
+CREATE FUNCTION ivm_unique_row_to_text(mv_ivm_unique) RETURNS text
+  LANGUAGE sql IMMUTABLE STRICT AS 'SELECT $1::text';
+CREATE UNIQUE INDEX ON mv_ivm_unique (ivm_unique_row_to_text(mv_ivm_unique));
+DROP FUNCTION ivm_unique_row_to_text(mv_ivm_unique);
 DROP MATERIALIZED VIEW mv_ivm_unique;
 
 -- TRUNCATE a base table in join views

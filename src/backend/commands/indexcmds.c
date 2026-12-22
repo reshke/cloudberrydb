@@ -1256,8 +1256,40 @@ DefineIndex(Oid relationId,
 			while ((varno = bms_next_member(indexattrs, varno)) >= 0)
 			{
 				int attno = varno + FirstLowInvalidHeapAttributeNumber;
-				char *name = NameStr(TupleDescAttr(rel->rd_att, attno - 1)->attname);
-				if (name && isIvmName(name))
+				bool uses_ivm_column = false;
+
+				/*
+				 * pull_varattnos() includes system columns and represents a
+				 * whole-row Var with attno zero.  System columns are rejected
+				 * below; a whole-row Var includes every stored column, including
+				 * the hidden IVM columns.
+				 */
+				if (attno == 0)
+				{
+					for (int j = 0; j < rel->rd_att->natts; j++)
+					{
+						const char *name =
+							NameStr(TupleDescAttr(rel->rd_att, j)->attname);
+
+						if (isIvmName(name))
+						{
+							uses_ivm_column = true;
+							break;
+						}
+					}
+				}
+				else if (attno > 0 && attno <= rel->rd_att->natts)
+				{
+					const char *name =
+						NameStr(TupleDescAttr(rel->rd_att, attno - 1)->attname);
+
+					uses_ivm_column = isIvmName(name);
+				}
+				else if (attno > rel->rd_att->natts)
+					elog(ERROR, "invalid attribute number %d in index expression",
+						 attno);
+
+				if (uses_ivm_column)
 					ereport(ERROR,
 							(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
 							 errmsg("unique index creation on IVM columns is not supported")));

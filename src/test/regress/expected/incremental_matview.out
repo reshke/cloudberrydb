@@ -117,6 +117,15 @@ CREATE UNIQUE INDEX ON mv_ivm_unique((__ivm_count__));
 ERROR:  unique index creation on IVM columns is not supported
 CREATE UNIQUE INDEX ON mv_ivm_unique((__ivm_count__ + 1));
 ERROR:  unique index creation on IVM columns is not supported
+CREATE UNIQUE INDEX ON mv_ivm_unique ((xmin::text));
+ERROR:  index creation on system columns is not supported
+CREATE FUNCTION ivm_unique_row_to_text(mv_ivm_unique) RETURNS text
+  LANGUAGE sql IMMUTABLE STRICT AS 'SELECT $1::text';
+CREATE FUNCTION
+CREATE UNIQUE INDEX ON mv_ivm_unique (ivm_unique_row_to_text(mv_ivm_unique));
+ERROR:  unique index creation on IVM columns is not supported
+DROP FUNCTION ivm_unique_row_to_text(mv_ivm_unique);
+DROP FUNCTION
 DROP MATERIALIZED VIEW mv_ivm_unique;
 -- TRUNCATE a base table in join views
 BEGIN;
