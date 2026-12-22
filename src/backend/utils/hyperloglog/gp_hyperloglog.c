@@ -1136,7 +1136,9 @@ pg_check_hll_state(GpHLLCounter hloglog)
 	Size		nregisters;
 	Size		data_length;
 	Size		required_length;
-	bool		packed;
+	Size		i;
+	uint8		max_register;
+	bool		packed = false;
 
 	/*
 	 * HLL values are read as GpHLLData by the routines below.  Check that
@@ -1201,6 +1203,24 @@ pg_check_hll_state(GpHLLCounter hloglog)
 					 errmsg("invalid gp_hyperloglog counter length"),
 					 errdetail("The counter requires at least %zu bytes, but has %zu.",
 							   required_length, length)));
+	}
+
+	/* Unpacked registers are stored as bytes.  Make sure their values fit in
+	 * the register width before any estimator code uses them as array indexes.
+	 */
+	if (hloglog->b >= 0 && !packed)
+	{
+		max_register = (1U << hloglog->binbits) - 1;
+		for (i = 0; i < nregisters; i++)
+		{
+			uint8		register_value = (uint8) hloglog->data[i];
+
+			if (register_value > max_register)
+				ereport(ERROR,
+						(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+						 errmsg("invalid gp_hyperloglog register value %u for register width %u",
+								register_value, hloglog->binbits)));
+		}
 	}
 
 	return hloglog;
