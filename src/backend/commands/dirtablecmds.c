@@ -68,6 +68,16 @@ typedef struct TableFunctionContext
 
 Datum directory_table(PG_FUNCTION_ARGS);
 
+static void
+checkDirectoryTableColumnNotNull(bool isnull, const char *columnName)
+{
+	if (isnull)
+		ereport(ERROR,
+				(errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
+				 errmsg("directory table row has NULL value for column \"%s\"",
+						columnName)));
+}
+
 Oid
 GetDirectoryTableTablespace(CreateDirectoryTableStmt *stmt)
 {
@@ -337,13 +347,13 @@ directory_table(PG_FUNCTION_ARGS)
 		slot_getallattrs(context->slot);
 
 		attrRelativePath  = slot_getattr(context->slot, 1, &isNull);
-		Assert(isNull == false);
+		checkDirectoryTableColumnNotNull(isNull, "relative_path");
 		attrSize = slot_getattr(context->slot, 2, &isNull);
-		Assert(isNull == false);
+		checkDirectoryTableColumnNotNull(isNull, "size");
 		attrLastModified = slot_getattr(context->slot, 3, &isNull);
-		Assert(isNull == false);
+		checkDirectoryTableColumnNotNull(isNull, "last_modified");
 		attrMd5Sum = slot_getattr(context->slot, 4, &isNull);
-		Assert(isNull == false);
+		checkDirectoryTableColumnNotNull(isNull, "md5");
 		attrTags = slot_getattr(context->slot, 5, &isNull);
 
 		MemSet(values, 0, sizeof(values));

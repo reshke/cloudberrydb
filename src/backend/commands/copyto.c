@@ -74,6 +74,7 @@ static uint64 CopyTo(CopyToState cstate);
 static void CopySendChar(CopyToState cstate, char c);
 static uint64 CopyToDispatchDirectoryTable(CopyToState cstate);
 static uint64 CopyToDirectoryTable(CopyToState cstate);
+static void checkDirectoryTableColumnNotNull(bool isnull, const char *columnName);
 
 /* Low-level communications functions */
 static void SendCopyBegin(CopyToState cstate);
@@ -83,6 +84,16 @@ static void CopySendString(CopyToState cstate, const char *str);
 static void CopySendInt32(CopyToState cstate, int32 val);
 static void CopySendInt16(CopyToState cstate, int16 val);
 static CopyIntoClause* MakeCopyIntoClause(CopyStmt *stmt);
+
+static void
+checkDirectoryTableColumnNotNull(bool isnull, const char *columnName)
+{
+	if (isnull)
+		ereport(ERROR,
+				(errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
+				 errmsg("directory table row has NULL value for column \"%s\"",
+						columnName)));
+}
 
 /*
  * Send copy start/stop messages for frontend copies.  These have changed
@@ -2096,7 +2107,7 @@ CopyToDirectoryTable(CopyToState cstate)
 		slot_getallattrs(slot);
 
 		datum = slot_getattr(slot, 1, &isnull);
-		Assert(isnull == false);
+		checkDirectoryTableColumnNotNull(isnull, "relative_path");
 		relative_path = TextDatumGetCString(datum);
 		scopedFileUrl = psprintf("%s/%s", dirTable->location, relative_path);
 
@@ -2142,7 +2153,7 @@ CopyToDirectoryTable(CopyToState cstate)
 
 		/* Get md5 from schema table */
 		datum = slot_getattr(slot, 4, &isnull);
-		Assert(isnull == false);
+		checkDirectoryTableColumnNotNull(isnull, "md5");
 		md5 = TextDatumGetCString(datum);
 
 		if (strcmp(md5, hexMd5Sum) != 0)

@@ -813,3 +813,4 @@ server-core-PLpgSQL-record-assignment-RETURN-NEXT-QUERY-exception-cleanup-and-dy
 server-core-COPY-FROM-text-CSV-binary-framing-buffer-refill-and-state-review-lengths-checked-before-allocation-read-field-count-bounded-lookahead-padded-no-new-SQL-memory-safety-candidate
 server-core-twophase-PREPARE-TRANSACTION-GID-and-state-buffer-review-GIDSIZE-checked-before-copy-gidlen-internal-state-file-size-header-and-CRC-validated-cleanup-on-errors-no-SQL-memory-safety-candidate
 server-core-LLVM-JIT-deform-and-expression-index-review-SQL-plan-fetch-last_var-bounded-by-MaxTupleAttributeNumber-short-tuples-use-slot_getmissingattrs-expression-step-and-agg-references-executor-built-no-matching-Cloudberry-LLVM-provider-unavailable-source-review-negative
+server-core-directory-table-null-relative_path-BEFORE-UPDATE-OF-tag-owner-trigger-NULL-deref-directory_table-and-binary-COPY-TO-release-SIGSEGV-confirmed-fixed-runtime-required-column-checks-and-directory_table-regression
