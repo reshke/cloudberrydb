@@ -1847,7 +1847,17 @@ ivm_immediate_maintenance(PG_FUNCTION_ARGS)
 	/* If this is not the last AFTER trigger call, immediately exit. */
 	Assert (entry->before_trig_count >= entry->after_trig_count);
 	if (entry->before_trig_count != entry->after_trig_count)
+	{
+		/*
+		 * More than one AFTER trigger can contribute transition tables to this
+		 * IVM entry (for example, INSERT and UPDATE parts of an UPSERT).  We
+		 * switched to the entry's resource owner and memory context above, so
+		 * restore both before returning to the executor for the next trigger.
+		 */
+		MemoryContextSwitchTo(oldcxt);
+		CurrentResourceOwner = oldowner;
 		return PointerGetDatum(NULL);
+	}
 
 	/*
 	 * If this is the last AFTER trigger call, continue and update the view.

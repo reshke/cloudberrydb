@@ -94,5 +94,27 @@ CREATE TRIGGER ivm_bad_after AFTER INSERT ON ivm_trigger_guard_test
 INSERT INTO ivm_trigger_guard_test VALUES (2);
 DROP TABLE ivm_trigger_guard_test;
 
+-- INSERT .. ON CONFLICT can populate both INSERT and UPDATE transition stores.
+CREATE ROLE ivm_upsert_owner;
+CREATE SCHEMA ivm_upsert AUTHORIZATION ivm_upsert_owner;
+SET ROLE ivm_upsert_owner;
+CREATE TABLE ivm_upsert.base (a int PRIMARY KEY, b int) DISTRIBUTED BY (a);
+INSERT INTO ivm_upsert.base VALUES (1, 10), (2, 20);
+CREATE INCREMENTAL MATERIALIZED VIEW ivm_upsert.mv AS
+    SELECT a, b FROM ivm_upsert.base DISTRIBUTED BY (a);
+BEGIN;
+INSERT INTO ivm_upsert.base VALUES (1, 11), (3, 30)
+    ON CONFLICT (a) DO UPDATE SET b = EXCLUDED.b;
+SELECT * FROM ivm_upsert.mv ORDER BY a;
+INSERT INTO ivm_upsert.base VALUES (1, 12), (4, 40)
+    ON CONFLICT (a) DO UPDATE SET b = EXCLUDED.b;
+SELECT * FROM ivm_upsert.mv ORDER BY a;
+COMMIT;
+RESET ROLE;
+DROP MATERIALIZED VIEW ivm_upsert.mv;
+DROP TABLE ivm_upsert.base;
+DROP SCHEMA ivm_upsert;
+DROP ROLE ivm_upsert_owner;
+
 -- cleanup
 DROP TABLE t0 CASCADE;

@@ -4951,27 +4951,32 @@ SetTransitionTableName(Oid relid, CmdType cmdType, Oid mvoid)
 		table = (AfterTriggersTableData *) lfirst(lc);
 		if (table->relid == relid && table->cmdType == cmdType)
 		{
+			/*
+			 * Keep transition stores for different event types distinct.
+			 * One INSERT .. ON CONFLICT DO UPDATE statement can populate both
+			 * insert and update stores, and IVM registers them together as ENRs.
+			 */
 			if (table->new_ins_tuplestore)
 			{
-				char *name = MakeDeltaName("new", relid, gp_command_count);
+				char *name = MakeDeltaName("new_ins", relid, gp_command_count);
 				tuplestore_set_sharedname(table->new_ins_tuplestore, name);
 				tuplestore_set_tableid(table->new_ins_tuplestore, relid);
 			}
 			if (table->new_upd_tuplestore)
 			{
-				char *name = MakeDeltaName("new", relid, gp_command_count);
+				char *name = MakeDeltaName("new_upd", relid, gp_command_count);
 				tuplestore_set_sharedname(table->new_upd_tuplestore, name);
 				tuplestore_set_tableid(table->new_upd_tuplestore, relid);
 			}
 			if (table->old_del_tuplestore)
 			{
-				char *name = MakeDeltaName("old", relid, gp_command_count);
+				char *name = MakeDeltaName("old_del", relid, gp_command_count);
 				tuplestore_set_sharedname(table->old_del_tuplestore, name);
 				tuplestore_set_tableid(table->old_del_tuplestore, relid);
 			}
 			if (table->old_upd_tuplestore)
 			{
-				char *name = MakeDeltaName("old", relid, gp_command_count);
+				char *name = MakeDeltaName("old_upd", relid, gp_command_count);
 				tuplestore_set_sharedname(table->old_upd_tuplestore, name);
 				tuplestore_set_tableid(table->old_upd_tuplestore, relid);
 			}
