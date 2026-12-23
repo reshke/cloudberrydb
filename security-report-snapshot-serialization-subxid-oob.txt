@@ -1,0 +1,147 @@
+Finding: SerializeSnapshot() writes distributed snapshot arrays past the buffer
+==============================================================================
+
+Summary
+-------
+
+When a snapshot has overflowed its cached subtransaction IDs, SerializeSnapshot()
+sets the serialized subxcnt to zero and omits the subxip array. It computes the
+distributed-snapshot offsets before making that adjustment, however, so those
+arrays are copied at an offset based on the raw subxcnt. EstimateSnapshotSpace()
+correctly leaves the omitted subxip array out of the allocation. The resulting
+memcpy writes beyond the DSM mapping and can SIGSEGV the coordinator.
+
+This is reachable through ordinary SQL that dispatches a distributed snapshot.
+The tested SELECT plan had a Gather Motion. A local TEMP table DDL statement also
+reached the serializer through CdbDispatchUtilityStatement().
+
+SQL privileges
+--------------
+
+The SQL operations used by the reproducer require no superuser-only function.
+The role needs TEMP on the database and SELECT/INSERT on the distributed table.
+In a second run, role snapuser had rolsuper=false and only those privileges;
+its local TEMP DDL and distributed SELECT completed through the same SQL
+operations. That run did not fault because its out-of-bounds destination was
+covered by an adjacent shared-memory mapping. The fatal signal below was
+captured in the first run, using the cluster's reshke account.
+
+Reproducer setup
+----------------
+
+Use a Cloudberry cluster with a coordinator and at least two primary segments.
+The captured run used PostgreSQL 16.9, Cloudberry 3.0.0-devel, and two primary
+segments. Create a distributed table and grant a regular test role the required
+privileges:
+
+    CREATE TABLE snapshot_holders_20261223 (i int) DISTRIBUTED RANDOMLY;
+    CREATE ROLE snapuser LOGIN;
+    GRANT TEMP ON DATABASE postgres TO snapuser;
+    GRANT SELECT, INSERT ON snapshot_holders_20261223 TO snapuser;
+
+The table's aggregate scan used this plan:
+
+    Aggregate
+      -> Gather Motion 2:1 (segments: 2)
+           -> Seq Scan on snapshot_holders_20261223
+
+Keep the sessions in this order. The overflower connection is opened first and
+left idle so it receives a higher PGPROC number. Then start 24 holder
+connections, each running the following transaction as snapuser. Repeat the
+SAVEPOINT/INSERT/RELEASE group 55 times, with values 100001 through 100055 in
+the first session (other values may be used in the other sessions):
+
+    BEGIN;
+    CREATE TEMP TABLE local_holder (i int);
+    SAVEPOINT s1;
+    INSERT INTO local_holder VALUES (100001);
+    RELEASE SAVEPOINT s1;
+    -- repeat with s2/100002 through s55/100055
+    SELECT pg_sleep(600);
+
+Next, run the following in the pre-opened overflower connection as snapuser,
+and leave it in the sleeping transaction. The INSERT/SAVEPOINT/RELEASE group
+was repeated 70 times with values 9000001 through 9000070:
+
+    BEGIN;
+    SAVEPOINT s1;
+    INSERT INTO snapshot_holders_20261223 VALUES (9000001);
+    RELEASE SAVEPOINT s1;
+    -- repeat with s2/9000002 through s70/9000070
+    SELECT pg_sleep(600);
+
+Open a fresh connection after those sessions and issue:
+
+    SELECT sum(i) FROM snapshot_holders_20261223;
+
+This reaches SerializeSnapshot() in qdSerializeDtxContextInfo() while building
+the dispatch parameters for the distributed scan. In the captured run, this
+first SELECT returned even though the serializer had written outside its DSM
+mapping; an adjacent shared-memory mapping happened to cover the invalid
+address range. Then start 15 additional holder connections and run this as the
+first transaction in each. The first connection's DROP TABLE triggered the
+fatal signal:
+
+    BEGIN;
+    SAVEPOINT s1;
+    CREATE TEMP TABLE local_extra_holder (i int) DISTRIBUTED RANDOMLY;
+    DROP TABLE local_extra_holder;
+    RELEASE SAVEPOINT s1;
+
+Earlier GDB capture from the same ordered workload, at SerializeSnapshot() for
+the SELECT, recorded:
+
+    snapshot->subxcnt = 1320
+    snapshot->suboverflowed = true
+    snapshot->haveDistribSnapshot = true
+    snapshot->distribSnapshotWithLocalMapping.ds.count = 25
+    dsoff = 5476
+    EstimateSnapshotSpace(snapshot) = 396
+    dsm_segment_map_length = 396
+
+The 1320 raw subxids are the 24 holder transactions' 55 cached subxids each.
+Because the snapshot is overflowed, the serialized subxcnt is set to zero and
+the estimate is 396 bytes. The old dsoff still includes 1320 * 4 bytes, so the
+distributed snapshot copy starts at byte 5476, well beyond the mapping.
+
+Observed crash
+--------------
+
+The coordinator log reported:
+
+    PANIC XX000 Unexpected internal error: Master process received signal SIGSEGV
+    server process (PID 1418154) was terminated by signal 11: Segmentation fault
+    Failed process was running: DROP TABLE local_extra_holder;
+
+Verbatim backtrace from the coordinator log:
+
+    1    0x55865aae1a60 postgres gp_backtrace + 0x50
+    2    0x55865aae1d35 postgres StandardHandlerForSigillSigsegvSigbus_OnMainThread + 0x175
+    3    0x7f65cdafe330 libc.so.6 <symbol not found> + 0xcdafe330
+    4    0x7f65cdc5a713 libc.so.6 <symbol not found> + 0xcdc5a713
+    5    0x55865ab503d6 postgres SerializeSnapshot + 0x156
+    6    0x55865a90317b postgres updateSharedLocalSnapshot + 0x10b
+    7    0x55865ab73775 postgres qdSerializeDtxContextInfo + 0x155
+    8    0x55865ab74241 postgres <symbol not found> + 0x5ab74241
+    9    0x55865ab75e70 postgres CdbDispatchUtilityStatement + 0xd0
+    10   0x55865a94116e postgres <symbol not found> + 0x5a94116e
+    11   0x55865a93fed8 postgres standard_ProcessUtility + 0x1f8
+    12   0x55865a940c15 postgres ProcessUtility + 0x185
+    13   0x55865a93dd03 postgres <symbol not found> + 0x5a93dd03
+    14   0x55865a93df76 postgres <symbol not found> + 0x5a93df76
+    15   0x55865a93e743 postgres PortalRun + 0x1a3
+    16   0x55865a936d90 postgres exec_simple_query + 0x730
+    17   0x55865a93bc52 postgres PostgresMain + 0x2402
+    18   0x55865a871c4b postgres <symbol not found> + 0x5a871c4b
+    19   0x55865a872ccf postgres PostmasterMain + 0xfbf
+    20   0x55865a3b9cb8 postgres main + 0x5d8
+    21   0x7f65cdae31ca libc.so.6 <symbol not found> + 0xcdae31ca
+    22   0x7f65cdae328b libc.so.6 __libc_start_main + 0x8b
+    23   0x55865a3bf095 postgres _start + 0x25
+
+Fix
+---
+
+Compute subxipoff, dsoff, and dslmoff only after the overflow adjustment, using
+the serialized counts. This keeps the write layout consistent with both the
+serialized snapshot header and EstimateSnapshotSpace().
