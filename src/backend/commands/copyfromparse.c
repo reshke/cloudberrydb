@@ -962,6 +962,15 @@ NextCopyFromX(CopyFromState cstate, ExprContext *econtext,
 	num_phys_attrs = tupDesc->natts;
 	attr_count = list_length(attnumlist);
 
+	/*
+	 * These may still point into the previous row's attribute buffer if an
+	 * input function failed.  Clear them before reading the next row, so an
+	 * error while parsing that row cannot report a stale value after the
+	 * buffer has been enlarged.
+	 */
+	cstate->cur_attname = NULL;
+	cstate->cur_attval = NULL;
+
 	/* Initialize all values for row to NULL */
 	MemSet(values, 0, num_phys_attrs * sizeof(Datum));
 	MemSet(nulls, true, num_phys_attrs * sizeof(bool));

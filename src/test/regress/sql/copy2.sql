@@ -1,3 +1,10 @@
+-- Keep this COPY context visible to the regression diff, which otherwise
+-- ignores CONTEXT lines because their values can vary by segment.
+-- start_matchsubs
+-- m/^CONTEXT:  COPY copy_sreh_context,/
+-- s/^CONTEXT:/COPY-ROW:/
+-- end_matchsubs
+
 CREATE TEMP TABLE x (
 	a serial,
 	b int,
@@ -493,6 +500,23 @@ COPY copy_eoc_marker FROM stdin LOG ERRORS SEGMENT REJECT LIMIT 5;
 \.
 SELECT * FROM copy_eoc_marker;
 DROP TABLE copy_eoc_marker;
+
+-- A rejected malformed CSV row must not report the previous row's freed value.
+SET client_min_messages TO warning;
+CREATE ROLE copy_sreh_context_user;
+GRANT CREATE ON SCHEMA public TO copy_sreh_context_user;
+SET ROLE copy_sreh_context_user;
+SELECT current_user, rolsuper FROM pg_roles WHERE rolname = current_user;
+CREATE TABLE copy_sreh_context (a integer) DISTRIBUTED BY (a);
+COPY copy_sreh_context FROM stdin WITH (FORMAT csv) LOG ERRORS SEGMENT REJECT LIMIT 2;
+bad
+"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+\.
+RESET ROLE;
+DROP TABLE copy_sreh_context;
+REVOKE CREATE ON SCHEMA public FROM copy_sreh_context_user;
+DROP ROLE copy_sreh_context_user;
+RESET client_min_messages;
 
 --
 -- COPY FROM ... DEFAULT
