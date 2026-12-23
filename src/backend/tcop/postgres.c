@@ -5165,6 +5165,12 @@ PostgresSingleUserMain(int argc, char *argv[],
 	InitStandaloneProcess(argv[0]);
 
 	/*
+	 * Unlike a postmaster child, the standalone backend does not run
+	 * InitPostmasterChild(), so establish the stack-depth reference here.
+	 */
+	(void) set_stack_base();
+
+	/*
 	 * Set default values for command-line options.
 	 */
 	InitializeGUCOptions();
