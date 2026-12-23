@@ -617,8 +617,23 @@ ReadValidErrorLogDatum(FILE *fp, TupleDesc tupledesc, const char* fname)
 		if (!EQ_CRC32C(crc, written_crc))
 		{
 			elog(LOG, "incorrect checksum in error log %s", fname);
+			pfree(tuple);
 			tuple = NULL;
 		}
+	}
+
+	/*
+	 * The on-disk frame length bounds the allocation, but the tuple header has
+	 * its own length field.  The executor trusts that inner length when it
+	 * copies a returned HeapTuple into a tuplestore, so reject inconsistent
+	 * frames before blessing or returning the tuple.
+	 */
+	if (HeapTupleIsValid(tuple) &&
+		HeapTupleHeaderGetDatumLength(tuple->t_data) != tuple->t_len)
+	{
+		elog(LOG, "invalid inner tuple length in error log %s", fname);
+		pfree(tuple);
+		tuple = NULL;
 	}
 
 	/*

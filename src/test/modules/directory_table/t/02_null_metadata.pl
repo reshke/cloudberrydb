@@ -29,6 +29,7 @@ use warnings;
 use PostgresNode;
 use TestLib;
 use Test::More;
+use File::Temp qw(tempfile);
 
 my $node = get_new_node('primary');
 $node->init;
@@ -118,5 +119,42 @@ like($stderr, qr/directory table row has NULL value for column "md5"/,
 	'COPY TO reports the malformed md5');
 is($node->safe_psql('postgres', 'SELECT 42'), '42',
 	'backend remains available after the COPY TO error');
+
+# A persistent error-log frame has an outer length and an inner HeapTuple
+# length.  Keep the outer frame small while claiming a much larger inner
+# tuple, which used to make minimal_tuple_from_heap_tuple() read past the
+# allocation when the SRF result was put into a tuplestore.
+my $db_oid = $node->safe_psql('postgres',
+	"SELECT oid FROM pg_database WHERE datname = 'postgres'");
+my $nsp_oid = $node->safe_psql('postgres',
+	"SELECT oid FROM pg_namespace WHERE nspname = 'directory_owner_schema'");
+my $error_log_dir = $node->data_dir . '/errlogpersistent';
+mkdir($error_log_dir) unless -d $error_log_dir;
+my ($frame_fh, $frame_path) = tempfile('sreh-inner-length-XXXXXX',
+	DIR => $node->data_dir, UNLINK => 1);
+binmode($frame_fh);
+print {$frame_fh} pack('H*',
+	'20000000be4eff560008af2fffffffffc90800000000000000000100000018000000000000000000');
+close($frame_fh) or die "could not close crafted error-log frame: $!";
+
+($ret, $stdout, $stderr) = $node->role_psql(
+	'directory_owner', 'postgres', "CREATE TABLE directory_owner_schema.sreh_target (a int);
+CREATE DIRECTORY TABLE directory_owner_schema.sreh_writer
+    WITH LOCATION '../errlogpersistent/${db_oid}_${nsp_oid}_';");
+is($ret, 0, 'ordinary owner creates an error-log target and directory table');
+
+($ret, $stdout, $stderr) = $node->role_psql(
+	'directory_owner', 'postgres',
+	"\\copy BINARY directory_owner_schema.sreh_writer FROM '$frame_path' 'sreh_target'");
+is($ret, 0, 'ordinary owner writes the malformed persistent error-log frame');
+
+($ret, $stdout, $stderr) = $node->role_psql(
+	'directory_owner', 'postgres',
+	"SELECT count(*) FROM pg_catalog.gp_read_persistent_error_log('directory_owner_schema.sreh_target')");
+is($ret, 0, 'persistent error-log reader rejects the mismatched inner tuple length');
+is($stdout, '0', 'malformed persistent error-log frame yields no rows');
+
+is($node->safe_psql('postgres', 'SELECT 42'), '42',
+	'backend remains available after the malformed persistent error-log frame');
 
 done_testing();
