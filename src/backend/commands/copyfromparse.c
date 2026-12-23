@@ -2007,8 +2007,12 @@ CopyReadAttributesText(CopyFromState cstate, int stop_processing_at_field)
 	cstate->line_buf.cursor = cur_ptr - cstate->line_buf.data;
 
 	/* Clean up state of attribute_buf */
-	output_ptr--;
-	Assert(*output_ptr == '\0');
+	/* With no QD fields to process, output_ptr is still at the buffer start. */
+	if (fieldno > 0)
+	{
+		output_ptr--;
+		Assert(*output_ptr == '\0');
+	}
 	cstate->attribute_buf.len = (output_ptr - cstate->attribute_buf.data);
 
 	return fieldno;
@@ -2227,8 +2231,12 @@ endfield:
 	cstate->line_buf.cursor = cur_ptr - cstate->line_buf.data;
 
 	/* Clean up state of attribute_buf */
-	output_ptr--;
-	Assert(*output_ptr == '\0');
+	/* With no QD fields to process, output_ptr is still at the buffer start. */
+	if (fieldno > 0)
+	{
+		output_ptr--;
+		Assert(*output_ptr == '\0');
+	}
 	cstate->attribute_buf.len = (output_ptr - cstate->attribute_buf.data);
 
 	return fieldno;

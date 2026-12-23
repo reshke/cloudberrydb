@@ -4,6 +4,22 @@
 -- directory paths are passed to us in environment variables
 \getenv abs_srcdir PG_ABS_SRCDIR
 \getenv abs_builddir PG_ABS_BUILDDIR
+--- exercise COPY FROM when random distribution leaves the QD no fields to parse
+create temp table copy_random_zero_qd_fields(v text) distributed randomly;
+CREATE TABLE
+copy (select repeat('a', 8192)) to :'filename' csv;
+COPY 1
+copy copy_random_zero_qd_fields from :'filename' csv;
+COPY 1
+select length(v) from copy_random_zero_qd_fields;
+ length 
+--------
+   8192
+(1 row)
+
+drop table copy_random_zero_qd_fields;
+DROP TABLE
+
 --- test copying in CSV mode with various styles
 --- of embedded line ending characters
 create temp table copytest (

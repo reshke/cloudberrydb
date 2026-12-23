@@ -6,6 +6,14 @@
 \getenv abs_srcdir PG_ABS_SRCDIR
 \getenv abs_builddir PG_ABS_BUILDDIR
 
+--- exercise COPY FROM when random distribution leaves the QD no fields to parse
+\set filename :abs_builddir '/results/copy_random_zero_qd_fields.csv'
+create temp table copy_random_zero_qd_fields(v text) distributed randomly;
+copy (select repeat('a', 8192)) to :'filename' csv;
+copy copy_random_zero_qd_fields from :'filename' csv;
+select length(v) from copy_random_zero_qd_fields;
+drop table copy_random_zero_qd_fields;
+
 --- test copying in CSV mode with various styles
 --- of embedded line ending characters
 
