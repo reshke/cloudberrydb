@@ -2369,9 +2369,9 @@ void
 SerializeSnapshot(Snapshot snapshot, char *start_address)
 {
 	SerializedSnapshotData serialized_snapshot;
-	Size subxipoff = sizeof(SerializedSnapshotData) + snapshot->xcnt * sizeof(TransactionId);
-	Size dsoff = subxipoff + snapshot->subxcnt * sizeof(TransactionId);
-	Size dslmoff = dsoff + snapshot->distribSnapshotWithLocalMapping.ds.count * sizeof(DistributedTransactionId);
+	Size subxipoff;
+	Size dsoff;
+	Size dslmoff;
 
 	Assert(snapshot->subxcnt >= 0);
 
@@ -2406,6 +2406,21 @@ SerializeSnapshot(Snapshot snapshot, char *start_address)
 	 */
 	if (serialized_snapshot.suboverflowed && !snapshot->takenDuringRecovery)
 		serialized_snapshot.subxcnt = 0;
+
+	/*
+	 * The subxip array is omitted from the serialized snapshot when it has
+	 * overflowed.  Compute the offsets from the serialized counts, otherwise
+	 * the distributed snapshot arrays would be placed after the uncopied
+	 * subxip array and could extend past the space estimated by
+	 * EstimateSnapshotSpace().
+	 */
+	subxipoff = add_size(sizeof(SerializedSnapshotData),
+						 mul_size(serialized_snapshot.xcnt, sizeof(TransactionId)));
+	dsoff = add_size(subxipoff,
+				 mul_size(serialized_snapshot.subxcnt, sizeof(TransactionId)));
+	dslmoff = add_size(dsoff,
+				   mul_size(serialized_snapshot.ds_count,
+							 sizeof(DistributedTransactionId)));
 
 	/* Copy struct to possibly-unaligned buffer */
 	memcpy(start_address,
