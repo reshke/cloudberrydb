@@ -2,7 +2,7 @@
 
 ## Status
 
-The SQL reproducer is confirmed to crash both an assert-enabled build and a non-assert release build. The release backend terminates with SIGSEGV while copying extra text after reading the wrong QE `StatInst` entry.
+The SQL reproducer caused an assertion failure and a backend SIGABRT on an assert-enabled MPP build. The release-build source path contains an out-of-bounds `StatInst` array read when the assertion is compiled out. A release-build SIGSEGV has **not** been obtained, so the assert stack below is not evidence of a release SIGSEGV.
 
 ## Environment
 
@@ -10,9 +10,6 @@ The SQL reproducer is confirmed to crash both an assert-enabled build and a non-
 - Existing disposable test cluster at the time of this run: coordinator port 62000, QE contents 0 and 1.
 - Log: `/tmp/cb-snapshot-gpdemo-run4-20261223-76026/datadirs/qddir/demoDataDir-1/log/gpdb-2026-12-24_000000.csv`.
 - The failing QD backend was PID 4098438. The log records termination by signal 6 for the exact EXPLAIN statement.
-- Release confirmation: non-assert Cloudberry 16.9 build compiled on 2026-12-23, installed at `/tmp/cb-rollup-nonassert`, with two primary segments on contents 0 and 1 (coordinator port 64300; segment ports 64302 and 64303).
-- Release log: `/tmp/cb-sql-segfault-next30-live-20261224/qddir/demoDataDir-1/log/gpdb-2026-12-24_004950.csv`; the QD backend PID was 132198.
-- GDB parsed the temporary core at `/tmp/cb-sql-segfault-next30-live-20261224/qddir/demoDataDir-1/core` with `/tmp/cb-rollup-nonassert/bin/postgres`; the 1.24 GB core was removed after saving the stack below.
 
 ## SQL setup and reproducer
 
@@ -56,7 +53,7 @@ The QD retains an Append and its ten child scans: `nInst = 11`. QE content 0 ret
 
 On the QD, the Append is visited at `iStatInst = 0`. The first child scan is visited at `iStatInst = 1`. The current receiver indexes every QE message as `&rsh->inst[ctx->iStatInst]`; for QE content 1 this attempts element 1 even though that message contains exactly one `StatInst` (element 0). The message-length check validates one entry and does not provide a second entry.
 
-The `Assert(instr && ctx->iStatInst < ctx->nStatInst)` stops this in assert builds. In a release build the assertion is removed and the array indexing remains. For QE content 1, the invalid entry is interpreted as text metadata; the resulting `datalen` is 695538024 and reaches `appendBinaryStringInfo()`, which calls `memcpy()` with that length and faults. This is a confirmed SQL-reachable release SIGSEGV.
+The `Assert(instr && ctx->iStatInst < ctx->nStatInst)` currently stops this in assert builds. In a release build the assertion is removed and the array indexing remains, so this is a SQL-reachable out-of-bounds read. Since serialized extra text may follow the flexible array in the message buffer, the invalid access is not guaranteed to fault immediately; no release SIGSEGV is claimed here.
 
 ## Verbatim assert-build stack
 
@@ -95,36 +92,12 @@ Stack trace:
 27   0x55af1f815095 postgres _start + 0x25
 ```
 
-The assert-build postmaster log immediately following the stack says: `server process (PID 4098438) was terminated by signal 6: Aborted` and records the failing EXPLAIN statement.
+The postmaster log immediately following the stack says: `server process (PID 4098438) was terminated by signal 6: Aborted` and records the failing EXPLAIN statement.
 
-## Verbatim release crash log
+## Non-assert attempt
 
-The QD log records the failing statement and signal verbatim:
-
-```text
-2026-12-24 00:50:24.610510 MSK,"reshke","postgres",p132198,th1392396096,"[local]",,2026-12-24 00:50:24 MSK,0,con10,cmd33,seg-1,,,,sx1,"LOG","00000","statement: EXPLAIN (ANALYZE, VERBOSE, COSTS OFF, SUMMARY OFF) EXECUTE pidprune(1);",,,,,,,0,,"postgres.c",1790,
-2026-12-24 00:50:24.611245 MSK,,,p132198,th123456,,,2026-12-24 00:50:24 MSK,0,con10,cmd34,seg-1,,,,,"PANIC","XX000","Unexpected internal error: Master process received signal SIGSEGV",,,,,,,0,,,
-2026-12-24 00:50:24.612504 MSK,,,p130564,th1392396096,,,,0,,,seg-1,,,,,"LOG","00000","server process (PID 132198) was terminated by signal 11: Segmentation fault","Failed process was running: EXPLAIN (ANALYZE, VERBOSE, COSTS OFF, SUMMARY OFF) EXECUTE pidprune(1);",,,,,,0,,"postmaster.c",4278,
-```
-
-## Verbatim release backtrace (crashing path)
-
-```text
-#6  0x00007f87c6ea264d in ?? () from /lib/x86_64-linux-gnu/libc.so.6
-#7  0x0000559d2486107d in memcpy (__len=695538024, __src=0x559cfc97930c, __dest=<optimized out>) at /usr/include/x86_64-linux-gnu/bits/string_fortified.h:29
-#8  appendBinaryStringInfo (str=str@entry=0x559d25ff1380, data=0x559cfc97930c, datalen=695538024) at /home/reshke/cloudberry/.worktrees/sql-segfault-directory-table-null-relative-path/src/common/stringinfo.c:248
-#9  0x0000559d2433ceb7 in cdbexplain_depStatAcc_saveText (acc=acc@entry=0x7ffc757743f0, extratextbuf=0x559d25ff1380, saved_inout=saved_inout@entry=0x7ffc757742ef) at /home/reshke/cloudberry/.worktrees/sql-segfault-directory-table-null-relative-path/src/backend/commands/explain_gp.c:946
-#10 0x0000559d2433e8e7 in cdbexplain_depositStatsToNode (planstate=<optimized out>, ctx=<optimized out>) at /home/reshke/cloudberry/.worktrees/sql-segfault-directory-table-null-relative-path/src/backend/commands/explain_gp.c:1148
-#11 0x0000559d2433f41b in cdbexplain_recvStatWalker (planstate=planstate@entry=0x559d2606b720, context=context@entry=0x7ffc75774bb0) at /home/reshke/cloudberry/.worktrees/sql-segfault-directory-table-null-relative-path/src/backend/commands/explain_gp.c:659
-#13 0x0000559d243f9d1f in planstate_walk_array (planstates=<optimized out>, nplanstate=10, walker=walker@entry=0x559d2433f3eb <cdbexplain_recvStatWalker>, context=context@entry=0x7ffc75774bb0, flags=flags@entry=0) at /home/reshke/cloudberry/.worktrees/sql-segfault-directory-table-null-relative-path/src/backend/executor/execProcnode.c:1211
-#17 0x0000559d2433f17e in cdbexplain_recvExecStats (planstate=0x559d26049fa0, dispatchResults=<optimized out>, sliceIndex=0, showstatctx=showstatctx@entry=0x559d25ff1380) at /home/reshke/cloudberry/.worktrees/sql-segfault-directory-table-null-relative-path/src/backend/commands/explain_gp.c:615
-#22 0x0000559d24349269 in ExplainPrintPlan (es=es@entry=0x559d25ec04d8, queryDesc=queryDesc@entry=0x559d26042348) at /home/reshke/cloudberry/.worktrees/sql-segfault-directory-table-null-relative-path/src/backend/commands/explain.c:1015
-```
+A separate test cluster was created under `/tmp/explain-statinst-nonassert` using the existing `--disable-cassert` install, with ports 63100, 63102, and 63103. The initial host check failed SSH host-key verification; retrying with the install's local-only `lalshell` got through data-directory initialization. The final normal-mode `gpstart` failed with `Error: unable to import module: No module named 'pgdb'`. Directly starting its processes did not complete bootstrap: `gp_id.numsegments` remained `-1`, and `gp_dist_random('gp_id')` ran only on the QD. The temporary server processes were stopped. No release EXPLAIN was run and no system-catalog bootstrap change was retained.
 
 ## Local fix under review
 
-The fix adds `Plan.plan_node_id` to each `CdbExplain_StatInst` and matches each QD PlanState to each QE's entry by `(segindex, plan_node_id)`. A hash index avoids rescanning every variable-length message for every node. Pruned nodes absent on a QE are omitted from that node's aggregates; Hash, IncrementalSort, WAL usage, and extra-text paths all skip missing IDs. The regression case in `src/test/regress/sql/gp_explain.sql` exercises worker-local pruning under a generic prepared plan.
-
-## Fixed-build verification
-
-The patched non-assert backend was built from the issue branch and used to restart the same two-segment test cluster. The reproducer above was run with the same generic plan and worker-local pruning, using a fresh schema. `EXPLAIN (ANALYZE, VERBOSE, COSTS OFF, SUMMARY OFF)` completed and printed statistics for the Append and its partition scans; the following `SELECT 42` also completed on the same connection. `gp_dist_random('gp_id')` confirmed both QE contents 0 and 1 were active. No crash occurred. Core dumps were disabled for this verification.
+The working diff adds `Plan.plan_node_id` to each `CdbExplain_StatInst` and matches each QD PlanState to each QE's entry by `(segindex, plan_node_id)`. A hash index avoids rescanning every variable-length message for every node. Pruned nodes absent on a QE are omitted from that node's aggregates; Hash, IncrementalSort, WAL usage, and extra-text paths all skip missing IDs. The regression case in `src/test/regress/sql/gp_explain.sql` exercises worker-local pruning under a generic prepared plan. The C object compile succeeded; the regression was not run because no complete MPP test cluster was available.
