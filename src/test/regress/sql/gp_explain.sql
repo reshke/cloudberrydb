@@ -332,3 +332,34 @@ y(i) AS (
 )
 SELECT * FROM y LIMIT 10;
 DROP TABLE recursive_table_ic;
+
+-- Runtime pruning can leave different subsets of Append children on each QE.
+-- EXPLAIN ANALYZE must match those workers' statistics by plan node identity.
+CREATE TABLE explain_statinst_part (k int)
+DISTRIBUTED BY (k)
+PARTITION BY RANGE (k) (START (0) END (10) EVERY (1));
+INSERT INTO explain_statinst_part SELECT generate_series(0, 9);
+CREATE FUNCTION explain_statinst_prune_limit(integer) RETURNS int
+LANGUAGE plpgsql STABLE AS $$
+BEGIN
+  IF gp_execution_segment() < 0 THEN
+    RETURN 10;
+  ELSIF gp_execution_segment() = 0 THEN
+    RETURN 5;
+  ELSE
+    RETURN 0;
+  END IF;
+END;
+$$;
+SET optimizer = off;
+SET plan_cache_mode = force_generic_plan;
+PREPARE explain_statinst_prune(int) AS
+  SELECT * FROM explain_statinst_part
+  WHERE k < explain_statinst_prune_limit($1);
+SELECT count(*) > 0
+FROM gpexplain.get_explain_analyze_output('EXECUTE explain_statinst_prune(1)');
+DEALLOCATE explain_statinst_prune;
+RESET plan_cache_mode;
+RESET optimizer;
+DROP FUNCTION explain_statinst_prune_limit(integer);
+DROP TABLE explain_statinst_part;

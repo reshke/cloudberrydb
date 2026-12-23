@@ -32,6 +32,7 @@
 #include "libpq/pqformat.h"		/* pq_beginmessage() etc. */
 #include "miscadmin.h"
 #include "utils/resscheduler.h"
+#include "utils/hsearch.h"
 #include "utils/tuplesort.h"
 #include "utils/memutils.h"		/* MemoryContextGetPeakSpace() */
 #include "utils/vmem_tracker.h"
@@ -126,30 +127,22 @@ typedef struct CdbExplain_SendStatCtx
 	CdbExplain_StatHdr hdr;
 } CdbExplain_SendStatCtx;
 
+typedef struct CdbExplain_StatInstKey
+{
+	int			segindex;
+	int			plan_node_id;
+} CdbExplain_StatInstKey;
+
+typedef struct CdbExplain_StatInstEntry
+{
+	CdbExplain_StatInstKey key;
+	CdbExplain_StatInst *statinst;
+} CdbExplain_StatInstEntry;
+
 
 /* State for cdbexplain_recvStatWalker() and cdbexplain_depositStatsToNode() */
 typedef struct CdbExplain_RecvStatCtx
 {
-	/*
-	 * iStatInst is the current StatInst serial during the depositing process
-	 * for a slice. We walk the plan tree, and for each node we deposit stat
-	 * from all the QEs of the segworker group for current slice. After we
-	 * finish one node, we increase iStatInst, which means we are done with
-	 * one plan node's stat across all segments and now moving forward to the
-	 * next one. Once we are done processing all the plan node of a PARTICULAR
-	 * slice, then we switch to the next slice, read the messages from all the
-	 * QEs of the next slice (another segworker group) store them in the
-	 * msgptrs, reset the iStatInst and then start parsing these messages and
-	 * depositing them in the nodes of the new slice.
-	 */
-	int			iStatInst;
-
-	/*
-	 * nStatInst is the total number of StatInst for current slice. Typically
-	 * this is the number of plan nodes in the current slice.
-	 */
-	int			nStatInst;
-
 	/*
 	 * segIndexMin is the min of segment index from which we collected message
 	 * (i.e., saved msgptrs)
@@ -175,6 +168,7 @@ typedef struct CdbExplain_RecvStatCtx
 	int			nmsgptr;
 	/* The actual messages. Contains an array of StatInst too */
 	CdbExplain_StatHdr **msgptrs;
+	HTAB	   *statInstHash;
 	CdbDispatchResults *dispatchResults;
 	StringInfoData *extratextbuf;
 	CdbExplain_ShowStatCtx *showstatctx;
@@ -216,6 +210,9 @@ static void cdbexplain_collectStatsFromNode(PlanState *planstate,
 											CdbExplain_SendStatCtx *ctx);
 static void cdbexplain_depositStatsToNode(PlanState *planstate,
 										  CdbExplain_RecvStatCtx *ctx);
+static CdbExplain_StatInst *cdbexplain_findStatInst(CdbExplain_RecvStatCtx *ctx,
+															CdbExplain_StatHdr *hdr,
+															int plan_node_id);
 static int cdbexplain_collectExtraText(PlanState *planstate,
 									   StringInfo notebuf);
 
@@ -260,7 +257,6 @@ cdbexplain_localExecStats(struct PlanState *planstate,
 	ctx.send.hdr.nInst = 1;
 
 	/* Set up receive context area referencing our temp StatHdr. */
-	ctx.recv.nStatInst = ctx.send.hdr.nInst;
 	ctx.recv.segindexMin = ctx.recv.segindexMax = ctx.send.hdr.segindex;
 
 	ctx.recv.sliceIndex = LocallyExecutingSliceIndex(planstate->state);
@@ -442,6 +438,8 @@ cdbexplain_recvExecStats(struct PlanState *planstate,
 	CdbDispatchResult *dispatchResultEnd;
 	CdbExplain_RecvStatCtx ctx;
 	CdbExplain_DispatchSummary ds;
+	HASHCTL		statInstCtl;
+	long		nstatinst = 0;
 	int			gpsegmentCount = getgpsegmentCount();
 	int			iDispatch;
 	int			nDispatch;
@@ -535,69 +533,7 @@ cdbexplain_recvExecStats(struct PlanState *planstate,
 							));
 		}
 
-		/*
-		 * The same slice may have different number of plan nodes on every qExec.
-		 * Sometimes the plan nodes on one qExec is more than on another.
-		 *
-		 *(in explain_gp.sql)
-		 *
-		 * CREATE POLICY policy_range_parted_subplan on range_parted
-		 *    	AS RESTRICTIVE for UPDATE USING (true)
-		 *  	 WITH CHECK ((SELECT range_parted.c <= c1 FROM mintab));
-		 *
-		 * explain UPDATE range_parted set a = 'b', c = 120 WHERE a = 'a' and c = 200;
-		 *                                                 QUERY PLAN
-		 *
-		 * ------------------------------------------------------------------------------
-		 * ----------------------------
-		 *  Update on range_parted  (cost=0.00..305.09 rows=0 width=0)
-		 *    Update on part_a_1_a_10 range_parted_1
-		 *    Update on part_a_10_a_20 range_parted_2
-		 *    ->  Explicit Redistribute Motion 1:3  (slice1; segments: 1)  (cost=0.00..30
-		 * 5.09 rows=4 width=122)
-		 *          ->  Split  (cost=0.00..305.01 rows=4 width=122)
-		 *                ->  Append  (cost=0.00..305.01 rows=2 width=122)
-		 *                      ->  Seq Scan on part_a_1_a_10 range_parted_1  (cost=0.00.
-		 * .152.50 rows=1 width=122)
-		 *                            Filter: ((a = 'a'::text) AND (c = '200'::numeric))
-		 *                      ->  Seq Scan on part_a_10_a_20 range_parted_2  (cost=0.00
-		 * ..152.50 rows=1 width=122)
-		 *                            Filter: ((a = 'a'::text) AND (c = '200'::numeric))
-		 *    SubPlan 1 (copy 2)
-		 *      ->  Result  (cost=0.00..3565.00 rows=96300 width=1)
-		 *            ->  Materialize  (cost=0.00..2120.50 rows=96300 width=4)
-		 *                  ->  Broadcast Motion 3:3  (slice2; segments: 3)  (cost=0.00..
-		 * 1639.00 rows=96300 width=4)
-		 *                        ->  Seq Scan on mintab  (cost=0.00..355.00 rows=32100 w
-		 * idth=4)
-		 *    SubPlan 1 (copy 3)
-		 *      ->  Result  (cost=0.00..3565.00 rows=96300 width=1)
-		 *            ->  Materialize  (cost=0.00..2120.50 rows=96300 width=4)
-		 *                  ->  Broadcast Motion 3:3  (slice3; segments: 3)  (cost=0.00..
-		 * 1639.00 rows=96300 width=4)
-		 *                        ->  Seq Scan on mintab mintab_1  (cost=0.00..355.00 row
-		 * s=32100 width=4)
-		 *  Optimizer: Postgres query optimizer
-		 * (21 rows)
-		 *
-		 * In the above query, it needs to insert data into a table rather than
-		 * 'part_a_1_a_10' and 'part_a_10_a_20', then it will append another
-		 * subplan to the PlanState on the QE, so the plan nodes of it are more
-		 * than QD and other QEs.
-		 *
-		 * We gather the query stats on QD and depend on PlanState of it to
-		 * generate analyze result, for the extra plan nodes on QE, we just
-		 * ignore them. The subplan is appended to the planstate, so don't
-		 * worry the order of plan nodes.
-		 * The ctx.nStatInst only maintains the smallest number of plan
-		 * nodes collected from QE. Although ctx.nStatInst may be bigger
-		 * the number of plan nodes on QD, but that doesn't matter.
-		 */
-		if (iDispatch == 0)
-			ctx.nStatInst = hdr->nInst;
-		else
-			ctx.nStatInst = hdr->nInst < ctx.nStatInst ? hdr->nInst : ctx.nStatInst; 
-
+		/* Plan nodes are matched by plan_node_id while depositing stats. */
 		/* Save lowest and highest segment id for which we have stats. */
 		if (iDispatch == 0)
 			ctx.segindexMin = ctx.segindexMax = hdr->segindex;
@@ -611,11 +547,40 @@ cdbexplain_recvExecStats(struct PlanState *planstate,
 		ctx.nmsgptr++;
 	}
 
+	/*
+	 * Build an index once so matching each QD node to each QE's message does
+	 * not repeatedly scan the variable-length StatInst arrays.
+	 */
+	for (imsgptr = 0; imsgptr < ctx.nmsgptr; imsgptr++)
+		nstatinst += ctx.msgptrs[imsgptr]->nInst;
+
+	memset(&statInstCtl, 0, sizeof(statInstCtl));
+	statInstCtl.keysize = sizeof(CdbExplain_StatInstKey);
+	statInstCtl.entrysize = sizeof(CdbExplain_StatInstEntry);
+	statInstCtl.hcxt = CurrentMemoryContext;
+	ctx.statInstHash = hash_create("EXPLAIN ANALYZE StatInst index",
+								   Max(nstatinst, 1L),
+								   &statInstCtl,
+								   HASH_ELEM | HASH_BLOBS | HASH_CONTEXT);
+	for (imsgptr = 0; imsgptr < ctx.nmsgptr; imsgptr++)
+	{
+		CdbExplain_StatHdr *hdr = ctx.msgptrs[imsgptr];
+
+		for (int i = 0; i < hdr->nInst; i++)
+		{
+			CdbExplain_StatInstKey key = {hdr->segindex,
+				hdr->inst[i].plan_node_id};
+			bool		found;
+			CdbExplain_StatInstEntry *entry;
+
+			entry = hash_search(ctx.statInstHash, &key, HASH_ENTER, &found);
+			Assert(!found);
+			entry->statinst = &hdr->inst[i];
+		}
+	}
+
 	/* Attach NodeSummary to each PlanState node's Instrumentation node. */
 	planstate_walk_node(planstate, cdbexplain_recvStatWalker, &ctx);
-
-	/* Make sure we visited the right number of PlanState nodes. */
-	Assert(ctx.iStatInst <= ctx.nStatInst);
 
 	/* Transfer per-slice stats from message headers to the SliceSummary. */
 	for (imsgptr = 0; imsgptr < ctx.nmsgptr; imsgptr++)
@@ -636,6 +601,8 @@ cdbexplain_recvExecStats(struct PlanState *planstate,
 		showstatctx->stats_gathered = true;
 
 	/* Clean up. */
+	if (ctx.statInstHash)
+		hash_destroy(ctx.statInstHash);
 	if (ctx.msgptrs)
 		pfree(ctx.msgptrs);
 }								/* cdbexplain_recvExecStats */
@@ -658,8 +625,6 @@ cdbexplain_recvStatWalker(PlanState *planstate, void *context)
 		/* Transfer received stats to Instrumentation, NodeSummary, etc. */
 		cdbexplain_depositStatsToNode(planstate, ctx);
 
-		/* Advance to next node's entry in all of the StatInst arrays. */
-		ctx->iStatInst++;
 	}
 
 	/* Motion operator?  Descend to next slice. */
@@ -795,6 +760,7 @@ cdbexplain_collectStatsFromNode(PlanState *planstate, CdbExplain_SendStatCtx *ct
 	/* Initialize the StatInst slot in the temporary StatHdr. */
 	memset(si, 0, sizeof(*si));
 	si->pstype = planstate->type;
+	si->plan_node_id = planstate->plan->plan_node_id;
 
 	/* Add this node's extra message text to notebuf.  Store final stats. */
 	si->bnotes = cdbexplain_collectExtraText(planstate, ctx->notebuf);
@@ -952,6 +918,30 @@ cdbexplain_depStatAcc_saveText(CdbExplain_DepStatAcc *acc,
 	}
 }								/* cdbexplain_depStatAcc_saveText */
 
+static CdbExplain_StatInst *
+cdbexplain_findStatInst(CdbExplain_RecvStatCtx *ctx,
+						CdbExplain_StatHdr *hdr,
+						int plan_node_id)
+{
+	if (ctx->statInstHash)
+	{
+		CdbExplain_StatInstKey key = {hdr->segindex, plan_node_id};
+		CdbExplain_StatInstEntry *entry;
+
+		entry = hash_search(ctx->statInstHash, &key, HASH_FIND, NULL);
+		return entry ? entry->statinst : NULL;
+	}
+
+	/* Local execution has a single temporary StatInst and needs no index. */
+	for (int i = 0; i < hdr->nInst; i++)
+	{
+		if (hdr->inst[i].plan_node_id == plan_node_id)
+			return &hdr->inst[i];
+	}
+
+	return NULL;
+}
+
 /*
  * cdbexplain_depositStatsToNode
  *
@@ -995,9 +985,10 @@ cdbexplain_depositStatsToNode(PlanState *planstate, CdbExplain_RecvStatCtx *ctx)
 	BufferUsage bufusage;
 	int			imsgptr;
 	int			nInst;
+	int			nmatched = 0;
+	CdbExplain_StatInst *firstRsi = NULL;
 
-	Assert(instr &&
-		   ctx->iStatInst < ctx->nStatInst);
+	Assert(instr);
 
 	/* Allocate NodeSummary block. */
 	nInst = ctx->segindexMax + 1 - ctx->segindexMin;
@@ -1035,7 +1026,12 @@ cdbexplain_depositStatsToNode(PlanState *planstate, CdbExplain_RecvStatCtx *ctx)
 	{
 		/* Locate PlanState node's StatInst received from this qExec. */
 		rsh = ctx->msgptrs[imsgptr];
-		rsi = &rsh->inst[ctx->iStatInst];
+		rsi = cdbexplain_findStatInst(ctx, rsh, planstate->plan->plan_node_id);
+		if (!rsi)
+			continue;
+		if (!firstRsi)
+			firstRsi = rsi;
+		nmatched++;
 
 		Assert(rsi->pstype == planstate->type &&
 			   ns->segindex0 <= rsh->segindex &&
@@ -1189,18 +1185,21 @@ cdbexplain_depositStatsToNode(PlanState *planstate, CdbExplain_RecvStatCtx *ctx)
 		size_t		size;
 
 		size = offsetof(SharedHashInfo, hinstrument) +
-			ctx->nmsgptr * sizeof(HashInstrumentation);
+			nmatched * sizeof(HashInstrumentation);
 		shared_state = palloc0(size);
-		shared_state->num_workers = ctx->nmsgptr;
+		shared_state->num_workers = nmatched;
 
 		/* Examine the statistics from each qExec. */
+		int ihash = 0;
 		for (imsgptr = 0; imsgptr < ctx->nmsgptr; imsgptr++)
 		{
 			/* Locate PlanState node's StatInst received from this qExec. */
 			rsh = ctx->msgptrs[imsgptr];
-			rsi = &rsh->inst[ctx->iStatInst];
+			rsi = cdbexplain_findStatInst(ctx, rsh, planstate->plan->plan_node_id);
+			if (!rsi)
+				continue;
 
-			memcpy(&shared_state->hinstrument[imsgptr], &rsi->hashstats, sizeof(HashInstrumentation));
+			memcpy(&shared_state->hinstrument[ihash++], &rsi->hashstats, sizeof(HashInstrumentation));
 		}
 
 		hashstate->shared_info = shared_state;
@@ -1209,13 +1208,16 @@ cdbexplain_depositStatsToNode(PlanState *planstate, CdbExplain_RecvStatCtx *ctx)
 	{
 		IncrementalSortState *incrementalstate = (IncrementalSortState *) planstate;
 
-		memcpy(&incrementalstate->incsort_info.fullsortGroupInfo,
-			   &rsi->fullsortGroupInfo,
-			   sizeof(IncrementalSortGroupInfo));
+		if (firstRsi)
+		{
+			memcpy(&incrementalstate->incsort_info.fullsortGroupInfo,
+				   &firstRsi->fullsortGroupInfo,
+				   sizeof(IncrementalSortGroupInfo));
 
-		memcpy(&incrementalstate->incsort_info.prefixsortGroupInfo,
-			   &rsi->prefixsortGroupInfo,
-			   sizeof(IncrementalSortGroupInfo));
+			memcpy(&incrementalstate->incsort_info.prefixsortGroupInfo,
+				   &firstRsi->prefixsortGroupInfo,
+				   sizeof(IncrementalSortGroupInfo));
+		}
 	}
 	if (planstate->instrument && planstate->instrument->need_walusage)
 	{
@@ -1223,7 +1225,9 @@ cdbexplain_depositStatsToNode(PlanState *planstate, CdbExplain_RecvStatCtx *ctx)
 		for (imsgptr = 0; imsgptr < ctx->nmsgptr; imsgptr++)
 		{
 			rsh = ctx->msgptrs[imsgptr];
-			rsi = &rsh->inst[ctx->iStatInst];
+			rsi = cdbexplain_findStatInst(ctx, rsh, planstate->plan->plan_node_id);
+			if (!rsi)
+				continue;
 			WalUsage *walusage = &planstate->instrument->walusage;
 			walusage->wal_bytes += rsi->walusage.wal_bytes;
 			walusage->wal_fpi += rsi->walusage.wal_fpi;

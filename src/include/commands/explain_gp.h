@@ -24,6 +24,7 @@
 typedef struct CdbExplain_StatInst
 {
 	NodeTag		pstype;			/* PlanState node type */
+	int			plan_node_id;	/* Plan node identity, stable across QD and QEs */
 
 	/* fields from Instrumentation struct */
 	instr_time	starttime;		/* Start time of current iteration of node */
