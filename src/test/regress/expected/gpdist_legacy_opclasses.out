@@ -521,3 +521,8 @@ select * from ctas_explicit_nonlegacy where col=1;
    1
 (1 row)
 
+-- General oid[] casts can violate oidvector's no-NULL, one-dimensional layout.
+-- The legacy hash function must reject such values before reading the payload.
+select cdblegacyhash_oidvector(ARRAY[NULL::oid, NULL::oid, NULL::oid]::oidvector);
+ERROR:  array is not a valid oidvector
+
