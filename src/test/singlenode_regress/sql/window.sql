@@ -1442,3 +1442,11 @@ $$ LANGUAGE SQL STABLE;
 
 EXPLAIN (costs off) SELECT * FROM pg_temp.f(2);
 SELECT * FROM pg_temp.f(2);
+
+-- DISTINCT WindowAgg must retain its prior datum across a spilled sort read.
+SET work_mem = '64kB';
+SELECT max(c)
+  FROM (SELECT count(DISTINCT v) OVER () AS c
+          FROM (SELECT repeat('x', 64) || lpad(g::text, 8, '0') AS v
+                  FROM generate_series(1, 5000) AS g) s) q;
+RESET work_mem;

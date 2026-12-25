@@ -710,8 +710,11 @@ perform_distinct_windowaggregate(WindowAggState *winstate,
 	}
 #endif
 
-	/* load the first tuple from spool */
-	if (tuplesort_getdatum(peraggstate->distinctSortState, true, false,
+	/*
+	 * Keep a private copy of each datum because the next tuplesort read can
+	 * invalidate the previous value.
+	 */
+	if (tuplesort_getdatum(peraggstate->distinctSortState, true, true,
 						   &fcinfo->args[1].value, &fcinfo->args[1].isnull, NULL))
 	{
 		call_transfunc(winstate, perfuncstate, peraggstate, fcinfo);
@@ -719,7 +722,7 @@ perform_distinct_windowaggregate(WindowAggState *winstate,
 		prevNull = fcinfo->args[1].isnull;
 
 		/* continue loading more tuples */
-		while (tuplesort_getdatum(peraggstate->distinctSortState, true, false,
+		while (tuplesort_getdatum(peraggstate->distinctSortState, true, true,
 								  &fcinfo->args[1].value, &fcinfo->args[1].isnull, NULL))
 		{
 			int		cmp;
@@ -746,6 +749,9 @@ perform_distinct_windowaggregate(WindowAggState *winstate,
 			prevNull = fcinfo->args[1].isnull;
 		}
 	}
+	/* The final copied value was not freed by the loop above. */
+	if (!peraggstate->distinctTypeByVal && !prevNull)
+		pfree(DatumGetPointer(prevDatum));
 
 	tuplesort_end(peraggstate->distinctSortState);
 	peraggstate->distinctSortState = NULL;

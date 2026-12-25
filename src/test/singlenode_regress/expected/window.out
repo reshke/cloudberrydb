@@ -4212,3 +4212,15 @@ SELECT * FROM pg_temp.f(2);
  {5}
 (5 rows)
 
+-- DISTINCT WindowAgg must retain its prior datum across a spilled sort read.
+SET work_mem = '64kB';
+SELECT max(c)
+  FROM (SELECT count(DISTINCT v) OVER () AS c
+          FROM (SELECT repeat('x', 64) || lpad(g::text, 8, '0') AS v
+                  FROM generate_series(1, 5000) AS g) s) q;
+ max  
+------
+ 5000
+(1 row)
+RESET work_mem;
+
