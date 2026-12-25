@@ -36,7 +36,7 @@
  * hash API doesn't know about complex keys like those use during index
  * creation (the key is an array of key attributes). c.f. execGrouping.c.
  */
-typedef struct BMBuildHashData
+struct BMBuildHashData
 {
 	int			natts;
 	FmgrInfo   *hash_funcs;
@@ -45,10 +45,8 @@ typedef struct BMBuildHashData
 	Oid        *ind_collations;
 	MemoryContext tmpcxt;
 	MemoryContext hash_cxt;
-} BMBuildHashData;
+};
 
-
-static BMBuildHashData *cur_bmbuild = NULL;
 
 static uint32 build_hash_key(const void *key, Size keysize);
 static int build_match_key(const void *key1, const void *key2, Size keysize);
@@ -161,6 +159,7 @@ _bitmap_init_bitmappage(Page page)
 void
 _bitmap_init_buildstate(Relation index, BMBuildState *bmstate)
 {
+	BMBuildHashData *buildData;
 	BMMetaPage	mp;
 	HASHCTL		hash_ctl;
 	int			hash_flags;
@@ -184,14 +183,15 @@ _bitmap_init_buildstate(Relation index, BMBuildState *bmstate)
 
 	_bitmap_relbuf(metabuf);
 	
-	cur_bmbuild = (BMBuildHashData *)palloc(sizeof(BMBuildHashData));
-	cur_bmbuild->hash_funcs = (FmgrInfo *)
+	buildData = (BMBuildHashData *)palloc(sizeof(BMBuildHashData));
+	bmstate->lovitem_hash_info = buildData;
+	buildData->hash_funcs = (FmgrInfo *)
 						palloc(sizeof(FmgrInfo) * bmstate->bm_tupDesc->natts);
-	cur_bmbuild->eq_funcs = (FmgrInfo *)
-                        palloc(sizeof(FmgrInfo) * bmstate->bm_tupDesc->natts);
-    cur_bmbuild->hash_func_is_strict = (bool *)
-                        palloc(sizeof(bool) * bmstate->bm_tupDesc->natts);
-	cur_bmbuild->ind_collations = NULL;
+	buildData->eq_funcs = (FmgrInfo *)
+						palloc(sizeof(FmgrInfo) * bmstate->bm_tupDesc->natts);
+	buildData->hash_func_is_strict = (bool *)
+						palloc(sizeof(bool) * bmstate->bm_tupDesc->natts);
+	buildData->ind_collations = NULL;
 
 	for (i = 0; i < bmstate->bm_tupDesc->natts; i++)
 	{
@@ -207,8 +207,12 @@ _bitmap_init_buildstate(Relation index, BMBuildState *bmstate)
 								 NULL, &eq_opr, NULL, &hashable);
 		if (!hashable)
 		{
-			pfree(cur_bmbuild);
-			cur_bmbuild = NULL;
+			pfree(buildData->hash_funcs);
+			pfree(buildData->eq_funcs);
+			pfree(buildData->hash_func_is_strict);
+			pfree(buildData);
+			bmstate->lovitem_hash_info = NULL;
+			buildData = NULL;
 			break;
 		}
 
@@ -219,41 +223,41 @@ _bitmap_init_buildstate(Relation index, BMBuildState *bmstate)
 			elog(ERROR, "could not find hash functions for operator %u", eq_opr);
 
 		Assert(left_hash_function == right_hash_function);
-		fmgr_info(eq_function, &cur_bmbuild->eq_funcs[i]);
-		fmgr_info(right_hash_function, &cur_bmbuild->hash_funcs[i]);
-        cur_bmbuild->hash_func_is_strict[i] = func_strict(right_hash_function);
+		fmgr_info(eq_function, &buildData->eq_funcs[i]);
+		fmgr_info(right_hash_function, &buildData->hash_funcs[i]);
+		buildData->hash_func_is_strict[i] = func_strict(right_hash_function);
 	}
 
-	if (cur_bmbuild)
+	if (buildData)
 	{
-		cur_bmbuild->natts = bmstate->bm_tupDesc->natts;
-		cur_bmbuild->ind_collations = index->rd_indcollation;
-		cur_bmbuild->tmpcxt = AllocSetContextCreate(CurrentMemoryContext,
-        	                      "Bitmap build temp space",
-            	                  ALLOCSET_DEFAULT_MINSIZE,
-                	              ALLOCSET_DEFAULT_INITSIZE,
-                    	          ALLOCSET_DEFAULT_MAXSIZE);
+		buildData->natts = bmstate->bm_tupDesc->natts;
+		buildData->ind_collations = index->rd_indcollation;
+		buildData->tmpcxt = AllocSetContextCreate(CurrentMemoryContext,
+										  "Bitmap build temp space",
+										  ALLOCSET_DEFAULT_MINSIZE,
+										  ALLOCSET_DEFAULT_INITSIZE,
+										  ALLOCSET_DEFAULT_MAXSIZE);
 
 		/* setup the hash table */
-	    MemSet(&hash_ctl, 0, sizeof(hash_ctl));
+		MemSet(&hash_ctl, 0, sizeof(hash_ctl));
 
 	    /**
 	     * Reserve enough space for the hash key header and then the data segments (values followed by nulls)
 	     */
-    	hash_ctl.keysize = MAXALIGN(sizeof(BMBuildHashKey)) +
-                           MAXALIGN(sizeof(Datum) * cur_bmbuild->natts) +
-                           MAXALIGN(sizeof(bool) * cur_bmbuild->natts);
+		hash_ctl.keysize = MAXALIGN(sizeof(BMBuildHashKey)) +
+			MAXALIGN(sizeof(Datum) * buildData->natts) +
+			MAXALIGN(sizeof(bool) * buildData->natts);
 
-		hash_ctl.entrysize = hash_ctl.keysize + sizeof(BMBuildLovData) + 200; 
-    	hash_ctl.hash = build_hash_key;
-	    hash_ctl.match = build_match_key;
-	    hash_ctl.keycopy = build_keycopy;
-    	hash_ctl.hcxt = AllocSetContextCreate(CurrentMemoryContext,
-        	                      "Bitmap build hash table",
-            	                  ALLOCSET_DEFAULT_MINSIZE,
-                	              ALLOCSET_DEFAULT_INITSIZE,
-                    	          ALLOCSET_DEFAULT_MAXSIZE);
-		cur_bmbuild->hash_cxt = hash_ctl.hcxt;
+		hash_ctl.entrysize = hash_ctl.keysize + sizeof(BMBuildLovData) + 200;
+		hash_ctl.hash = build_hash_key;
+		hash_ctl.match = build_match_key;
+		hash_ctl.keycopy = build_keycopy;
+		hash_ctl.hcxt = AllocSetContextCreate(CurrentMemoryContext,
+										  "Bitmap build hash table",
+										  ALLOCSET_DEFAULT_MINSIZE,
+										  ALLOCSET_DEFAULT_INITSIZE,
+										  ALLOCSET_DEFAULT_MAXSIZE);
+		buildData->hash_cxt = hash_ctl.hcxt;
 
 		hash_flags = HASH_ELEM | HASH_FUNCTION | HASH_COMPARE | HASH_CONTEXT | HASH_KEYCOPY;
 
@@ -316,20 +320,22 @@ _bitmap_init_buildstate(Relation index, BMBuildState *bmstate)
 void
 _bitmap_cleanup_buildstate(Relation index, BMBuildState *bmstate)
 {
+	BMBuildHashData *buildData = bmstate->lovitem_hash_info;
 	/* write out remaining tids in bmstate->bm_tidLicsBuffer */
 	BMTidBuildBuf	*tidLocsBuffer = bmstate->bm_tidLocsBuffer;
 	_bitmap_write_alltids(index, tidLocsBuffer, bmstate->use_wal);
 
 	pfree(bmstate->bm_tidLocsBuffer);
 
-	if (cur_bmbuild)
+	if (buildData)
 	{
-		MemoryContextDelete(cur_bmbuild->tmpcxt);
-		MemoryContextDelete(cur_bmbuild->hash_cxt);
-		pfree(cur_bmbuild->hash_funcs);
-		pfree(cur_bmbuild->eq_funcs);
-		pfree(cur_bmbuild);
-		cur_bmbuild = NULL;
+		MemoryContextDelete(buildData->tmpcxt);
+		MemoryContextDelete(buildData->hash_cxt);
+		pfree(buildData->hash_funcs);
+		pfree(buildData->eq_funcs);
+		pfree(buildData->hash_func_is_strict);
+		pfree(buildData);
+		bmstate->lovitem_hash_info = NULL;
 	}
 	else
 	{
@@ -457,31 +463,37 @@ _bitmap_init(Relation indexrel, bool use_wal, bool for_empty)
 static uint32
 build_hash_key(const void *key, Size keysize pg_attribute_unused())
 {
-    Assert(key);
-
-    BMBuildHashKey *keyData = (BMBuildHashKey*)key;
-	Datum *k = keyData->attributeValueArr;
-	bool *isNull = keyData->isNullArr;
+	BMBuildHashKey *keyData;
+	BMBuildHashData *buildData;
+	Datum *k;
+	bool *isNull;
 
 	int i;
 	uint32 hashkey = 0;
 
-	for(i = 0; i < cur_bmbuild->natts; i++)
+	Assert(key);
+	keyData = (BMBuildHashKey *) key;
+	buildData = keyData->buildData;
+	Assert(buildData);
+	k = keyData->attributeValueArr;
+	isNull = keyData->isNullArr;
+
+	for (i = 0; i < buildData->natts; i++)
 	{
 		/* rotate hashkey left 1 bit at each step */
 		hashkey = (hashkey << 1) | ((hashkey & 0x80000000) ? 1 : 0);
 
-        if ( isNull[i] && cur_bmbuild->hash_func_is_strict[i])
-        {
+		if (isNull[i] && buildData->hash_func_is_strict[i])
+		{
             /* leave hashkey unmodified, equivalent to hashcode 0 */
         }
         else
         {
-			Oid	collation = cur_bmbuild->ind_collations[i];
+			Oid	collation = buildData->ind_collations[i];
 
 			if (!OidIsValid(collation))
 				collation = DEFAULT_COLLATION_OID;
-			hashkey ^= DatumGetUInt32(FunctionCall1Coll(&cur_bmbuild->hash_funcs[i],
+			hashkey ^= DatumGetUInt32(FunctionCall1Coll(&buildData->hash_funcs[i],
 														collation,
 														k[i]));
         }
@@ -497,25 +509,34 @@ build_hash_key(const void *key, Size keysize pg_attribute_unused())
 static int
 build_match_key(const void *key1, const void *key2, Size keysize pg_attribute_unused())
 {
-    Assert(key1);
-    Assert(key2);
-
-    BMBuildHashKey *keyData1 = (BMBuildHashKey*)key1;
-	Datum *k1 = keyData1->attributeValueArr;
-	bool *isNull1 = keyData1->isNullArr;
-	
-	BMBuildHashKey *keyData2 = (BMBuildHashKey*)key2;
-	Datum *k2 = keyData2->attributeValueArr;
-	bool *isNull2 = keyData2->isNullArr;
-	
-    int numKeys = cur_bmbuild->natts;
+	BMBuildHashKey *keyData1;
+	BMBuildHashKey *keyData2;
+	BMBuildHashData *buildData;
+	Datum *k1;
+	bool *isNull1;
+	Datum *k2;
+	bool *isNull2;
+	int numKeys;
 
 	int i;
 	MemoryContext old;
 	int result = 0;
 
-	MemoryContextReset(cur_bmbuild->tmpcxt);
-	old = MemoryContextSwitchTo(cur_bmbuild->tmpcxt);
+	Assert(key1);
+	Assert(key2);
+	keyData1 = (BMBuildHashKey *) key1;
+	keyData2 = (BMBuildHashKey *) key2;
+	buildData = keyData1->buildData;
+	Assert(buildData);
+	Assert(keyData2->buildData == buildData);
+	k1 = keyData1->attributeValueArr;
+	isNull1 = keyData1->isNullArr;
+	k2 = keyData2->attributeValueArr;
+	isNull2 = keyData2->isNullArr;
+	numKeys = buildData->natts;
+
+	MemoryContextReset(buildData->tmpcxt);
+	old = MemoryContextSwitchTo(buildData->tmpcxt);
 
 	for(i = 0; i < numKeys; i++)
 	{
@@ -534,11 +555,11 @@ build_match_key(const void *key1, const void *key2, Size keysize pg_attribute_un
             /* do the real comparison */
             Datum attr1 = k1[i];
             Datum attr2 = k2[i];
-			Oid	collation = cur_bmbuild->ind_collations[i];
+			Oid	collation = buildData->ind_collations[i];
 
 			if (!OidIsValid(collation))
 				collation = DEFAULT_COLLATION_OID;
-			if (!DatumGetBool(FunctionCall2Coll(&cur_bmbuild->eq_funcs[i],
+			if (!DatumGetBool(FunctionCall2Coll(&buildData->eq_funcs[i],
 												collation,
 												attr1,
 												attr2)))
@@ -554,29 +575,39 @@ build_match_key(const void *key1, const void *key2, Size keysize pg_attribute_un
 
 static void *build_keycopy(void *dest, const void *src, Size keysize)
 {
-    BMBuildHashKey *destKey = (BMBuildHashKey*) dest;
-    BMBuildHashKey *srcKey = (BMBuildHashKey*) src;
-    int numKeys = cur_bmbuild->natts;
+	BMBuildHashKey *destKey;
+	BMBuildHashKey *srcKey;
+	BMBuildHashData *buildData;
+	int numKeys;
 
-    Datum *datumsOut = (Datum*) (((char*)dest) + MAXALIGN(sizeof(BMBuildHashKey)));
-    bool *isNullsOut = (bool*) (((char*)dest) + MAXALIGN(sizeof(BMBuildHashKey)) + MAXALIGN(sizeof(Datum) * numKeys ));
-    int i;
+	Datum *datumsOut;
+	bool *isNullsOut;
+	int i;
 
-    for ( i = 0; i < numKeys; i++)
-    {
-        datumsOut[i] = srcKey->attributeValueArr[i];
-        isNullsOut[i] = srcKey->isNullArr[i];
-    }
+	Assert(dest);
+	Assert(src);
+	destKey = (BMBuildHashKey *) dest;
+	srcKey = (BMBuildHashKey *) src;
+	buildData = srcKey->buildData;
+	Assert(buildData);
+	numKeys = buildData->natts;
+	datumsOut = (Datum *) (((char *) dest) + MAXALIGN(sizeof(BMBuildHashKey)));
+	isNullsOut = (bool *) (((char *) dest) + MAXALIGN(sizeof(BMBuildHashKey)) +
+						 MAXALIGN(sizeof(Datum) * numKeys));
 
-    /* we've copied the datums into the data segment, now set up final output */ 
-    destKey->attributeValueArr = datumsOut;
-    destKey->isNullArr  = isNullsOut;
+	for (i = 0; i < numKeys; i++)
+	{
+		datumsOut[i] = srcKey->attributeValueArr[i];
+		isNullsOut[i] = srcKey->isNullArr[i];
+	}
 
-    /**
-     * build_keycopy must meet the spec of the keycopy function, which requires a return value even though
-     * the return value is ignored 
-     */
-    return NULL;
+	/* we've copied the datums into the data segment, now set up final output */
+	destKey->attributeValueArr = datumsOut;
+	destKey->isNullArr = isNullsOut;
+	destKey->buildData = buildData;
+
+	/* Return value is required by the keycopy API but ignored by dynahash. */
+	return NULL;
 }
 
 

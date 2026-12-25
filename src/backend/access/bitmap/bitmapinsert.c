@@ -2322,9 +2322,11 @@ build_inserttuple(Relation rel, uint64 tidnum,
 
 		if (state->lovitem_hash)
 		{
-		    BMBuildHashKey toLookup;
-		    toLookup.attributeValueArr = attdata;
-		    toLookup.isNullArr = nulls;
+			BMBuildHashKey toLookup;
+			toLookup.attributeValueArr = attdata;
+			toLookup.isNullArr = nulls;
+			toLookup.buildData = state->lovitem_hash_info;
+			Assert(toLookup.buildData);
 
 			/* look up the hash to see if we can find the lov data that way */
 			entry = (BMBuildHashKey *)hash_search(state->lovitem_hash,

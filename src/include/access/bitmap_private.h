@@ -79,6 +79,8 @@ typedef struct BMBuildLovData
 	OffsetNumber	lov_off;
 } BMBuildLovData;
 
+typedef struct BMBuildHashData BMBuildHashData;
+
 
 /*
  * the state for index build 
@@ -94,6 +96,8 @@ typedef struct BMBuildState
 	 * to NULL.
 	 */
 	HTAB		   *lovitem_hash;
+	/* Per-build context for lovitem_hash callbacks; keys retain this pointer. */
+	BMBuildHashData *lovitem_hash_info;
 
 	/**
 	 * when lovitem_hash is non-NULL then this will correspond to the
@@ -130,6 +134,7 @@ typedef struct BMBuildHashKey
 {
     Datum *attributeValueArr;
     bool *isNullArr;
+	BMBuildHashData *buildData;
 } BMBuildHashKey;
 
 /*
