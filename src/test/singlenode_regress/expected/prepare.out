@@ -187,3 +187,53 @@ SELECT name, statement, parameter_types FROM pg_prepared_statements
 ------+-----------+-----------------
 (0 rows)
 
+-- EXECUTE parameter expressions can run SQL that changes prepared statements.
+CREATE FUNCTION pg_temp.deallocate_test_stmt(stmt_name text) RETURNS integer
+LANGUAGE plpgsql AS $$
+BEGIN
+    EXECUTE 'DEALLOCATE ' || quote_ident(stmt_name);
+    RETURN 9;
+END
+$$;
+CREATE FUNCTION
+CREATE FUNCTION pg_temp.replace_test_stmt() RETURNS integer
+LANGUAGE plpgsql AS $$
+BEGIN
+    EXECUTE 'DEALLOCATE q11';
+    EXECUTE 'PREPARE q11(text, text) AS SELECT $1, $2';
+    RETURN 9;
+END
+$$;
+CREATE FUNCTION
+PREPARE q10(integer, integer) AS SELECT $1 + $2;
+PREPARE
+EXECUTE q10(pg_temp.deallocate_test_stmt('q10'), 33);
+ERROR:  prepared statement "q10" does not exist
+SELECT 10;
+ ?column? 
+----------
+       10
+(1 row)
+
+PREPARE q11(integer, integer) AS SELECT $1, $2;
+PREPARE
+EXECUTE q11(pg_temp.replace_test_stmt(), 33);
+ERROR:  prepared statement "q11" changed while evaluating its parameters
+SELECT 11;
+ ?column? 
+----------
+       11
+(1 row)
+
+DEALLOCATE q11;
+DEALLOCATE
+PREPARE q12(integer) AS SELECT $1;
+PREPARE
+EXPLAIN EXECUTE q12(pg_temp.deallocate_test_stmt('q12'));
+ERROR:  prepared statement "q12" does not exist
+SELECT 12;
+ ?column? 
+----------
+       12
+(1 row)
+

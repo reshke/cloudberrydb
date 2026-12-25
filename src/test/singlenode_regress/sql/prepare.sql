@@ -78,3 +78,34 @@ SELECT name, statement, parameter_types FROM pg_prepared_statements
 DEALLOCATE ALL;
 SELECT name, statement, parameter_types FROM pg_prepared_statements
     ORDER BY name;
+
+-- EXECUTE parameter expressions can run SQL that changes prepared statements.
+CREATE FUNCTION pg_temp.deallocate_test_stmt(stmt_name text) RETURNS integer
+LANGUAGE plpgsql AS $$
+BEGIN
+    EXECUTE 'DEALLOCATE ' || quote_ident(stmt_name);
+    RETURN 9;
+END
+$$;
+
+CREATE FUNCTION pg_temp.replace_test_stmt() RETURNS integer
+LANGUAGE plpgsql AS $$
+BEGIN
+    EXECUTE 'DEALLOCATE q11';
+    EXECUTE 'PREPARE q11(text, text) AS SELECT $1, $2';
+    RETURN 9;
+END
+$$;
+
+PREPARE q10(integer, integer) AS SELECT $1 + $2;
+EXECUTE q10(pg_temp.deallocate_test_stmt('q10'), 33);
+SELECT 10;
+
+PREPARE q11(integer, integer) AS SELECT $1, $2;
+EXECUTE q11(pg_temp.replace_test_stmt(), 33);
+SELECT 11;
+DEALLOCATE q11;
+
+PREPARE q12(integer) AS SELECT $1;
+EXPLAIN EXECUTE q12(pg_temp.deallocate_test_stmt('q12'));
+SELECT 12;

@@ -46,11 +46,29 @@
  */
 static HTAB *prepared_queries = NULL;
 
+/* A stable snapshot of the parts of a prepared statement needed across
+ * parameter evaluation, which can run arbitrary SQL and DEALLOCATE it.
+ */
+typedef struct PreparedStatementSignature
+{
+	char	   *query_string;
+	NodeTag		sourceTag;
+	CommandTag	commandTag;
+	Oid		   *param_types;
+	int			num_params;
+	bool		fixed_result;
+} PreparedStatementSignature;
+
 static void InitQueryHashTable(void);
 static ParamListInfo EvaluateParams(ParseState *pstate,
 									PreparedStatement *pstmt, List *params,
 									EState *estate);
 static Datum build_regtype_array(Oid *param_types, int num_params);
+static void CapturePreparedStatementSignature(PreparedStatement *entry,
+											 PreparedStatementSignature *signature);
+static void RecheckPreparedStatement(PreparedStatement **entry,
+										 const char *stmt_name,
+										 const PreparedStatementSignature *signature);
 
 /*
  * Implements the 'PREPARE' utility statement.
@@ -205,6 +223,7 @@ ExecuteQuery(ParseState *pstate,
 	CachedPlan *cplan;
 	List	   *plan_list;
 	ParamListInfo paramLI = NULL;
+	PreparedStatementSignature signature;
 	EState	   *estate = NULL;
 	Portal		portal;
 	char	   *query_string;
@@ -218,6 +237,8 @@ ExecuteQuery(ParseState *pstate,
 	if (!entry->plansource->fixed_result)
 		elog(ERROR, "EXECUTE does not support variable-result cached plans");
 
+	CapturePreparedStatementSignature(entry, &signature);
+
 	/* Evaluate parameters, if any */
 	if (entry->plansource->num_params > 0)
 	{
@@ -230,6 +251,9 @@ ExecuteQuery(ParseState *pstate,
 		estate = CreateExecutorState();
 		estate->es_param_list_info = params;
 		paramLI = EvaluateParams(pstate, entry, stmt->params, estate);
+
+		/* Parameter expressions can execute DEALLOCATE or replace this entry. */
+		RecheckPreparedStatement(&entry, stmt->name, &signature);
 	}
 
 	/* Create a new portal to run the query in */
@@ -342,8 +366,8 @@ static ParamListInfo
 EvaluateParams(ParseState *pstate, PreparedStatement *pstmt, List *params,
 			   EState *estate)
 {
-	Oid		   *param_types = pstmt->plansource->param_types;
 	int			num_params = pstmt->plansource->num_params;
+	Oid		   *param_types;
 	int			nparams = list_length(params);
 	ParamListInfo paramLI;
 	List	   *exprstates;
@@ -361,6 +385,11 @@ EvaluateParams(ParseState *pstate, PreparedStatement *pstmt, List *params,
 	/* Quick exit if no parameters */
 	if (num_params == 0)
 		return NULL;
+
+	/* Parameter expressions may deallocate pstmt's CachedPlanSource. */
+	param_types = palloc(sizeof(Oid) * num_params);
+	memcpy(param_types, pstmt->plansource->param_types,
+		   sizeof(Oid) * num_params);
 
 	/*
 	 * We have to run parse analysis for the expressions.  Since the parser is
@@ -520,6 +549,60 @@ FetchPreparedStatement(const char *stmt_name, bool throwError)
 }
 
 /*
+ * Save the prepared statement fields that must remain valid while evaluating
+ * EXECUTE parameters. Those expressions can run SQL that removes the hash
+ * entry and deletes the CachedPlanSource context.
+ */
+static void
+CapturePreparedStatementSignature(PreparedStatement *entry,
+								  PreparedStatementSignature *signature)
+{
+	CachedPlanSource *plansource = entry->plansource;
+
+	signature->query_string = pstrdup(plansource->query_string);
+	signature->sourceTag = plansource->sourceTag;
+	signature->commandTag = plansource->commandTag;
+	signature->num_params = plansource->num_params;
+	signature->fixed_result = plansource->fixed_result;
+
+	if (signature->num_params > 0)
+	{
+		signature->param_types = palloc(sizeof(Oid) * signature->num_params);
+		memcpy(signature->param_types, plansource->param_types,
+			   sizeof(Oid) * signature->num_params);
+	}
+	else
+		signature->param_types = NULL;
+}
+
+/*
+ * Re-fetch the statement after parameter evaluation and reject a replacement
+ * with a different definition before dereferencing its CachedPlanSource.
+ */
+static void
+RecheckPreparedStatement(PreparedStatement **entry, const char *stmt_name,
+						 const PreparedStatementSignature *signature)
+{
+	PreparedStatement *current = FetchPreparedStatement(stmt_name, true);
+	CachedPlanSource *plansource = current->plansource;
+
+	if (plansource->sourceTag != signature->sourceTag ||
+		plansource->commandTag != signature->commandTag ||
+		plansource->num_params != signature->num_params ||
+		plansource->fixed_result != signature->fixed_result ||
+		strcmp(plansource->query_string, signature->query_string) != 0 ||
+		(signature->num_params > 0 &&
+		 memcmp(plansource->param_types, signature->param_types,
+				sizeof(Oid) * signature->num_params) != 0))
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_PSTATEMENT_DEFINITION),
+				 errmsg("prepared statement \"%s\" changed while evaluating its parameters",
+						stmt_name)));
+
+	*entry = current;
+}
+
+/*
  * Given a prepared statement, determine the result tupledesc it will
  * produce.  Returns NULL if the execution will not return tuples.
  *
@@ -641,6 +724,7 @@ ExplainExecuteQuery(ExecuteStmt *execstmt, IntoClause *into, ExplainState *es,
 	List	   *plan_list;
 	ListCell   *p;
 	ParamListInfo paramLI = NULL;
+	PreparedStatementSignature signature;
 	EState	   *estate = NULL;
 	instr_time	planstart;
 	instr_time	planduration;
@@ -658,13 +742,15 @@ ExplainExecuteQuery(ExecuteStmt *execstmt, IntoClause *into, ExplainState *es,
 	if (!entry->plansource->fixed_result)
 		elog(ERROR, "EXPLAIN EXECUTE does not support variable-result cached plans");
 
+	CapturePreparedStatementSignature(entry, &signature);
+
 	/*
 	 * In Cloudberry we first need to evaluate the parameters since we pass
 	 * paramLI to RevalidateCachedPlanWithParams(), while PostgreSQL uses
 	 * RevalidateCachedPlan().
 	 */
 
-	query_string = entry->plansource->query_string;
+	query_string = signature.query_string;
 
 	/* Evaluate parameters, if any */
 	if (entry->plansource->num_params)
@@ -684,6 +770,9 @@ ExplainExecuteQuery(ExecuteStmt *execstmt, IntoClause *into, ExplainState *es,
 		estate->es_param_list_info = params;
 
 		paramLI = EvaluateParams(pstate, entry, execstmt->params, estate);
+
+		/* Parameter expressions can execute DEALLOCATE or replace this entry. */
+		RecheckPreparedStatement(&entry, execstmt->name, &signature);
 	}
 
 	/* Replan if needed, and acquire a transient refcount */
