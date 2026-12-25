@@ -188,6 +188,16 @@ SELECT to_date('01 ŞUB 2010', 'DD TMMON YYYY');
 SELECT to_date('01 Şub 2010', 'DD TMMON YYYY');
 SELECT to_date('1234567890ab 2010', 'TMMONTH YYYY'); -- fail
 
+-- Case folding can change the byte length of a localized month name.
+SELECT to_timestamp('2000MAYIS27' COLLATE "tr_TR",
+                    'YYYYTMMonthDD' COLLATE "tr_TR")::date;
+SELECT to_date('2000MAYIS27' COLLATE "tr_TR",
+               'YYYYTMMonthDD' COLLATE "tr_TR");
+SELECT to_timestamp('MAYIS' COLLATE "tr_TR",
+                    'TMMonthDD' COLLATE "tr_TR") IS NOT NULL;
+SELECT to_date('MAYIS' COLLATE "tr_TR",
+               'TMMonthDD' COLLATE "tr_TR") IS NOT NULL;
+
 
 -- backwards parsing
 

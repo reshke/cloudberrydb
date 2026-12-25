@@ -2486,6 +2486,55 @@ seq_search_ascii(const char *name, const char *const *array, int *len)
 }
 
 /*
+ * Find how many bytes of the original string produce a complete match for a
+ * case-folded localized name.  Case conversion can change the byte length of
+ * a string, so the length of the folded name cannot be used to advance the
+ * original string directly.
+ */
+static int
+seq_search_localized_source_len(const char *name, const char *folded_name,
+								Oid collid)
+{
+	size_t		name_len = strlen(name);
+	size_t		source_len = 0;
+	size_t		folded_name_len = strlen(folded_name);
+	size_t		max_source_len = name_len;
+
+	/*
+	 * Case conversion can change the number of bytes, but a matching source
+	 * prefix cannot be arbitrarily longer than its folded form.  Bound the
+	 * prefix search so a non-match on a long input doesn't become quadratic.
+	 */
+	if (folded_name_len <= name_len / MAX_MULTIBYTE_CHAR_LEN)
+		max_source_len = folded_name_len * MAX_MULTIBYTE_CHAR_LEN;
+
+	while (source_len < max_source_len)
+	{
+		char	   *upper_prefix;
+		char	   *lower_prefix;
+		size_t		lower_prefix_len;
+
+		/* Only test prefixes ending at a character boundary. */
+		source_len += pg_mblen(name + source_len);
+
+		upper_prefix = str_toupper(name, source_len, collid);
+		lower_prefix = str_tolower(upper_prefix, strlen(upper_prefix), collid);
+		pfree(upper_prefix);
+
+		lower_prefix_len = strlen(lower_prefix);
+		if (lower_prefix_len == folded_name_len &&
+			memcmp(lower_prefix, folded_name, folded_name_len) == 0)
+		{
+			pfree(lower_prefix);
+			return source_len;
+		}
+		pfree(lower_prefix);
+	}
+
+	return 0;
+}
+
+/*
  * Sequentially search an array of possibly non-English words for
  * a case-insensitive match to the initial character(s) of "name".
  *
@@ -2548,9 +2597,19 @@ seq_search_localized(const char *name, char **array, int *len, Oid collid)
 		/* Match? */
 		if (strncmp(lower_name, lower_element, element_len) == 0)
 		{
-			*len = element_len;
+			/*
+			 * The folded form can have a different byte length from the
+			 * original source.  Find the source prefix that folds to this
+			 * localized name before advancing the input pointer.
+			 */
+			int			source_len = seq_search_localized_source_len(name,
+																 lower_element, collid);
+
 			pfree(lower_element);
+			if (source_len == 0)
+				continue;
 			pfree(lower_name);
+			*len = source_len;
 			return a - array;
 		}
 		pfree(lower_element);
