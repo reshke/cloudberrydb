@@ -1785,9 +1785,17 @@ ExecReScanHashJoin(HashJoinState *node)
 	if (node->hj_HashTable != NULL)
 	{
 		node->hj_HashTable->first_pass = false;
+		/*
+		 * Reusing the table is safe only for a single-batch join. A multi-batch
+		 * join can be rescanned before batch 0 has been spilled; in that case
+		 * its tuples (including skew tuples) exist only in batchCxt. Reloading
+		 * batch 0 would reset batchCxt and lose those tuples, so rebuild it.
+		 */
+		bool		can_reuse_hashtable = node->hj_HashTable->nbatch == 1;
 
 		if (node->js.ps.righttree->chgParam == NULL &&
-			!node->hj_HashTable->eagerlyReleased)
+			!node->hj_HashTable->eagerlyReleased &&
+			can_reuse_hashtable)
 		{
 			/*
 			 * Okay to reuse the hash table; needn't rescan inner, either.

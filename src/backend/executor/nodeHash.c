@@ -2616,7 +2616,17 @@ ExecHashTableReset(HashState *hashState, HashJoinTable hashtable)
 	/*
 	 * Release all the hash buckets and tuples acquired in the prior pass, and
 	 * reinitialize the context for a new pass.
+	 *
+	 * The skew table is allocated in batchCxt too.  Clear its state before
+	 * resetting the context so that no later probe can follow pointers to the
+	 * freed skew buckets.
 	 */
+	hashtable->skewEnabled = false;
+	hashtable->skewBucket = NULL;
+	hashtable->skewBucketNums = NULL;
+	hashtable->skewBucketLen = 0;
+	hashtable->nSkewBuckets = 0;
+	hashtable->spaceUsedSkew = 0;
 	MemoryContextReset(hashtable->batchCxt);
 	oldcxt = MemoryContextSwitchTo(hashtable->batchCxt);
 

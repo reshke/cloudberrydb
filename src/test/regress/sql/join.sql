@@ -749,6 +749,50 @@ reset work_mem;
 reset enable_mergejoin;
 reset enable_memoize;
 
+-- A multi-batch hash join must rebuild if it is rescanned before batch 0
+-- has been saved.  The semi join stops after one match, so the second outer
+-- row rescans the hash join while its skew table is still live.
+set optimizer to off;
+set work_mem to '2MB';
+set gp_hashjoin_tuples_per_bucket to 1;
+set enable_hashjoin to on;
+set enable_mergejoin to off;
+set enable_material to off;
+set join_collapse_limit to 1;
+set from_collapse_limit to 1;
+
+create temp table hj_early_rescan_outer (k int) distributed replicated;
+insert into hj_early_rescan_outer values (1), (1);
+create temp table hj_early_rescan_a (k int) distributed replicated;
+insert into hj_early_rescan_a select 1 from generate_series(1, 300000);
+create temp table hj_early_rescan_b (k int) distributed replicated;
+insert into hj_early_rescan_b select 1 from generate_series(1, 1000);
+insert into hj_early_rescan_b select g from generate_series(2, 99001) as g;
+analyze hj_early_rescan_outer;
+analyze hj_early_rescan_a;
+analyze hj_early_rescan_b;
+
+select count(*)
+from hj_early_rescan_outer as o
+where exists (
+    select 1
+    from hj_early_rescan_a as a
+    join hj_early_rescan_b as b on a.k = b.k
+    where a.k + o.k = 2
+);
+
+drop table hj_early_rescan_outer;
+drop table hj_early_rescan_a;
+drop table hj_early_rescan_b;
+reset optimizer;
+reset work_mem;
+reset gp_hashjoin_tuples_per_bucket;
+reset enable_hashjoin;
+reset enable_mergejoin;
+reset enable_material;
+reset join_collapse_limit;
+reset from_collapse_limit;
+
 --
 -- regression test for 8.2 bug with improper re-ordering of left joins
 --
