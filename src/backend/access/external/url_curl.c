@@ -1868,7 +1868,9 @@ gp_proto1_read(char *buf, int bufsz, URL_CURL_FILE *file, CopyFromState pstate, 
 		 */
 		do
 		{
-			ZSTD_inBuffer bin = {file->in.ptr + file->in.bot, file->lastsize, 0};
+			size_t		available = file->in.top - file->in.bot;
+			size_t		input_size = Min((size_t) file->lastsize, available);
+			ZSTD_inBuffer bin = {file->in.ptr + file->in.bot, input_size, 0};
 			ZSTD_outBuffer bout = {buf, bufsz, 0};
 			ret = decompress_zstd_data(file->curl->zstd_dctx, &bin, &bout);
 			n = bout.pos; 
@@ -1878,7 +1880,11 @@ gp_proto1_read(char *buf, int bufsz, URL_CURL_FILE *file, CopyFromState pstate, 
 			{
 				file->lastsize = ZSTD_initDStream(file->curl->zstd_dctx);
 				break;
-			}		
+			}
+			if (bin.pos == 0 && bout.pos == 0)
+				ereport(ERROR,
+						(errcode(ERRCODE_CONNECTION_FAILURE),
+						 errmsg("gpfdist error: incomplete compressed data")));
 		} while (n == 0);
 	}
 	else
