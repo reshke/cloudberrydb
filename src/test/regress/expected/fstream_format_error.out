@@ -1,0 +1,14 @@
+\set ECHO none
+CREATE ROLE
+CREATE EXTERNAL TABLE
+GRANT
+SET
+NOTICE:  cannot read file
+ count 
+-------
+     0
+(1 row)
+
+RESET
+DROP FOREIGN TABLE
+DROP ROLE

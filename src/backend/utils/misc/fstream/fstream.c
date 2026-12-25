@@ -729,14 +729,15 @@ static int nextFile(fstream_t*fs)
  */
 char* format_error(char* c1, char* c2)
 {
-	int len1, len2;
+	size_t len1, len2;
 	
 	static char err_msg[FILE_ERROR_SZ];
 	memset(err_msg, 0, FILE_ERROR_SZ);
 	
 	len1 = strlen(c1);
 	len2 = strlen(c2);
-	if ( (len1 + len2) > FILE_ERROR_SZ )
+	/* Leave room for the terminating NUL used by the %s conversion below. */
+	if (len1 >= sizeof(err_msg) || len2 >= sizeof(err_msg) - len1)
 	{
 		gfile_printf_then_putc_newline("cannot read file");
 		return "cannot read file";
@@ -746,6 +747,7 @@ char* format_error(char* c1, char* c2)
 	memcpy(targ, c1, len1);
 	targ += len1;
 	memcpy(targ, c2, len2);
+	err_msg[len1 + len2] = '\0';
 	
 	gfile_printf_then_putc_newline("%s", err_msg);
 	

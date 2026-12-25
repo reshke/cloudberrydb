@@ -173,6 +173,7 @@ test: plancache limit plpgsql copy2 temp domain rangefuncs prepare conversion tr
 # test: largeobject
 
 test: gp_foreign_data
+test: fstream_format_error
 
 # rowtypes_alter relies on cached plans surviving across statements, which
 # concurrent DDL can prevent, and on parallel workers being available, so run

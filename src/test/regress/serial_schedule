@@ -160,6 +160,7 @@ test: tsearch
 test: tsdicts
 test: foreign_data
 test: gp_foreign_data
+test: fstream_format_error
 # ignore: window
 test: xmlmap
 test: functional_deps
