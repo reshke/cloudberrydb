@@ -39,6 +39,34 @@ READ of size 8
 
 ASAN locates the read 8 bytes before the 512-byte `PE` global, confirming `PE[-1]`. An uninstrumented release build returned the nonsensical estimate `1.032617172666144`; no release SIGSEGV was observed. Classification: SQL-reachable out-of-bounds read and ASAN-detected backend abort, without a demonstrated release-build crash.
 
-The code fix validates every byte in positive-width unpacked states (both `UNPACKED` and `UNPACKED_UNPACKED`) against the declared register width. The regression case expects `invalid gp_hyperloglog register value 255 for register width 4`.
+## Compressed-state bypass
 
-The patched regression suite was not run: this isolated worktree is unconfigured and the environment blocks server sockets. The ASAN evidence above is from the unpatched build.
+The first fix validated unpacked input states, but the same invalid register
+could bypass that check inside a compressed state. This SQL builds a valid
+PGLZ literal stream that expands to sixteen `0xff` registers while declaring
+four-bit registers:
+
+```sql
+WITH state_bytes AS (
+  SELECT decode(repeat('00', 72) ||
+                '00ffffffffffffffff00ffffffffffffffff' || repeat('00', 4),
+                'hex') AS bytes
+), bad_state AS (
+  SELECT replace(encode(set_byte(set_byte(set_byte(set_byte(
+           bytes, 0, 252), 1, 4), 2, 2), 3, 0), 'base64'), E'\n', '') AS state
+  FROM state_bytes
+)
+SELECT gp_hyperloglog_get_estimate(state::gp_hyperloglog_estimator)
+FROM bad_state;
+```
+
+On the current pre-change build this returned `Infinity`; `gp_hll_unpack()`
+expanded the counter and `gp_hll_estimate_dense()` indexed `PE[-1]`. A follow-up
+`SELECT 42` succeeded. This is the same invalid-register root cause as the
+original finding, so it is recorded as a bypass of that fix rather than a
+separate finding. The fix now rejects incomplete PGLZ output and revalidates
+the unpacked state before estimate code can consume it. The regression case
+expects `invalid gp_hyperloglog register value 255 for register width 4`.
+
+The patched regression suite has not been run in this worktree; it is
+unconfigured. The ASAN evidence above is from the original unpatched build.

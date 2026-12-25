@@ -83,6 +83,7 @@ static GpHLLCounter gp_hll_compress_dense_unpacked(GpHLLCounter hloglog);
 static GpHLLCounter gp_hll_decompress_unpacked(GpHLLCounter hloglog);
 static GpHLLCounter gp_hll_decompress_dense(GpHLLCounter hloglog);
 static GpHLLCounter gp_hll_decompress_dense_unpacked(GpHLLCounter hloglog);
+static GpHLLCounter pg_check_hll_state(GpHLLCounter hloglog);
 
 /* ---------------------- function definitions --------------------------- */
 
@@ -157,6 +158,7 @@ gp_hll_decompress_dense_unpacked(GpHLLCounter hloglog)
 {
 	Size data_rawsize;
 	GpHLLCounter htemp;
+	int32 decompressed_size;
 
 	/* reset b to positive value for calcs and to indicate data is
 	* decompressed */
@@ -171,13 +173,22 @@ gp_hll_decompress_dense_unpacked(GpHLLCounter hloglog)
 	memcpy(htemp, hloglog, sizeof(GpHLLData));
 
 	/* decompress the data */
-	pglz_decompress(hloglog->data, VARSIZE_ANY(hloglog) - sizeof(GpHLLData),
-					(char *) &htemp->data, data_rawsize, true);
+	decompressed_size = pglz_decompress(hloglog->data,
+										VARSIZE_ANY(hloglog) - sizeof(GpHLLData),
+										(char *) &htemp->data,
+										data_rawsize, true);
+	if (decompressed_size < 0 || (Size) decompressed_size != data_rawsize)
+		ereport(ERROR,
+				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+				 errmsg("invalid compressed gp_hyperloglog counter")));
 
 	hloglog = htemp;
 
 	/* set the varsize to the appropriate length  */
 	SET_VARSIZE(hloglog, sizeof(GpHLLData) + data_rawsize);
+
+	/* Compressed input cannot be checked until its registers are unpacked. */
+	(void) pg_check_hll_state(hloglog);
 
 	return hloglog;
 }
@@ -1124,8 +1135,6 @@ extern Datum gp_hyperloglog_in(PG_FUNCTION_ARGS);
 extern Datum gp_hyperloglog_out(PG_FUNCTION_ARGS);
 
 extern Datum gp_hyperloglog_comp(PG_FUNCTION_ARGS);
-
-static GpHLLCounter pg_check_hll_state(GpHLLCounter hloglog);
 
 /* ---------------------- function definitions --------------------------- */
 static GpHLLCounter

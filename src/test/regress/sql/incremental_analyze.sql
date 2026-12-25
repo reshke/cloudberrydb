@@ -878,6 +878,19 @@ WITH state_bytes AS (
 SELECT gp_hyperloglog_get_estimate(state::gp_hyperloglog_estimator)
 FROM bad_state;
 
+-- Reject compressed HLL registers that do not fit their declared bit width.
+WITH state_bytes AS (
+  SELECT decode(repeat('00', 72) ||
+                '00ffffffffffffffff00ffffffffffffffff' || repeat('00', 4),
+                'hex') AS bytes
+), bad_state AS (
+  SELECT replace(encode(set_byte(set_byte(set_byte(set_byte(
+           bytes, 0, 252), 1, 4), 2, 2), 3, 0), 'base64'), E'\n', '') AS state
+  FROM state_bytes
+)
+SELECT gp_hyperloglog_get_estimate(state::gp_hyperloglog_estimator)
+FROM bad_state;
+
 -- Reject merging individually valid HLL counters with different dimensions.
 WITH states AS (
   SELECT

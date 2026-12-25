@@ -597,7 +597,7 @@ server-core-csv-copy-from-stdin-4020-non-superuser-quote-delimiter-crlf-and-64k-
 server-core-array-text-input-6021-values-x10-builtin-array-types-pg-input-is-valid-no-sigsegv; FK-cascade-unreachable-in-Cloudberry; LO-from-bytea-get-put-73-offset-length-boundaries-no-sigsegv
 server-core-pg_snapshot-binary-COPY-33-malformed-and-boundary-cases-11-accepted-accessors-tested-followup-SELECT-42-no-SIGSEGV
 server-core-gp_acquire_sample_rows-user-owned-table-correct-and-mismatched-record-descriptors-catchable-errors-followup-SELECT-42-no-SIGSEGV
-server-core-hyperloglog-unpacked-register-0xff-as-unprivileged-role-reaches-out-of-bounds-PE-read-but-returns-Infinity-no-SIGSEGV-followup-SELECT-42-survives
+server-core-hyperloglog-unpacked-and-compressed-register-0xff-reach-PE-negative-index; unpacked-case-ASAN-global-OOB-read; compressed-PGLZ-SQL-state-returned-Infinity-before-decompress-output-revalidation; no-release-SIGSEGV-followup-SELECT-42-survives; compressed-state-bypass-added-to-existing-HLL-fix-not-counted-independent
 server-core-recursive-user-sql-and-plpgsql-functions-at-max_stack_depth-default-and-100kB-both-return-stack-depth-error-and-followup-SELECT-42-survives
 server-core-record_recv-unprivileged-binary-COPY-68-malformed-composite-fields-3-accepted-65-catchable-errors-followup-SELECT-42-no-SIGSEGV
 server-core-ts_stat-200000-sorted-one-lexeme-tsvectors-degenerate-BST-200000-output-rows-no-SIGSEGV-followup-backend-alive
@@ -818,3 +818,5 @@ server-core-logicalrep-apply-tuple-remoteattnum-out-of-range-after-RELATION-vs-I
 server-core-MPP-motion-and-ShareInputScan-QE-error-cleanup-rescan-lease-review-no-new-SQL-UAF-OOB-SIGSEGV-motion-ids-positive-from-slice-indices-and-errors-tear-down-query-state
 server-core-cdbexplain-EXPLAIN-ANALYZE-heterogeneous-runtime-partition-pruning-QD-StatInst-11-QE0-6-QE1-1-assert-SIGABRT-and-release-OOB-read-source-confirmed-no-release-SIGSEGV-yet-fix-matches-plan_node_id
 server-core-gp_proto1-truncated-L-line-number-frame-ordinary-role-CREATEEXTTABLE-http-SQL-repro-1023-byte-response-reads-8-at-end-of-1024-palloc-assert-QE-SIGABRT-confirmed-OOB-read-release-source-path-catchable-error-no-release-SIGSEGV-fixed-fill_buffer_exact-F-O-L
+server-core-cdbdispatchresult-result-array-size-narrowing-candidate-100-EXISTS-200-slices-1000-EXISTS-2000-slices-5000-EXISTS-10000-slices-EXPLAIN-only; OOB-threshold-needs-26844-QE-slices-with-1000-segment-gang; AssignGangs-opens-each-slice-gang-before-result-array-allocation-so-default-QE-connection-limits-prevent-reachability-not-counted
+server-core-public-pg_get_expr-malformed-node-tree-candidate-direct-text-is-blocked-by-pg_node_tree-dummy-input-SQL-error-before-function-call-not-counted
