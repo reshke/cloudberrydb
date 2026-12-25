@@ -107,6 +107,9 @@ typedef struct
 	struct
 	{
 		int			datalen;	/* remaining datablock length */
+#ifdef USE_ZSTD
+		bool		zstd_output_complete;	/* drain frame after advertised output */
+#endif
 	} block;
 
 } URL_CURL_FILE;
@@ -1693,6 +1696,56 @@ compress_zstd_data(URL_CURL_FILE *file)
 
 	return compressed_size;
 }
+
+/*
+ * Finish a ZSTD frame after its advertised GP_PROTO1 output length has been
+ * produced. A one-byte scratch output detects extra decompressed data while
+ * still allowing a valid frame's checksum/footer to arrive in a later read.
+ */
+static void
+finish_zstd_data_block(URL_CURL_FILE *file)
+{
+	char extra;
+
+	while (file->block.zstd_output_complete)
+	{
+		int			available = file->in.top - file->in.bot;
+		size_t		input_size;
+		ZSTD_inBuffer bin;
+		ZSTD_outBuffer bout = {&extra, sizeof(extra), 0};
+		int			ret;
+
+		if (file->lastsize > available)
+			fill_buffer(file, file->lastsize - available);
+
+		available = file->in.top - file->in.bot;
+		input_size = Min((size_t) file->lastsize, (size_t) available);
+		bin.src = file->in.ptr + file->in.bot;
+		bin.size = input_size;
+		bin.pos = 0;
+
+		ret = decompress_zstd_data(file->curl->zstd_dctx, &bin, &bout);
+		file->in.bot += bin.pos;
+		file->lastsize = ret;
+
+		if (bout.pos > 0)
+			ereport(ERROR,
+					(errcode(ERRCODE_CONNECTION_FAILURE),
+					 errmsg("gpfdist error: compressed data exceeds advertised block length")));
+
+		if (!ret)
+		{
+			file->lastsize = ZSTD_initDStream(file->curl->zstd_dctx);
+			file->block.zstd_output_complete = false;
+			break;
+		}
+
+		if (bin.pos == 0)
+			ereport(ERROR,
+					(errcode(ERRCODE_CONNECTION_FAILURE),
+					 errmsg("gpfdist error: incomplete compressed data")));
+	}
+}
 #endif
 
 /*
@@ -1709,6 +1762,12 @@ gp_proto1_read(char *buf, int bufsz, URL_CURL_FILE *file, CopyFromState pstate, 
 {
 	char type;
 	int  n = 0, len = 0;
+#ifdef USE_ZSTD
+	bool zstd_decoded = false;
+	bool zstd_frame_finished = false;
+	if (file->block.zstd_output_complete)
+		finish_zstd_data_block(file);
+#endif
 
 	/*
 	 * Loop through and get all types of messages, until we get actual data,
@@ -1844,13 +1903,34 @@ gp_proto1_read(char *buf, int bufsz, URL_CURL_FILE *file, CopyFromState pstate, 
 		/* Data */
 		if (type == 'D')
 		{
+			if (len < 0)
+				ereport(ERROR,
+						(errcode(ERRCODE_CONNECTION_FAILURE),
+						 errmsg("gpfdist error: invalid data block length %d", len)));
+
 			file->block.datalen = len;
+#ifdef USE_ZSTD
+			file->block.zstd_output_complete = false;
+#endif
 			file->eof = (len == 0);
 			break;
 		}
 
 		elog(ERROR, "gpfdist error: unknown meta type %d", type);
 	}
+
+	/*
+	 * GP_PROTO1 Data length is the number of uncompressed bytes in the block.
+	 * Treat it as an output bound for both the compressed and plain paths.
+	 */
+	if (file->block.datalen < 0)
+		ereport(ERROR,
+				(errcode(ERRCODE_CONNECTION_FAILURE),
+				 errmsg("gpfdist error: invalid remaining data block length %d",
+						file->block.datalen)));
+
+	if (bufsz > file->block.datalen)
+		bufsz = file->block.datalen;
 
 	int left_bytes = file->in.top - file->in.bot;
 
@@ -1880,10 +1960,6 @@ gp_proto1_read(char *buf, int bufsz, URL_CURL_FILE *file, CopyFromState pstate, 
 	} 
 	else 
 	{
-		/* read data block */
-		if (bufsz > file->block.datalen)
-			bufsz = file->block.datalen;
-
 		fill_buffer(file, bufsz);
 	}
 
@@ -1910,6 +1986,7 @@ gp_proto1_read(char *buf, int bufsz, URL_CURL_FILE *file, CopyFromState pstate, 
 	if (file->zstd && file->curl->zstd_dctx && !file->eof)
 	{
 		int ret;
+		zstd_decoded = true;
 		/* It is absolutely to put the decompression code in a loop.
 		 * Since not every call of decompress_zstd_data will get data into bout.
 		 * However, even thought there is no data in bout, the call of 
@@ -1930,6 +2007,7 @@ gp_proto1_read(char *buf, int bufsz, URL_CURL_FILE *file, CopyFromState pstate, 
 			file->lastsize = ret;
 			if (!ret)
 			{
+				zstd_frame_finished = true;
 				file->lastsize = ZSTD_initDStream(file->curl->zstd_dctx);
 				break;
 			}
@@ -1947,6 +2025,15 @@ gp_proto1_read(char *buf, int bufsz, URL_CURL_FILE *file, CopyFromState pstate, 
 #else
 	memcpy(buf, file->in.ptr + file->in.bot, n);
 	file->in.bot += n;
+#endif
+	if (n < 0 || n > file->block.datalen)
+		ereport(ERROR,
+				(errcode(ERRCODE_CONNECTION_FAILURE),
+				 errmsg("gpfdist error: data block output exceeds advertised length")));
+
+#ifdef USE_ZSTD
+	if (zstd_decoded && n == file->block.datalen && !zstd_frame_finished)
+		file->block.zstd_output_complete = true;
 #endif
 	file->block.datalen -= n;
 
