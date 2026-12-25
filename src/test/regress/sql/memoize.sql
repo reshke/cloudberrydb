@@ -218,3 +218,58 @@ RESET max_parallel_workers_per_gather;
 RESET parallel_tuple_cost;
 RESET parallel_setup_cost;
 RESET min_parallel_table_scan_size;
+
+-- Regression test for a by-reference Memoize probe key that is invalidated
+-- by hash-key equality checking.  Use persistent tables so the query can run
+-- in a fresh backend after reconnecting below.
+CREATE SCHEMA memoize_textcat_uaf;
+CREATE TABLE memoize_textcat_uaf.outer_keys (k text) DISTRIBUTED REPLICATED;
+INSERT INTO memoize_textcat_uaf.outer_keys
+SELECT repeat('x', 1048576) ||
+       CASE WHEN g % 2 = 0 THEN '00031166' ELSE '00037046' END
+FROM generate_series(1, 4) AS g;
+ALTER TABLE memoize_textcat_uaf.outer_keys
+  ALTER COLUMN k SET (n_distinct = 2);
+ANALYZE memoize_textcat_uaf.outer_keys;
+
+CREATE TABLE memoize_textcat_uaf.inner_keys (k text) DISTRIBUTED REPLICATED;
+INSERT INTO memoize_textcat_uaf.inner_keys VALUES
+  (repeat('x', 1048576) || '00031166'),
+  (repeat('x', 1048576) || '00037046');
+CREATE INDEX inner_keys_hash_idx
+  ON memoize_textcat_uaf.inner_keys USING hash(k);
+ANALYZE memoize_textcat_uaf.inner_keys;
+
+-- These distinct values deliberately have the same text hash.
+SELECT hashtext(repeat('x', 1048576) || '00031166') =
+       hashtext(repeat('x', 1048576) || '00037046') AS hash_collision;
+
+-- Start the actual query in a fresh backend so it doesn't have allocator
+-- history from the setup expressions above.
+\c
+SET optimizer = off;
+SET enable_nestloop = on;
+SET enable_hashjoin = off;
+SET enable_mergejoin = off;
+SET enable_memoize = on;
+SET enable_material = off;
+SET enable_seqscan = off;
+SET work_mem = '1GB';
+
+SELECT EXISTS (
+  SELECT 1
+  FROM explain_memoize($query$
+    SELECT count(*)
+    FROM memoize_textcat_uaf.outer_keys o
+    JOIN memoize_textcat_uaf.inner_keys i ON i.k = (o.k || '')
+  $query$, true) AS plan
+  WHERE plan LIKE '%Memoize%'
+) AS memoize_used;
+
+SELECT count(*)
+FROM memoize_textcat_uaf.outer_keys o
+JOIN memoize_textcat_uaf.inner_keys i ON i.k = (o.k || '');
+
+DROP TABLE memoize_textcat_uaf.outer_keys;
+DROP TABLE memoize_textcat_uaf.inner_keys;
+DROP SCHEMA memoize_textcat_uaf;

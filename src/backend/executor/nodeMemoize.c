@@ -135,6 +135,7 @@ static uint32 MemoizeHash_hash(struct memoize_hash *tb,
 static bool MemoizeHash_equal(struct memoize_hash *tb,
 							  const MemoizeKey *key1,
 							  const MemoizeKey *key2);
+static inline void prepare_probe_slot(MemoizeState *mstate, MemoizeKey *key);
 
 #define SH_PREFIX memoize
 #define SH_ELEMENT_TYPE MemoizeEntry
@@ -252,9 +253,25 @@ MemoizeHash_equal(struct memoize_hash *tb, const MemoizeKey *key1,
 	}
 	else
 	{
+		bool		match;
+
 		econtext->ecxt_innertuple = tslot;
 		econtext->ecxt_outertuple = pslot;
-		return ExecQualAndReset(mstate->cache_eq_expr, econtext);
+		match = ExecQualAndReset(mstate->cache_eq_expr, econtext);
+
+		/*
+		 * ExecQualAndReset() resets the per-tuple context, which may own
+		 * pass-by-reference values in probeslot.  A failed comparison means the
+		 * hash table may keep probing, so repopulate the probe slot from the
+		 * same source before returning.  The source can be the current Params
+		 * (NULL) or a cached key used by cache_reduce_memory() and cache
+		 * re-find lookups.  Re-evaluating the NULL source is safe because the
+		 * planner rejects volatile parameter and lateral expressions here.
+		 */
+		if (!match)
+			prepare_probe_slot(mstate, mstate->probe_key);
+
+		return match;
 	}
 }
 
@@ -285,6 +302,8 @@ prepare_probe_slot(MemoizeState *mstate, MemoizeKey *key)
 	TupleTableSlot *tslot = mstate->tableslot;
 	int			numKeys = mstate->nkeys;
 
+	/* Remember the source so equality checks can restore it after a reset. */
+	mstate->probe_key = key;
 	ExecClearTuple(pslot);
 
 	if (key == NULL)
