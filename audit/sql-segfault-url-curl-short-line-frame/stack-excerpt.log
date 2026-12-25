@@ -1,0 +1,32 @@
+2026-12-25 06:15:19.473480 MSK,"reshke","postgres",p1415981,th497728000,"2a02:6b8:c05:1e8a:10d:994f:40f2:0","52008",2026-12-25 06:15:19 MSK,0,con135,cmd3,seg0,slice1,,,sx1,"FATAL","XX000","Unexpected internal error (assert.c:46)","(""file->in.bot <= file->in.top"", File: ""url_curl.c"", Line: 1788)",,,,"External table line_trunc_probe, line N/A of http://127.0.0.1:57311/trunc: """"","SELECT * FROM line_trunc_probe",0,,"assert.c",46,"Stack trace:
+1    0x7fbe21add1e0 libasan.so <symbol not found> + 0x21add1e0
+2    0x55ad3c5f16a2 postgres errstart + 0x292
+3    0x55ad3be84cb1 postgres ExceptionalCondition + 0x7f
+4    0x55ad3bfd0908 postgres <symbol not found> + 0x3bfd0908
+5    0x55ad3bfd09d0 postgres url_curl_fread + 0xc0
+6    0x7fbe1ac86ba1 gp_exttable_fdw.so <symbol not found> + 0x1ac86ba1
+7    0x55ad3c0cd240 postgres CopyGetData + 0x80
+8    0x55ad3c0cd47d postgres <symbol not found> + 0x3c0cd47d
+9    0x55ad3c0cd650 postgres <symbol not found> + 0x3c0cd650
+10   0x55ad3c0cded9 postgres CopyReadLineText + 0x99
+11   0x55ad3c0ce408 postgres CopyReadLine + 0x28
+12   0x55ad3c0cf2f6 postgres NextCopyFromRawFieldsX + 0x56
+13   0x55ad3c0cf73b postgres NextCopyFromX + 0x15b
+14   0x55ad3c0d00a5 postgres NextCopyFrom + 0x105
+15   0x7fbe1ac875c8 gp_exttable_fdw.so <symbol not found> + 0x1ac875c8
+16   0x7fbe1ac84f1c gp_exttable_fdw.so <symbol not found> + 0x1ac84f1c
+17   0x55ad3c1adcea postgres <symbol not found> + 0x3c1adcea
+18   0x55ad3c1922e2 postgres <symbol not found> + 0x3c1922e2
+19   0x55ad3c1e85ba postgres <symbol not found> + 0x3c1e85ba
+20   0x55ad3c1922e2 postgres <symbol not found> + 0x3c1922e2
+21   0x55ad3c187384 postgres <symbol not found> + 0x3c187384
+22   0x55ad3c18819c postgres standard_ExecutorRun + 0x7ec
+23   0x55ad3c188395 postgres ExecutorRun + 0xf5
+24   0x55ad3c450aea postgres <symbol not found> + 0x3c450aea
+25   0x55ad3c452d0a postgres PortalRun + 0x29a
+26   0x55ad3c44c115 postgres <symbol not found> + 0x3c44c115
+27   0x55ad3c44fe2b postgres PostgresMain + 0x210b
+28   0x55ad3c3860eb postgres <symbol not found> + 0x3c3860eb
+29   0x55ad3c38716f postgres PostmasterMain + 0xfbf
+30   0x55ad3becdfd8 postgres main + 0x5d8
+"

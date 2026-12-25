@@ -1,0 +1,9 @@
+SET
+ERROR:  Unexpected internal error (assert.c:46)  (seg0 slice1 2a02:6b8:c05:1e8a:10d:994f:40f2:0:57302 pid=1415981) (assert.c:46)
+DETAIL:  ("file->in.bot <= file->in.top", File: "url_curl.c", Line: 1788)
+CONTEXT:  External table line_trunc_probe, line N/A of http://127.0.0.1:57311/trunc: ""
+RESET
+ count 
+-------
+   699
+(1 row)

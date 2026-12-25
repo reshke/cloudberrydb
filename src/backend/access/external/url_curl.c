@@ -174,6 +174,8 @@ static CURLM *multi_handle = 0;
 
 static int
 fill_buffer(URL_CURL_FILE *curl, int want);
+static void
+fill_buffer_exact(URL_CURL_FILE *curl, int want);
 
 /*
  * A helper macro, to call curl_easy_setopt(), and ereport() if it fails.
@@ -916,6 +918,28 @@ fill_buffer(URL_CURL_FILE *curl, int want)
 
 
 	return 0;
+}
+
+/*
+ * fill_buffer_exact
+ *
+ * Ensure that the input buffer contains at least the requested amount of
+ * data, or fail if the stream ends first.  fill_buffer() stops when the HTTP
+ * transfer ends, so its return value alone does not indicate that the
+ * requested number of bytes was received.
+ */
+static void
+fill_buffer_exact(URL_CURL_FILE *curl, int want)
+{
+	int			available;
+
+	fill_buffer(curl, want);
+	available = curl->in.top - curl->in.bot;
+	if (available < want)
+		ereport(ERROR,
+				(errcode(ERRCODE_CONNECTION_FAILURE),
+				 errmsg("gpfdist error: incomplete packet - packet len %d, received %d",
+						want, available)));
 }
 
 
@@ -1758,8 +1782,7 @@ gp_proto1_read(char *buf, int bufsz, URL_CURL_FILE *file, CopyFromState pstate, 
 			if (len > 256)
 				elog(ERROR, "gpfdist error: filename too long (%d)", len);
 
-			if (-1 == fill_buffer(file, len))
-				elog(ERROR, "gpfdist error: stream ends suddenly");
+			fill_buffer_exact(file, len);
 
 			/*
 			 * If SREH is used we now update it with the actual file that the
@@ -1788,8 +1811,7 @@ gp_proto1_read(char *buf, int bufsz, URL_CURL_FILE *file, CopyFromState pstate, 
 			if (len != 8)
 				elog(ERROR, "gpfdist error: offset not of length 8 (%d)", len);
 
-			if (-1 == fill_buffer(file, len))
-				elog(ERROR, "gpfdist error: stream ends suddenly");
+			fill_buffer_exact(file, len);
 
 			file->in.bot += 8;
 			Assert(file->in.bot <= file->in.top);
@@ -1804,8 +1826,7 @@ gp_proto1_read(char *buf, int bufsz, URL_CURL_FILE *file, CopyFromState pstate, 
 			if (len != 8)
 				elog(ERROR, "gpfdist error: line number not of length 8 (%d)", len);
 
-			if (-1 == fill_buffer(file, len))
-				elog(ERROR, "gpfdist error: stream ends suddenly");
+			fill_buffer_exact(file, len);
 
 			/*
 			 * update the line number of the first line we're about to get from

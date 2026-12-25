@@ -1,0 +1,9 @@
+SET
+ERROR:  gpfdist error: incomplete packet - packet len 8, received 0  (seg0 slice1 2a02:6b8:c05:1e8a:10d:994f:40f2:0:57302 pid=1482063)
+CONTEXT:  External table line_trunc_fix_probe, line 1 of http://127.0.0.1:57311/trunc: ""
+RESET
+ count 
+-------
+   700
+(1 row)
+
