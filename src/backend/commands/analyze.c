@@ -2286,6 +2286,7 @@ acquire_hll_by_query(Relation onerel, int nattrs, VacAttrStats **attrstats, int 
 	int			ret;
 	Datum	   *vals;
 	MemoryContext oldcxt;
+	int			relnatts = RelationGetNumberOfAttributes(onerel);
 	const char *schemaName = get_namespace_name(RelationGetNamespace(onerel));
 
 	initStringInfo(&str);
@@ -2328,7 +2329,12 @@ acquire_hll_by_query(Relation onerel, int nattrs, VacAttrStats **attrstats, int 
 
 	/* Ok, read in the tuples to *rows */
 	MemoryContextSwitchTo(oldcxt);
-	vals = (Datum *) palloc0(nattrs * sizeof(Datum));
+	/*
+	 * attrstats can describe a selected subset of columns.  tupattnum is the
+	 * physical attribute number in the relation, so this array must be sized
+	 * for the relation rather than for the number of selected columns.
+	 */
+	vals = (Datum *) palloc0(relnatts * sizeof(Datum));
 	bool isNull = false;
 
 	for (i = 0; i < sampleTuples; i++)
@@ -2339,7 +2345,7 @@ acquire_hll_by_query(Relation onerel, int nattrs, VacAttrStats **attrstats, int 
 		for (j = 0; j < nattrs; j++)
 		{
 			int	tupattnum = attrstats[j]->tupattnum;
-			Assert(tupattnum >= 1 && tupattnum <= nattrs);
+			Assert(tupattnum >= 1 && tupattnum <= relnatts);
 
 			vals[tupattnum - 1] = heap_getattr(sampletup, j + 1,
 											   SPI_tuptable->tupdesc,

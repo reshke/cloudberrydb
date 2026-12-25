@@ -620,6 +620,8 @@ INSERT INTO foo SELECT i, i%3, 'text_'||i%100 FROM generate_series(1,1000)i;
 INSERT INTO foo SELECT i, i%3+3, 'text_'||i%200 FROM generate_series(1,1000)i; 
 SET default_statistics_target to 3;
 ANALYZE FULLSCAN foo;
+-- Analyze one non-leading column to exercise sparse physical attnums.
+ANALYZE FULLSCAN foo_1_prt_1 (c);
 SELECT tablename, n_distinct FROM pg_stats WHERE tablename like 'foo%' ORDER BY attname,tablename;
 -- Test ANALYZE auto merge behavior
 -- Do not merge stats from only one partition while other partitions have not been analyzed yet
