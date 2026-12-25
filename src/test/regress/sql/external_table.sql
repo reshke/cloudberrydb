@@ -136,6 +136,18 @@ FETCH FORWARD 1 FROM _psql_cursor;
 CLOSE _psql_cursor;
 COMMIT;
 
+-- An error while converting an EXECUTE external-table row must release its
+-- process handle without accessing the freed handle during resource cleanup.
+CREATE ROLE external_table_reader;
+CREATE EXTERNAL WEB TABLE ext_execute_bad_row (val int)
+  EXECUTE 'echo not-an-integer' ON COORDINATOR FORMAT 'TEXT';
+GRANT SELECT ON ext_execute_bad_row TO external_table_reader;
+SET ROLE external_table_reader;
+SELECT * FROM ext_execute_bad_row;
+RESET ROLE;
+DROP EXTERNAL TABLE ext_execute_bad_row;
+DROP ROLE external_table_reader;
+
 -- echo will behave differently on different platforms, force to use bash with -E option
 CREATE EXTERNAL WEB TABLE table_qry (val TEXT)
   EXECUTE E'/usr/bin/env bash -c ''echo -E "$GP_QUERY_STRING"''' ON SEGMENT 0

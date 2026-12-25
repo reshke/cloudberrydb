@@ -106,7 +106,8 @@ destroy_execute_handle(execute_handle_t *h)
 	int hpid = h->pid;
 
 	cleanup_execute_handle(h);
-	if (h->pid != -1)
+	/* cleanup_execute_handle() frees h, so only use the saved PID below. */
+	if (hpid != -1)
 	{
 #ifndef WIN32
 		int			status;
