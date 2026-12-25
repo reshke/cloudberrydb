@@ -1022,6 +1022,15 @@ calc_distr(const float *p, int n, int m, float rest)
 	 */
 	row = (float *) palloc((m + 1) * sizeof(float));
 	prev_row = (float *) palloc((m + 1) * sizeof(float));
+	/*
+	 * Each recurrence pass fills only the entries up to the number of events
+	 * processed so far.  When m > n, the remaining tail is still part of the
+	 * distribution and can be read by the caller or by the Poisson convolution
+	 * below.  Initialize both rows so that those entries represent zero
+	 * probability, including after the row pointers are swapped.
+	 */
+	MemSet(row, 0, (m + 1) * sizeof(float));
+	MemSet(prev_row, 0, (m + 1) * sizeof(float));
 
 	/* M[0,0] = 1 */
 	row[0] = 1.0f;
