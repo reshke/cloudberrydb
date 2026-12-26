@@ -3968,6 +3968,24 @@ SELECT int4_pivot_accum(ARRAY[0]::int8[], ARRAY['a','b']::text[], 'b', 1);
 ERROR:  pivot_accum: accumulator dimensions do not match labels
 SELECT int4_pivot_accum(ARRAY[NULL::bigint], ARRAY['a']::text[], 'a', 1);
 ERROR:  pivot_accum: accumulator cannot contain null elements
+-- Reject aggregate ORDER BY lists too wide for an AttrNumber.
+DO $$
+DECLARE
+	sort_expressions text;
+BEGIN
+	SELECT string_agg(i::text, ',' ORDER BY i)
+	  INTO sort_expressions
+	  FROM generate_series(1, 32768) AS g(i);
+
+	BEGIN
+		EXECUTE 'SELECT count(1 ORDER BY ' || sort_expressions || ')';
+		RAISE EXCEPTION 'oversized aggregate ORDER BY was accepted';
+	EXCEPTION WHEN too_many_columns THEN
+		NULL;
+	END;
+END
+$$;
+DO
 -- array matrix aggregates reject NULL elements even when the initial state is NULL.
 SELECT sum(ARRAY[NULL::integer]);
 ERROR:  matrix_add: null array element not allowed in this context

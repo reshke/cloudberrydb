@@ -47,9 +47,16 @@ CreateTemplateTupleDesc(int natts)
 	TupleDesc	desc;
 
 	/*
-	 * sanity checks
+	 * TupleDesc attributes are addressed by AttrNumber, so the descriptor
+	 * width must not exceed the largest representable attribute number.
 	 */
 	Assert(natts >= 0);
+	if (natts > MaxAttrNumber)
+		ereport(ERROR,
+				(errcode(ERRCODE_TOO_MANY_COLUMNS),
+				 errmsg("tuple descriptor has too many attributes"),
+				 errdetail("A tuple descriptor can have at most %d attributes.",
+						   MaxAttrNumber)));
 
 	/*
 	 * Allocate enough memory for the tuple descriptor, including the

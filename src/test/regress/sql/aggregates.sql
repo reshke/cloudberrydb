@@ -1823,6 +1823,24 @@ SELECT int4_pivot_accum(NULL::int8[], ARRAY[NULL::text, 'x'], 'x', 1);
 SELECT int4_pivot_accum(NULL::int8[], ARRAY[['x','y']], 'x', 1);
 SELECT int4_pivot_accum(ARRAY[0]::int8[], ARRAY['a','b']::text[], 'b', 1);
 SELECT int4_pivot_accum(ARRAY[NULL::bigint], ARRAY['a']::text[], 'a', 1);
+
+-- Reject aggregate ORDER BY lists too wide for an AttrNumber.
+DO $$
+DECLARE
+	sort_expressions text;
+BEGIN
+	SELECT string_agg(i::text, ',' ORDER BY i)
+	  INTO sort_expressions
+	  FROM generate_series(1, 32768) AS g(i);
+
+	BEGIN
+		EXECUTE 'SELECT count(1 ORDER BY ' || sort_expressions || ')';
+		RAISE EXCEPTION 'oversized aggregate ORDER BY was accepted';
+	EXCEPTION WHEN too_many_columns THEN
+		NULL;
+	END;
+END
+$$;
 -- array matrix aggregates reject NULL elements even when the initial state is NULL.
 SELECT sum(ARRAY[NULL::integer]);
 -- pivot_accum must handle empty and NULL label arrays safely.
