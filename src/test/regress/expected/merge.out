@@ -2469,10 +2469,7 @@ DROP TABLE merge_dist_pa_t CASCADE;
 DROP TABLE merge_dist_pa_s;
 -- SplitMerge INSERT projections use root attribute numbers. A partition can
 -- have a shorter physical descriptor when the root has dropped columns.
-CREATE ROLE merge_split_oob_user;
-NOTICE:  resource queue required -- using default resource queue "pg_default"
-CREATE SCHEMA merge_split_oob AUTHORIZATION merge_split_oob_user;
-SET ROLE merge_split_oob_user;
+CREATE SCHEMA merge_split_oob;
 SET search_path = merge_split_oob, pg_catalog;
 SET optimizer = off;
 DO $$
@@ -2525,10 +2522,8 @@ SELECT 42 AS sentinel;
        42
 (1 row)
 
-RESET ROLE;
 DROP SCHEMA merge_split_oob CASCADE;
 NOTICE:  drop cascades to table merge_split_t
-DROP ROLE merge_split_oob_user;
 RESET optimizer;
 RESET search_path;
 -- MERGE with dist key update + INSERT trigger (not UPDATE trigger)

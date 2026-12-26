@@ -1687,9 +1687,7 @@ DROP TABLE merge_dist_pa_s;
 
 -- SplitMerge INSERT projections use root attribute numbers. A partition can
 -- have a shorter physical descriptor when the root has dropped columns.
-CREATE ROLE merge_split_oob_user;
-CREATE SCHEMA merge_split_oob AUTHORIZATION merge_split_oob_user;
-SET ROLE merge_split_oob_user;
+CREATE SCHEMA merge_split_oob;
 SET search_path = merge_split_oob, pg_catalog;
 SET optimizer = off;
 DO $$
@@ -1726,9 +1724,7 @@ WHEN MATCHED THEN UPDATE SET payload = s.payload
 WHEN NOT MATCHED THEN INSERT (dist, payload) VALUES (s.dist, s.payload);
 SELECT dist, payload, tableoid::regclass FROM merge_split_t ORDER BY dist;
 SELECT 42 AS sentinel;
-RESET ROLE;
 DROP SCHEMA merge_split_oob CASCADE;
-DROP ROLE merge_split_oob_user;
 RESET optimizer;
 RESET search_path;
 
