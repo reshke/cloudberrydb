@@ -828,3 +828,4 @@ server-core-ANALYZE-FULLSCAN-selected-partition-column-OOB-Datum-array-sized-by-
 server-core-SplitMerge-CMD_INSERT-projection-root-attnum1600-into-child-two-attribute-slot-dropped-root-columns-SQL-MERGE-release-SIGSEGV-ExecShutdownNode-confirmed-fixed-root-format-slot-regression-and-runtime-pass
 server-core-SplitUpdate-distribution-key-attnum1599-after-dropping-1598-columns-SplitUpdate-ExplicitRedistribute-high-attnum-UPDATE1-followup42-no-crash-not-counted
 server-core-DQA-TupleSplit-two-distinct-aggregates-200000-rows-gp_enable_agg_distinct_pruning-and-eager-dedup-EXPLAIN-confirms-TupleSplit-997-991-followup42-no-crash
+server-core-SplitMerge-hasSplitUpdate-root-attnum1600-dropped-column-child-two-attributes-dist-key-move-and-insert-MERGE3-leaf-results-select42-no-crash

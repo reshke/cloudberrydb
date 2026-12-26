@@ -98,3 +98,10 @@ distribution-policy, optimizer, and missing-statistics messages throughout
 unrelated existing cases. The generic `make installcheck` path also encountered
 an installed `pageinspect.so`/backend symbol mismatch before running the test.
 These harness issues did not affect the reproducer's successful execution.
+
+A second high-attribute-number probe exercised the `hasSplitUpdate` path on
+the same root/partition descriptor shape. It changed a matched row's
+distribution key from 2 to 102, moving it from `t_p0` to `t_p1`, while also
+inserting a non-matched row at key 3. The plan contained `Split Merge`, the
+statement returned `MERGE 3`, both rows were readable from the expected leaf
+partitions, and a following `SELECT 42` succeeded.
