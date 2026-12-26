@@ -826,3 +826,5 @@ server-core-cdbdispatchresult-result-array-size-narrowing-candidate-100-EXISTS-2
 server-core-public-pg_get_expr-malformed-node-tree-candidate-direct-text-is-blocked-by-pg_node_tree-dummy-input-SQL-error-before-function-call-not-counted
 server-core-ANALYZE-FULLSCAN-selected-partition-column-OOB-Datum-array-sized-by-selected-count-but-indexed-by-physical-tupattnum; non-superuser-CREATE-TEMP-partitioned-table-and-ANALYZE-FULLSCAN-leaf(c)-assert-SIGABRT; fixed-array-size-to-relation-natts; focused-fixed-backend-SQL-ANALYZE-then-SELECT42-succeeds
 server-core-SplitMerge-CMD_INSERT-projection-root-attnum1600-into-child-two-attribute-slot-dropped-root-columns-SQL-MERGE-release-SIGSEGV-ExecShutdownNode-confirmed-fixed-root-format-slot-regression-and-runtime-pass
+server-core-SplitUpdate-distribution-key-attnum1599-after-dropping-1598-columns-SplitUpdate-ExplicitRedistribute-high-attnum-UPDATE1-followup42-no-crash-not-counted
+server-core-DQA-TupleSplit-two-distinct-aggregates-200000-rows-gp_enable_agg_distinct_pruning-and-eager-dedup-EXPLAIN-confirms-TupleSplit-997-991-followup42-no-crash
