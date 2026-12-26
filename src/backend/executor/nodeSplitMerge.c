@@ -480,6 +480,8 @@ ExecInitSplitMerge(SplitMerge *node, EState *estate, int eflags)
 	ListCell   *lc;
 	int			i;
 	Plan	   *outerPlan = outerPlan(node);
+	TupleDesc	rootTupleDesc;
+	TupleTableSlot *rootInsertSlot;
 
 	Assert(!(eflags & (EXEC_FLAG_BACKWARD | EXEC_FLAG_MARK | EXEC_FLAG_REWIND)));
 
@@ -514,6 +516,18 @@ ExecInitSplitMerge(SplitMerge *node, EState *estate, int eflags)
 
 	splitmergestate->mt_lastResultIndex = 0;
 	splitmergestate->mt_lastResultOid = InvalidOid;
+
+	/*
+	 * MERGE action target lists use the root relation's attribute numbers.
+	 * A partition can have fewer physical attributes when the root has dropped
+	 * columns, so its ri_newTupleSlot is not large enough for an INSERT
+	 * projection.  Build those projections into a root-format slot, as
+	 * ExecInitMerge() does for partitioned targets.
+	 */
+	rootTupleDesc = RelationGetDescr(
+		ExecGetRangeTableRelation(estate, node->rootResultRelation));
+	rootInsertSlot = ExecInitExtraTupleSlot(estate, rootTupleDesc,
+											&TTSOpsVirtual);
 
 	/* Build root-table-format slot for UPDATE projections (hasSplitUpdate only) */
 	TupleTableSlot *rootUpdateSlot = NULL;
@@ -561,9 +575,9 @@ ExecInitSplitMerge(SplitMerge *node, EState *estate, int eflags)
 				case CMD_INSERT:
 					action_state->mas_proj =
 						ExecBuildProjectionInfo(action->targetList, econtext,
-												resultRelInfo->ri_newTupleSlot,
+												rootInsertSlot,
 												&splitmergestate->ps,
-												RelationGetDescr(resultRelInfo->ri_RelationDesc));
+												rootTupleDesc);
 					break;
 				case CMD_UPDATE:
 					if (node->hasSplitUpdate && rootUpdateSlot != NULL)
