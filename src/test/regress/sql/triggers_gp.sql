@@ -155,6 +155,34 @@ END;';
 CREATE TRIGGER before_ins_stmt_trig_gp BEFORE INSERT ON main_table_gp
 FOR EACH STATEMENT EXECUTE PROCEDURE trigger_func_gp('before_ins_stmt');
 
+-- A transition table can spill to disk.  The scan of a trigger-owned
+-- tuplestore must not close the tuplestore; the trigger machinery owns it.
+CREATE ROLE transition_spill_gp_user;
+CREATE SCHEMA transition_spill_gp AUTHORIZATION transition_spill_gp_user;
+SET ROLE transition_spill_gp_user;
+SET work_mem = '64kB';
+CREATE TABLE transition_spill_gp.t (a int, b text) DISTRIBUTED BY (a);
+CREATE FUNCTION transition_spill_gp.f() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+	n bigint;
+BEGIN
+	SELECT count(*) INTO n FROM new_rows;
+	RAISE NOTICE 'transition rows: %', n;
+	RETURN NULL;
+END;
+$$;
+CREATE TRIGGER transition_spill_gp AFTER INSERT ON transition_spill_gp.t
+REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT
+EXECUTE FUNCTION transition_spill_gp.f();
+INSERT INTO transition_spill_gp.t VALUES (1, repeat(md5('x'), 4096));
+RESET ROLE;
+DROP TRIGGER transition_spill_gp ON transition_spill_gp.t;
+DROP TABLE transition_spill_gp.t;
+DROP FUNCTION transition_spill_gp.f();
+DROP SCHEMA transition_spill_gp;
+DROP ROLE transition_spill_gp_user;
+RESET work_mem;
+
 SET gp_enable_statement_trigger = off;
 -- Triggers on AO/CO table.
 -- Currently disabled.

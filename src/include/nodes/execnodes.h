@@ -2260,6 +2260,7 @@ typedef struct NamedTuplestoreScanState
 	int			readptr;		/* index of my tuplestore read pointer */
 	TupleDesc	tupdesc;		/* format of the tuples in the tuplestore */
 	Tuplestorestate *relation;	/* the rows */
+	bool		owns_relation;	/* whether this scan must end the tuplestore */
 } NamedTuplestoreScanState;
 
 /* ----------------

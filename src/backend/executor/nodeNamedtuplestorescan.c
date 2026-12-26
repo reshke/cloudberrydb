@@ -114,6 +114,7 @@ ExecInitNamedTuplestoreScan(NamedTuplestoreScan *node, EState *estate, int eflag
 	if (enr->reldata == NULL)
 	{
 		reldata = (void*)tuplestore_open_shared_noerror(get_shareinput_fileset(), node->enrname);
+		scanstate->owns_relation = (reldata != NULL);
 	}
 	else
 		reldata = enr->reldata;
@@ -189,7 +190,7 @@ ExecEndNamedTuplestoreScan(NamedTuplestoreScanState *node)
 		ExecClearTuple(node->ss.ps.ps_ResultTupleSlot);
 	ExecClearTuple(node->ss.ss_ScanTupleSlot);
 
-	if (ts && !tuplestore_in_memory(ts))
+	if (ts && node->owns_relation)
 	{
 		tuplestore_end(ts);
 	}

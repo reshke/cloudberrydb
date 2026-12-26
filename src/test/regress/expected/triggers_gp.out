@@ -154,6 +154,41 @@ END;';
 -- We do not drop the trigger since this is used as part of the dump and restore testing of ICW
 CREATE TRIGGER before_ins_stmt_trig_gp BEFORE INSERT ON main_table_gp
 FOR EACH STATEMENT EXECUTE PROCEDURE trigger_func_gp('before_ins_stmt');
+CREATE ROLE transition_spill_gp_user;
+CREATE SCHEMA transition_spill_gp AUTHORIZATION transition_spill_gp_user;
+SET ROLE transition_spill_gp_user;
+SET
+CREATE TABLE transition_spill_gp.t (a int, b text) DISTRIBUTED BY (a);
+CREATE TABLE
+CREATE FUNCTION transition_spill_gp.f() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+	n bigint;
+BEGIN
+	SELECT count(*) INTO n FROM new_rows;
+	RAISE NOTICE 'transition rows: %', n;
+	RETURN NULL;
+END;
+$$;
+CREATE FUNCTION
+CREATE TRIGGER transition_spill_gp AFTER INSERT ON transition_spill_gp.t
+REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT
+EXECUTE FUNCTION transition_spill_gp.f();
+CREATE TRIGGER
+INSERT INTO transition_spill_gp.t VALUES (1, repeat(md5('x'), 4096));
+NOTICE:  transition rows: 1
+INSERT 0 1
+RESET
+DROP TRIGGER transition_spill_gp ON transition_spill_gp.t;
+DROP TRIGGER
+DROP TABLE transition_spill_gp.t;
+DROP TABLE
+DROP FUNCTION transition_spill_gp.f();
+DROP FUNCTION
+DROP SCHEMA transition_spill_gp;
+DROP SCHEMA
+DROP ROLE transition_spill_gp_user;
+DROP ROLE
+RESET
 SET gp_enable_statement_trigger = off;
 -- Triggers on AO/CO table.
 -- Currently disabled.
