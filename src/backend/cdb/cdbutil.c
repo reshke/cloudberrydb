@@ -211,6 +211,8 @@ readGpSegConfigFromFiles(int *total_dbs)
 	char	hostname[MAXHOSTNAMELEN];
 	char	address[MAXHOSTNAMELEN];
 	char	buf[MAXHOSTNAMELEN * 2 + 32];
+	char	parsedHostname[sizeof(buf)];
+	char	parsedAddress[sizeof(buf)];
 
 	fd = AllocateFile(GPSEGCONFIGDUMPFILE, "r");
 
@@ -223,14 +225,23 @@ readGpSegConfigFromFiles(int *total_dbs)
 	{
 		config = &configs[idx];
 
+		/*
+		 * fgets() bounds the whole line, but not either individual %s
+		 * conversion.  Parse into line-sized buffers first, then verify the
+		 * values fit in the host fields before copying them.
+		 */
 		if (sscanf(buf, "%d %d %c %c %c %c %d %s %s", (int *)&config->dbid, (int *)&config->segindex,
 				   &config->role, &config->preferred_role, &config->mode, &config->status,
-				   &config->port, hostname, address) != GPSEGCONFIGNUMATTR)
+				   &config->port, parsedHostname, parsedAddress) != GPSEGCONFIGNUMATTR ||
+			strlen(parsedHostname) >= sizeof(hostname) ||
+			strlen(parsedAddress) >= sizeof(address))
 		{
 			FreeFile(fd);
 			elog(ERROR, "invalid data in gp_segment_configuration dump file: %s:%m", GPSEGCONFIGDUMPFILE);
 		}
 
+		strlcpy(hostname, parsedHostname, sizeof(hostname));
+		strlcpy(address, parsedAddress, sizeof(address));
 		config->hostname = pstrdup(hostname);
 		config->address = pstrdup(address);
 
