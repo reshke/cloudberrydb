@@ -105,7 +105,8 @@ void
 write_log(const char *fmt,...)
 {
 	char		logprefix[1024];
-	char		tempbuf[25];
+	/* Enough for the session and command IDs, including sign and NUL. */
+	char		tempbuf[32];
 	va_list		ap;
 
 	fmt = _(fmt);
