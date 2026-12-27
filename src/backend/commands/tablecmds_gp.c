@@ -822,7 +822,8 @@ AtExecGPSplitPartition(Relation rel, AlterTableCmd *cmd)
 						ereport(ERROR,
 								(errcode(ERRCODE_INVALID_TABLE_DEFINITION),
 								 errmsg("number of END values should cover all partition key columns"),
-								 parser_errposition(pstate, pc->end->location)));
+								 parser_errposition(pstate,
+												endItem ? endItem->location : pc->location)));
 
 					endConst = transformPartitionBoundValue(pstate,
 															linitial(end),

@@ -4263,3 +4263,12 @@ SELECT has_column_privilege('acl_dropcol_part_role',
                             'acl_dropcol_part_child', 'c', 'SELECT') AS c_select;
 DROP TABLE acl_dropcol_part_parent;
 DROP ROLE acl_dropcol_part_role;
+
+-- A multi-column AT boundary is invalid for this one-column partition key.
+-- The error path must not dereference the absent END node.
+CREATE TABLE split_at_wrong_arity (a int)
+    PARTITION BY RANGE (a) (PARTITION p1 START (1) END (11));
+ALTER TABLE split_at_wrong_arity
+    SPLIT PARTITION p1 AT (5, 6)
+    INTO (PARTITION p1a, PARTITION p1b);
+DROP TABLE split_at_wrong_arity;
