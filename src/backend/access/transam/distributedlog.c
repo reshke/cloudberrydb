@@ -428,7 +428,7 @@ DistributedLog_SetCommittedByPages(int nsubxids, TransactionId *subxids,
 		int start_of_range = i;
 		int pageno = TransactionIdToPage(subxids[start_of_range]);
 
-		while (TransactionIdToPage(subxids[i]) == pageno && i < nsubxids)
+		while (i < nsubxids && TransactionIdToPage(subxids[i]) == pageno)
 		{
 			num_on_page++;
 			i++;
