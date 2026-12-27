@@ -1086,9 +1086,11 @@ slotpoolAllocSlot(void)
 	ResGroupSlotData *slot;
 
 	Assert(LWLockHeldByMeInMode(ResGroupLock, LW_EXCLUSIVE));
-	Assert(pResGroupControl->freeSlot != NULL);
 
 	slot = pResGroupControl->freeSlot;
+	if (slot == NULL)
+		return NULL;
+
 	pResGroupControl->freeSlot = slot->next;
 	slot->next = NULL;
 
@@ -1140,6 +1142,9 @@ groupGetSlot(ResGroupData *group)
 
 	/* Now actually get a free slot */
 	slot = slotpoolAllocSlot();
+	if (slot == NULL)
+		return NULL;
+
 	Assert(!slotIsInUse(slot));
 
 	initSlot(slot, group);
@@ -1760,6 +1765,11 @@ SwitchResGroupOnSegment(const char *buf, int len)
 	{
 		/* This is the first QE of this session, allocate a slot from slot pool */
 		slot = slotpoolAllocSlot();
+		if (slot == NULL)
+			ereport(ERROR,
+					(errcode(ERRCODE_INSUFFICIENT_RESOURCES),
+					 errmsg("resource group slot pool is exhausted")));
+
 		Assert(!slotIsInUse(slot));
 		sessionSetSlot(slot);
 		initSlot(slot, group);
