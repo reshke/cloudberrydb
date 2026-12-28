@@ -439,8 +439,20 @@ header_callback(void *ptr_, size_t size, size_t nmemb, void *userp)
 			}
 			else if (url->zstd)
 			{
-				url->curl->zstd_dctx = ZSTD_createDCtx();
+				/* Reuse one decoder across repeated X-GP-ZSTD headers. */
+				if (url->curl->zstd_dctx == NULL)
+					url->curl->zstd_dctx = ZSTD_createDCtx();
+				if (url->curl->zstd_dctx == NULL)
+					ereport(ERROR,
+							(errcode(ERRCODE_OUT_OF_MEMORY),
+							 errmsg("could not initialize ZSTD decompressor")));
+
 				url->lastsize = ZSTD_initDStream(url->curl->zstd_dctx);
+				if (ZSTD_isError(url->lastsize))
+					ereport(ERROR,
+							(errcode(ERRCODE_CONNECTION_FAILURE),
+							 errmsg("could not initialize ZSTD decompressor: %s",
+									ZSTD_getErrorName(url->lastsize))));
 			}
 #endif
 		}
