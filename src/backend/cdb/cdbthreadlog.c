@@ -108,6 +108,7 @@ write_log(const char *fmt,...)
 	/* Enough for the session and command IDs, including sign and NUL. */
 	char		tempbuf[32];
 	va_list		ap;
+	bool		add_newline;
 
 	fmt = _(fmt);
 
@@ -181,10 +182,8 @@ write_log(const char *fmt,...)
 	}
 	strcat(logprefix, ":  ");
 
-	strcat(logprefix, fmt);
-
-	if (fmt[strlen(fmt) - 1] != '\n')
-		strcat(logprefix, "\n");
+	/* Keep untrusted identifiers in the prefix out of the format string. */
+	add_newline = (fmt[0] == '\0' || fmt[strlen(fmt) - 1] != '\n');
 
 	/*
 	 * We don't trust that vfprintf won't get confused if it is being run by
@@ -195,7 +194,10 @@ write_log(const char *fmt,...)
 	pthread_mutex_lock(&send_mutex);
 #ifndef WIN32
 	/* On Unix, we just fprintf to stderr */
-	vfprintf(stderr, logprefix, ap);
+	fputs(logprefix, stderr);
+	vfprintf(stderr, fmt, ap);
+	if (add_newline)
+		fputc('\n', stderr);
 	fflush(stderr);
 #else
 
@@ -206,15 +208,21 @@ write_log(const char *fmt,...)
 	if (pgwin32_is_service())	/* Running as a service */
 	{
 		char		errbuf[2048];	/* Arbitrary size? */
+		char		msgbuf[2048];
 
-		vsnprintf(errbuf, sizeof(errbuf), logprefix, ap);
+		vsnprintf(msgbuf, sizeof(msgbuf), fmt, ap);
+		snprintf(errbuf, sizeof(errbuf), "%s%s%s", logprefix, msgbuf,
+				 add_newline ? "\n" : "");
 
 		write_eventlog(EVENTLOG_ERROR_TYPE, errbuf);
 	}
 	else
 	{
 		/* Not running as service, write to stderr */
-		vfprintf(stderr, logprefix, ap);
+		fputs(logprefix, stderr);
+		vfprintf(stderr, fmt, ap);
+		if (add_newline)
+			fputc('\n', stderr);
 		fflush(stderr);
 	}
 #endif
