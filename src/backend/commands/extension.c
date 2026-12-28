@@ -1290,7 +1290,7 @@ execute_extension_script(Node *stmt,
 		/* Store old search path value which is list quoted. */
 		initStringInfo(&search_path_buffer);
 		appendStringInfoString(&search_path_buffer, "SET search_path TO ");
-		str = strdup(GetConfigOption("search_path", false, true));
+		str = GetConfigOption("search_path", false, true);
 
 		if (!SplitGUCList((char *) pstrdup(str), ',', &namelist))
 		{
