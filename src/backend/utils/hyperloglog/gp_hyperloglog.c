@@ -661,13 +661,11 @@ gp_hll_compress_dense_unpacked(GpHLLCounter hloglog)
 	data_rawsize = GPHLLDATARAWSIZE(hloglog);
 	dest = malloc(data_rawsize + 4);
 	if (dest == NULL){
-		return 0;
-	}
-	if (dest == NULL)
 		ereport(ERROR,
 			(errcode(ERRCODE_OUT_OF_MEMORY),
 			 errmsg("out of memory"),
 			 errdetail("Failed on request of size %zu.", data_rawsize + 4)));
+	}
 
 
 	memset(dest, 0, data_rawsize + 4);
