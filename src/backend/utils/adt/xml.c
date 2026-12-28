@@ -4206,6 +4206,13 @@ xml_xmlnodetoxmltype(xmlNodePtr cur, PgXmlErrorContext *xmlerrcxt)
 		xmlChar    *str;
 
 		str = xmlXPathCastNodeToString(cur);
+		if (str == NULL || xmlerrcxt->err_occurred)
+		{
+			if (str != NULL)
+				xmlFree(str);
+			xml_ereport(xmlerrcxt, ERROR, ERRCODE_OUT_OF_MEMORY,
+						"could not convert XPath node to string");
+		}
 		PG_TRY();
 		{
 			/* Here we rely on XML having the same representation as TEXT */
@@ -5011,7 +5018,7 @@ XmlTableGetValue(TableFuncScanState *state, int colnum,
 								 errmsg("more than one value returned by column XPath expression")));
 
 					str = xmlXPathCastNodeSetToString(xpathobj->nodesetval);
-					cstr = str ? xml_pstrdup_and_free(str) : "";
+					cstr = xml_pstrdup_and_free(str);
 				}
 			}
 		}
@@ -5048,6 +5055,10 @@ XmlTableGetValue(TableFuncScanState *state, int colnum,
 		}
 		else
 			elog(ERROR, "unexpected XPath object type %u", xpathobj->type);
+
+		if (!*isnull && (cstr == NULL || xtCxt->xmlerrcxt->err_occurred))
+			xml_ereport(xtCxt->xmlerrcxt, ERROR, ERRCODE_OUT_OF_MEMORY,
+						"could not convert XPath result to string");
 
 		/*
 		 * By here, either cstr contains the result value, or the isnull flag

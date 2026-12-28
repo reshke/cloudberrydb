@@ -1,0 +1,10 @@
+SELECT xpath('/x/text()', '<x>hello</x>');
+SELECT 42;
+SELECT * FROM XMLTABLE('/x' PASSING '<x>hello</x>' COLUMNS v text PATH 'text()');
+SELECT 42;
+SELECT * FROM XMLTABLE('/x' PASSING '<x>hello</x>' COLUMNS v text PATH 'true()');
+SELECT 42;
+SELECT * FROM XMLTABLE('/x' PASSING '<x>hello</x>' COLUMNS v text PATH '123');
+SELECT 42;
+SELECT count(*) FROM XMLTABLE('/x/a' PASSING '<x/>' COLUMNS v text PATH 'text()');
+SELECT 42;
