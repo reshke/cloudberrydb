@@ -4956,8 +4956,22 @@ BackendInitialize(Port *port)
 	 * Save remote_host and remote_port in port structure (after this, they
 	 * will appear in log_line_prefix data for log messages).
 	 */
-	port->remote_host = strdup(remote_host);
-	port->remote_port = strdup(remote_port);
+	{
+		char	   *remote_host_copy = strdup(remote_host);
+		char	   *remote_port_copy = strdup(remote_port);
+
+		if (remote_host_copy == NULL || remote_port_copy == NULL)
+		{
+			free(remote_host_copy);
+			free(remote_port_copy);
+			ereport(FATAL,
+					(errcode(ERRCODE_OUT_OF_MEMORY),
+					 errmsg("out of memory")));
+		}
+
+		port->remote_host = remote_host_copy;
+		port->remote_port = remote_port_copy;
+	}
 
 	/* And now we can issue the Log_connections message, if wanted */
 	if (Log_connections)
