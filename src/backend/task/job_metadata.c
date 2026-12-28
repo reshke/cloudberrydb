@@ -792,6 +792,11 @@ ParseSchedule(char *scheduleText)
 	if (TryParseInterval(scheduleText, &secondsInterval))
 	{
 		entry *schedule = (entry *) calloc(sizeof(entry), sizeof(char));
+		if (schedule == NULL)
+			ereport(ERROR,
+					(errcode(ERRCODE_OUT_OF_MEMORY),
+					 errmsg("out of memory"),
+					 errdetail("Failed on request of size %zu.", sizeof(entry))));
 		schedule->secondsInterval = secondsInterval;
 		return schedule;
 	}

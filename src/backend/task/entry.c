@@ -73,6 +73,11 @@ parse_cron_entry(char *schedule)
 
 	ecode_e ecode = e_none;
 	entry *e = (entry *) calloc(sizeof(entry), sizeof(char));
+	if (e == NULL)
+		ereport(ERROR,
+				(errcode(ERRCODE_OUT_OF_MEMORY),
+				 errmsg("out of memory"),
+				 errdetail("Failed on request of size %zu.", sizeof(entry))));
 	int	ch = 0;
 	char cmd[MAX_COMMAND];
 	file_buffer buffer = {{},0,0,{},0};
