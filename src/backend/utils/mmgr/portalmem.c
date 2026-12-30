@@ -457,6 +457,36 @@ MarkPortalDone(Portal portal)
 }
 
 /*
+ * Clear any data pointers a failed portal holds into memory that the
+ * portal does not own.
+ *
+ * A failed portal can remain registered until transaction or subtransaction
+ * cleanup drops it.  An unnamed portal set up by a simple Query message (or
+ * a Bind message) holds its plan trees and source text in the caller's
+ * memory (the MessageContext), and that memory may be released long before
+ * the portal itself is dropped.  Clear such pointers, saving a copy of the
+ * source text in the portal's own context first, as some code may want that
+ * data for display purposes.  This is close to what PortalReleaseCachedPlan()
+ * does when the portal owns a cached plan reference.
+ */
+static void
+PortalClearFailedData(Portal portal)
+{
+	MemoryContext oldcontext;
+
+	/* plan trees may exist in the caller's memory */
+	portal->stmts = NIL;
+
+	/* the source text may too; keep a copy owned by the portal */
+	if (portal->sourceText)
+	{
+		oldcontext = MemoryContextSwitchTo(portal->portalContext);
+		portal->sourceText = pstrdup(portal->sourceText);
+		MemoryContextSwitchTo(oldcontext);
+	}
+}
+
+/*
  * MarkPortalFailed
  *		Transition a portal into FAILED state.
  *
@@ -482,6 +512,14 @@ MarkPortalFailed(Portal portal)
 		portal->cleanup(portal);
 		portal->cleanup = NULL;
 	}
+
+	/*
+	 * If the transaction is already aborted, the portal can stay registered
+	 * until transaction cleanup without another abort pass.  Its query trees
+	 * and source text may belong to a message context that is reset after this
+	 * command, so detach those pointers before returning to the message loop.
+	 */
+	PortalClearFailedData(portal);
 }
 
 /*
