@@ -237,3 +237,42 @@ SELECT 12;
        12
 (1 row)
 
+-- Planning can invoke an immutable function that deallocates its own source.
+-- Keep the source alive until GetCachedPlan() reports that it was dropped.
+CREATE FUNCTION pg_temp.release_plan_source(stmt_name text) RETURNS void
+LANGUAGE plpgsql VOLATILE AS $$
+DECLARE i integer;
+BEGIN
+    EXECUTE 'DEALLOCATE ' || quote_ident(stmt_name);
+    FOR i IN 1..300 LOOP
+        EXECUTE 'PREPARE churn AS SELECT ' || i::text;
+        EXECUTE 'DEALLOCATE churn';
+    END LOOP;
+END
+$$;
+CREATE FUNCTION
+
+CREATE FUNCTION pg_temp.deallocate_during_plan(stmt_name text) RETURNS integer
+LANGUAGE plpgsql IMMUTABLE AS $$
+BEGIN
+    PERFORM pg_temp.release_plan_source(stmt_name);
+    RETURN 9;
+END
+$$;
+CREATE FUNCTION
+
+PREPARE q13 AS SELECT pg_temp.deallocate_during_plan('q13');
+PREPARE
+EXECUTE q13;
+ERROR:  cached plan source was dropped while building a plan
+SELECT 13;
+ ?column? 
+----------
+       13
+(1 row)
+
+DROP FUNCTION pg_temp.deallocate_during_plan(text);
+DROP FUNCTION
+DROP FUNCTION pg_temp.release_plan_source(text);
+DROP FUNCTION
+

@@ -1,0 +1,25 @@
+SET
+SET
+     current_user      | rolsuper 
+-----------------------+----------
+ sqlseg_plan_uaf_probe | f
+(1 row)
+
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+PREPARE
+psql:audit/sql-segfault-probes-20261230/prepared-plan-source-reuse-uaf-followup.sql:25: ERROR:  prepared statement "victim_1" does not exist
+PREPARE
+psql:audit/sql-segfault-probes-20261230/prepared-plan-source-reuse-uaf-followup.sql:27: ERROR:  prepared statement "victim_2" does not exist
+PREPARE
+psql:audit/sql-segfault-probes-20261230/prepared-plan-source-reuse-uaf-followup.sql:29: ERROR:  prepared statement "victim_3" does not exist
+PREPARE
+psql:audit/sql-segfault-probes-20261230/prepared-plan-source-reuse-uaf-followup.sql:31: ERROR:  prepared statement "victim_4" does not exist
+PREPARE
+psql:audit/sql-segfault-probes-20261230/prepared-plan-source-reuse-uaf-followup.sql:33: ERROR:  prepared statement "victim_5" does not exist
+PREPARE
+psql:audit/sql-segfault-probes-20261230/prepared-plan-source-reuse-uaf-followup.sql:35: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+psql:audit/sql-segfault-probes-20261230/prepared-plan-source-reuse-uaf-followup.sql:35: error: connection to server was lost

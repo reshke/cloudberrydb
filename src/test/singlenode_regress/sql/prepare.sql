@@ -109,3 +109,31 @@ DEALLOCATE q11;
 PREPARE q12(integer) AS SELECT $1;
 EXPLAIN EXECUTE q12(pg_temp.deallocate_test_stmt('q12'));
 SELECT 12;
+
+-- Planning can invoke an immutable function that deallocates its own source.
+-- Keep the source alive until GetCachedPlan() reports that it was dropped.
+CREATE FUNCTION pg_temp.release_plan_source(stmt_name text) RETURNS void
+LANGUAGE plpgsql VOLATILE AS $$
+DECLARE i integer;
+BEGIN
+    EXECUTE 'DEALLOCATE ' || quote_ident(stmt_name);
+    FOR i IN 1..300 LOOP
+        EXECUTE 'PREPARE churn AS SELECT ' || i::text;
+        EXECUTE 'DEALLOCATE churn';
+    END LOOP;
+END
+$$;
+
+CREATE FUNCTION pg_temp.deallocate_during_plan(stmt_name text) RETURNS integer
+LANGUAGE plpgsql IMMUTABLE AS $$
+BEGIN
+    PERFORM pg_temp.release_plan_source(stmt_name);
+    RETURN 9;
+END
+$$;
+
+PREPARE q13 AS SELECT pg_temp.deallocate_during_plan('q13');
+EXECUTE q13;
+SELECT 13;
+DROP FUNCTION pg_temp.deallocate_during_plan(text);
+DROP FUNCTION pg_temp.release_plan_source(text);

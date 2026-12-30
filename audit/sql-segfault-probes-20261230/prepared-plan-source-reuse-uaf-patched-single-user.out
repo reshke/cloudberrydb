@@ -1,0 +1,44 @@
+
+PostgreSQL stand-alone backend 16.9
+backend> backend> backend> 	 1: current_user	(typeid = 19, len = 64, typmod = -1, byval = f)
+	 2: rolsuper	(typeid = 16, len = 1, typmod = -1, byval = t)
+	----
+	 1: current_user = "sqlseg_plan_uaf_probe"	(typeid = 19, len = 64, typmod = -1, byval = f)
+	 2: rolsuper = "f"	(typeid = 16, len = 1, typmod = -1, byval = t)
+	----
+backend> backend> backend> backend> backend> 2026-12-30 22:39:25.248256 MSK,,,p11,th-1638876800,,,,0,,cmd10,seg-1,,,,sx1,"ERROR","55000","cached plan source was dropped while building a plan",,,,,,"EXECUTE victim_1;
+",,"BuildCachedPlan","plancache.c",1035,
+2026-12-30 22:39:25.248397 MSK,,,p11,th-1638876800,,,,0,,cmd10,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: EXECUTE victim_1;
+",,,,,,"EXECUTE victim_1;
+",,"elog_exception_statement","elog.c",2332,
+backend> backend> 2026-12-30 22:39:25.253185 MSK,,,p11,th-1638876800,,,,0,,cmd13,seg-1,,,,sx1,"ERROR","55000","cached plan source was dropped while building a plan",,,,,,"EXECUTE victim_2;
+",,"BuildCachedPlan","plancache.c",1035,
+2026-12-30 22:39:25.253308 MSK,,,p11,th-1638876800,,,,0,,cmd13,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: EXECUTE victim_2;
+",,,,,,"EXECUTE victim_2;
+",,"elog_exception_statement","elog.c",2332,
+backend> backend> 2026-12-30 22:39:25.257967 MSK,,,p11,th-1638876800,,,,0,,cmd16,seg-1,,,,sx1,"ERROR","55000","cached plan source was dropped while building a plan",,,,,,"EXECUTE victim_3;
+",,"BuildCachedPlan","plancache.c",1035,
+2026-12-30 22:39:25.258089 MSK,,,p11,th-1638876800,,,,0,,cmd16,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: EXECUTE victim_3;
+",,,,,,"EXECUTE victim_3;
+",,"elog_exception_statement","elog.c",2332,
+backend> backend> 2026-12-30 22:39:25.262860 MSK,,,p11,th-1638876800,,,,0,,cmd19,seg-1,,,,sx1,"ERROR","55000","cached plan source was dropped while building a plan",,,,,,"EXECUTE victim_4;
+",,"BuildCachedPlan","plancache.c",1035,
+2026-12-30 22:39:25.263039 MSK,,,p11,th-1638876800,,,,0,,cmd19,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: EXECUTE victim_4;
+",,,,,,"EXECUTE victim_4;
+",,"elog_exception_statement","elog.c",2332,
+backend> backend> 2026-12-30 22:39:25.267772 MSK,,,p11,th-1638876800,,,,0,,cmd22,seg-1,,,,sx1,"ERROR","55000","cached plan source was dropped while building a plan",,,,,,"EXECUTE victim_5;
+",,"BuildCachedPlan","plancache.c",1035,
+2026-12-30 22:39:25.267894 MSK,,,p11,th-1638876800,,,,0,,cmd22,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: EXECUTE victim_5;
+",,,,,,"EXECUTE victim_5;
+",,"elog_exception_statement","elog.c",2332,
+backend> backend> 2026-12-30 22:39:25.272525 MSK,,,p11,th-1638876800,,,,0,,cmd25,seg-1,,,,sx1,"ERROR","55000","cached plan source was dropped while building a plan",,,,,,"EXECUTE victim_6;
+",,"BuildCachedPlan","plancache.c",1035,
+2026-12-30 22:39:25.272648 MSK,,,p11,th-1638876800,,,,0,,cmd25,seg-1,,,,sx1,"LOG","00000","An exception was encountered during the execution of statement: EXECUTE victim_6;
+",,,,,,"EXECUTE victim_6;
+",,"elog_exception_statement","elog.c",2332,
+backend> 	 1: ?column?	(typeid = 23, len = 4, typmod = -1, byval = t)
+	----
+	 1: ?column? = "42"	(typeid = 23, len = 4, typmod = -1, byval = t)
+	----
+backend> backend> backend> 2026-12-30 22:39:25.277428 MSK,,,p11,th-1638876800,,,,0,,cmd29,seg-1,,,,,"LOG","00000","checkpoint starting: shutdown immediate",,,,,,,,"LogCheckpointStart","xlog.c",6688,
+2026-12-30 22:39:25.281932 MSK,,,p11,th-1638876800,,,,0,,cmd29,seg-1,,,,,"LOG","00000","checkpoint complete: wrote 13 buffers (0.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.002 s, total=0.006 s; sync files=11, longest=0.001 s, average=0.001 s; distance=173 kB, estimate=173 kB; lsn=0/5B641E0, redo lsn=0/5B641E0",,,,,,,,"LogCheckpointEnd","xlog.c",6788,

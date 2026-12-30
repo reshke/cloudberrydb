@@ -106,10 +106,16 @@ static dlist_head saved_plan_list = DLIST_STATIC_INIT(saved_plan_list);
 static dlist_head cached_expression_list = DLIST_STATIC_INIT(cached_expression_list);
 
 static void ReleaseGenericPlan(CachedPlanSource *plansource);
+static void ReleaseCachedPlanSource(CachedPlanSource *plansource);
 static List *RevalidateCachedQuery(CachedPlanSource *plansource,
 								   QueryEnvironment *queryEnv,
 								   IntoClause *intoClause);
 static bool CheckCachedPlan(CachedPlanSource *plansource);
+static CachedPlan *GetCachedPlanInternal(CachedPlanSource *plansource,
+										 ParamListInfo boundParams,
+										 ResourceOwner owner,
+										 QueryEnvironment *queryEnv,
+										 IntoClause *intoClause);
 static CachedPlan *BuildCachedPlan(CachedPlanSource *plansource, List *qlist,
 								   ParamListInfo boundParams,
 								   QueryEnvironment *queryEnv,
@@ -510,9 +516,9 @@ SaveCachedPlan(CachedPlanSource *plansource)
  * DropCachedPlan: destroy a cached plan.
  *
  * Actually this only destroys the CachedPlanSource: any referenced CachedPlan
- * is released, but not destroyed until its refcount goes to zero.  That
- * handles the situation where DropCachedPlan is called while the plan is
- * still in use.
+ * is released, but not destroyed until its refcount goes to zero.  An active
+ * GetCachedPlan() call also pins its source, so a reentrant drop during
+ * planning defers destruction until that call has unwound.
  */
 void
 DropCachedPlan(CachedPlanSource *plansource)
@@ -524,6 +530,17 @@ DropCachedPlan(CachedPlanSource *plansource)
 	{
 		dlist_delete(&plansource->node);
 		plansource->is_saved = false;
+	}
+
+	/*
+	 * A planner callback can execute SQL that drops the plan source currently
+	 * being planned.  Keep it alive until GetCachedPlan() has unwound; the
+	 * caller will notice is_dropped and raise an error instead of using it.
+	 */
+	if (plansource->refcount > 0)
+	{
+		plansource->is_dropped = true;
+		return;
 	}
 
 	/* Decrement generic CachedPlan's refcount and drop if no longer needed */
@@ -538,6 +555,29 @@ DropCachedPlan(CachedPlanSource *plansource)
 	 */
 	if (!plansource->is_oneshot)
 		MemoryContextDelete(plansource->context);
+}
+
+/*
+ * Release an active GetCachedPlan() reference.  If DropCachedPlan() ran
+ * while planning, finish destroying the source after the last active caller
+ * has stopped using it.
+ */
+static void
+ReleaseCachedPlanSource(CachedPlanSource *plansource)
+{
+	Assert(plansource->refcount > 0);
+
+	plansource->refcount--;
+	if (plansource->refcount == 0 && plansource->is_dropped)
+	{
+		ReleaseGenericPlan(plansource);
+
+		/* Mark it no longer valid. */
+		plansource->magic = 0;
+
+		if (!plansource->is_oneshot)
+			MemoryContextDelete(plansource->context);
+	}
 }
 
 /*
@@ -984,6 +1024,17 @@ BuildCachedPlan(CachedPlanSource *plansource, List *qlist,
 		PopActiveSnapshot();
 
 	/*
+	 * Planning can execute an immutable SQL function, which can re-enter the
+	 * backend and drop the prepared statement whose CachedPlanSource is being
+	 * used here.  DropCachedPlan() defers freeing that source while GetCachedPlan
+	 * holds a reference; stop before using a source that has been dropped.
+	 */
+	if (plansource->is_dropped)
+		ereport(ERROR,
+				(errcode(ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE),
+				 errmsg("cached plan source was dropped while building a plan")));
+
+	/*
 	 * Normally we make a dedicated memory context for the CachedPlan and its
 	 * subsidiary data.  (It's probably not going to be large, but just in
 	 * case, allow it to grow large.  It's transient for the moment.)  But for
@@ -1260,6 +1311,33 @@ cached_plan_cost(CachedPlan *plan, bool include_planner)
 CachedPlan *
 GetCachedPlan(CachedPlanSource *plansource, ParamListInfo boundParams,
 			  ResourceOwner owner, QueryEnvironment *queryEnv, IntoClause *intoClause)
+{
+	CachedPlan * volatile plan = NULL;
+
+	/* Keep the source alive across callbacks made while building a plan. */
+	Assert(plansource->magic == CACHEDPLANSOURCE_MAGIC);
+	plansource->refcount++;
+
+	PG_TRY();
+	{
+		plan = GetCachedPlanInternal(plansource, boundParams, owner,
+									 queryEnv, intoClause);
+	}
+	PG_CATCH();
+	{
+		ReleaseCachedPlanSource(plansource);
+		PG_RE_THROW();
+	}
+	PG_END_TRY();
+
+	ReleaseCachedPlanSource(plansource);
+	return (CachedPlan *) plan;
+}
+
+static CachedPlan *
+GetCachedPlanInternal(CachedPlanSource *plansource, ParamListInfo boundParams,
+					  ResourceOwner owner, QueryEnvironment *queryEnv,
+					  IntoClause *intoClause)
 {
 	CachedPlan *plan = NULL;
 	List	   *qlist;
