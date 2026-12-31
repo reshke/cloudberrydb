@@ -427,3 +427,33 @@ SELECT i FROM aocs_nested_dml_reentrant ORDER BY i;
 
 DROP TABLE aocs_nested_dml_reentrant;
 DROP FUNCTION aocs_nested_dml_reentrant_fn();
+-- A caught nested error must not strand AOCS DML state.
+CREATE TABLE aocs_nested_dml_error (i int CHECK (i <> 2))
+  WITH (appendonly=true, orientation=column);
+CREATE FUNCTION aocs_nested_dml_error_fn() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.i = 1 THEN
+    BEGIN
+      INSERT INTO aocs_nested_dml_error VALUES (2);
+    EXCEPTION WHEN check_violation THEN
+      NULL;
+    END;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER aocs_nested_dml_error_trg
+BEFORE INSERT ON aocs_nested_dml_error
+FOR EACH ROW EXECUTE FUNCTION aocs_nested_dml_error_fn();
+INSERT INTO aocs_nested_dml_error VALUES (1);
+INSERT INTO aocs_nested_dml_error VALUES (3);
+SELECT i FROM aocs_nested_dml_error ORDER BY i;
+ i 
+---
+ 1
+ 3
+(2 rows)
+
+DROP TABLE aocs_nested_dml_error;
+DROP FUNCTION aocs_nested_dml_error_fn();

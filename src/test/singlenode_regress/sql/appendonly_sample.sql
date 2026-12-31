@@ -144,3 +144,28 @@ INSERT INTO ao_nested_dml_reentrant VALUES (1);
 SELECT i FROM ao_nested_dml_reentrant ORDER BY i;
 DROP TABLE ao_nested_dml_reentrant;
 DROP FUNCTION ao_nested_dml_reentrant_fn();
+
+-- A caught nested error must not strand AO DML state.
+CREATE TABLE ao_nested_dml_error (i int CHECK (i <> 2))
+  WITH (appendonly=true, orientation=row);
+CREATE FUNCTION ao_nested_dml_error_fn() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.i = 1 THEN
+    BEGIN
+      INSERT INTO ao_nested_dml_error VALUES (2);
+    EXCEPTION WHEN check_violation THEN
+      NULL;
+    END;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER ao_nested_dml_error_trg
+BEFORE INSERT ON ao_nested_dml_error
+FOR EACH ROW EXECUTE FUNCTION ao_nested_dml_error_fn();
+INSERT INTO ao_nested_dml_error VALUES (1);
+INSERT INTO ao_nested_dml_error VALUES (3);
+SELECT i FROM ao_nested_dml_error ORDER BY i;
+DROP TABLE ao_nested_dml_error;
+DROP FUNCTION ao_nested_dml_error_fn();

@@ -102,7 +102,9 @@ Failed process was running: INSERT INTO aocs_reentrant_probe VALUES (1);
 
 The AO row and AOCS handlers keep per-relation DML state in backend-local hash tables. Nested DML calls initialized the same relation state again, and the inner finish removed that shared entry while the outer executor still needed it. The outer insert then dereferenced invalid state.
 
-The fix tracks nesting depth for each relation in both handlers. Nested initialization increments the depth; nested finish decrements it and preserves descriptors and state. Only the outermost finish closes descriptors and removes the hash entry.
+The fix records the `CurrentMemoryContext` that owns each relation's state. Nested SPI DML shares the entry, and its finish leaves the outer query's state alone; only the finish running in the owner context closes descriptors and removes the entry.
+
+A first depth-counter implementation was insufficient: if a nested INSERT raised a CHECK violation caught by the trigger, its `dml_finish` did not run. That left the depth high, emitted `Snapshot reference leak` warnings, and lost the first outer row after a later insert. The context-owner implementation avoids depending on a nested finish callback that error unwinding can skip.
 
 ## Verification
 
@@ -115,5 +117,7 @@ The patched utility server completed both AO row and AOCS column variants under 
  2
 (2 rows)
 ```
+
+Also tested a trigger that catches a nested `CHECK (i <> 2)` violation, followed by another top-level insert. Both AO and AOCS returned rows 1 and 3, with no snapshot warning; `SELECT 42` succeeded. The existing regression files now cover both the successful nested insert and this caught-error case.
 
 The new SQL cases are in the existing `appendonly_sample` and `aocs_sample` singlenode regression files. `make -C src/backend -j8` and the regression-driver build completed successfully. `pg_regress` did not complete: its binary first rejected the generated GPTest version mismatch (`9573` versus `9590`); after temporarily aligning that generated helper, the runner classified this utility database as a normal cluster and failed to find content 0's primary hostname. The direct SQL reproduction was executed against the patched binary as the non-superuser described above.
