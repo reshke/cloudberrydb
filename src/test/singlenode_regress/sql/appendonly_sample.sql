@@ -124,3 +124,23 @@ WITH query_select AS (SELECT * FROM test_tablesample_append)
 SELECT * FROM query_select TABLESAMPLE BERNOULLI (5.5) REPEATABLE (1);
 
 SELECT q.* FROM (SELECT * FROM test_tablesample_append) as q TABLESAMPLE BERNOULLI (5);
+
+-- Nested INSERT into the same AO relation must retain the outer DML state.
+CREATE TABLE ao_nested_dml_reentrant (i int)
+  WITH (appendonly=true, orientation=row);
+CREATE FUNCTION ao_nested_dml_reentrant_fn() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.i = 1 THEN
+    INSERT INTO ao_nested_dml_reentrant VALUES (2);
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER ao_nested_dml_reentrant_trg
+BEFORE INSERT ON ao_nested_dml_reentrant
+FOR EACH ROW EXECUTE FUNCTION ao_nested_dml_reentrant_fn();
+INSERT INTO ao_nested_dml_reentrant VALUES (1);
+SELECT i FROM ao_nested_dml_reentrant ORDER BY i;
+DROP TABLE ao_nested_dml_reentrant;
+DROP FUNCTION ao_nested_dml_reentrant_fn();
