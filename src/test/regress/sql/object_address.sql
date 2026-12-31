@@ -302,7 +302,8 @@ WITH objects (classid, objid, objsubid) AS (VALUES
     ('pg_publication_namespace'::regclass, 0, 0), -- no publication namespace
     ('pg_publication_rel'::regclass, 0, 0), -- no publication relation
     ('pg_subscription'::regclass, 0, 0), -- no subscription
-    ('pg_transform'::regclass, 0, 0) -- no transformation
+    ('pg_transform'::regclass, 0, 0), -- no transformation
+    ('pg_tag'::regclass, 0, 0) -- no tag
   )
 SELECT ROW(pg_identify_object(objects.classid, objects.objid, objects.objsubid))
          AS ident,

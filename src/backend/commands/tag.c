@@ -1073,15 +1073,11 @@ TagGetNameByOid(Oid tagid, bool missing_ok)
 	{
 		if (!missing_ok)
 			elog(ERROR, "tag %u could not be found", tagid);
-		
-		tagname = NULL;
+		return NULL;
 	}
-	else
-	{
-		tagform = (Form_pg_tag) GETSTRUCT(tuple);
-		
-		tagname = pstrdup(tagform->tagname.data);
-	}
+
+	tagform = (Form_pg_tag) GETSTRUCT(tuple);
+	tagname = pstrdup(tagform->tagname.data);
 	ReleaseSysCache(tuple);
 	
 	return tagname;
