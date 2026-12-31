@@ -850,7 +850,9 @@ pg_cpow(Complex x, Complex y)
 			INIT_COMPLEX(&z, get_float8_nan(), get_float8_nan());
 		}
 	}
-	else if ((yi == 0.0) && (yr == (k = (int) yr)) && (abs(k) <= 65536))
+	else if ((yi == 0.0) &&
+			 (yr >= -65536.0 && yr <= 65536.0) &&
+			 (yr == (k = (int) yr)))
 	{
 		z = pg_cpow_n(x, k);
 	}

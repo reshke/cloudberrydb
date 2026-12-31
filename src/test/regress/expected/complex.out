@@ -1094,6 +1094,15 @@ SELECT complex_dp_eq(COMPLEX(5,3)^(-3) , COMPLEX(1,0)/COMPLEX(5,3)^3, 1e-6) AS t
  t
 (1 row)
 
+-- INT_MIN must not enter pg_cpow_n(), which negates negative exponents.
+SELECT ('1+1i'::complex) ^ ('-2147483648'::complex);
+ERROR:  value out of range: underflow
+SELECT 42;
+ ?column? 
+----------
+       42
+(1 row)
+
 SELECT complex_dp_eq(COMPLEX(5,3)^COMPLEX(3,5), COMPLEX(-7.04464, -11.27606), 1e-5) AS tr;
  tr 
 ----
