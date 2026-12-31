@@ -39,6 +39,8 @@ CREATE POLICY genpol ON addr_nsp.gentable;
 CREATE PROCEDURE addr_nsp.proc(int4) LANGUAGE SQL AS $$ $$;
 CREATE SERVER "integer" FOREIGN DATA WRAPPER addr_fdw;
 CREATE USER MAPPING FOR regress_addr_user SERVER "integer";
+CREATE STORAGE SERVER addr_storage_srv OPTIONS (endpoint 'example');
+CREATE STORAGE USER MAPPING FOR regress_addr_user STORAGE SERVER addr_storage_srv;
 ALTER DEFAULT PRIVILEGES FOR ROLE regress_addr_user IN SCHEMA public GRANT ALL ON TABLES TO regress_addr_user;
 ALTER DEFAULT PRIVILEGES FOR ROLE regress_addr_user REVOKE DELETE ON TABLES FROM regress_addr_user;
 -- this transform would be quite unsafe to leave lying around,
@@ -202,6 +204,7 @@ WITH objects (type, name, args) AS (VALUES
     ('foreign-data wrapper', '{addr_fdw}', '{}'),
     ('server', '{addr_fserv}', '{}'),
     ('user mapping', '{regress_addr_user}', '{integer}'),
+    ('storage user mapping', '{regress_addr_user}', '{addr_storage_srv}'),
     ('default acl', '{regress_addr_user,public}', '{r}'),
     ('default acl', '{regress_addr_user}', '{r}'),
     -- extension
@@ -225,6 +228,16 @@ FROM objects,
      pg_get_object_address(typ, nms, ioa.args) AS addr2
 ORDER BY addr1.classid, addr1.objid, addr1.objsubid;
 
+-- pg_get_object_address is callable by an ordinary role.  This used to pass
+-- a List where get_object_address expected a String for storage user mappings.
+SET ROLE regress_addr_user;
+SELECT a.classid = 'gp_storage_user_mapping'::regclass AS address_class_matches,
+       a.objid <> 0 AS address_is_valid
+FROM pg_get_object_address('storage user mapping',
+                           ARRAY['regress_addr_user'],
+                           ARRAY['addr_storage_srv']) AS a;
+RESET ROLE;
+
 ---
 --- Cleanup resources
 ---
@@ -232,6 +245,9 @@ DROP FOREIGN DATA WRAPPER addr_fdw CASCADE;
 DROP PUBLICATION addr_pub;
 DROP PUBLICATION addr_pub_schema;
 DROP SUBSCRIPTION regress_addr_sub;
+
+DROP STORAGE USER MAPPING FOR regress_addr_user STORAGE SERVER addr_storage_srv;
+DROP STORAGE SERVER addr_storage_srv;
 
 DROP SCHEMA addr_nsp CASCADE;
 

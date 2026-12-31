@@ -36,6 +36,8 @@ CREATE POLICY genpol ON addr_nsp.gentable;
 CREATE PROCEDURE addr_nsp.proc(int4) LANGUAGE SQL AS $$ $$;
 CREATE SERVER "integer" FOREIGN DATA WRAPPER addr_fdw;
 CREATE USER MAPPING FOR regress_addr_user SERVER "integer";
+CREATE STORAGE SERVER addr_storage_srv OPTIONS (endpoint 'example');
+CREATE STORAGE USER MAPPING FOR regress_addr_user STORAGE SERVER addr_storage_srv;
 ALTER DEFAULT PRIVILEGES FOR ROLE regress_addr_user IN SCHEMA public GRANT ALL ON TABLES TO regress_addr_user;
 ALTER DEFAULT PRIVILEGES FOR ROLE regress_addr_user REVOKE DELETE ON TABLES FROM regress_addr_user;
 -- this transform would be quite unsafe to leave lying around,
@@ -508,7 +510,22 @@ text search template|addr_nsp|addr_ts_temp|addr_nsp.addr_ts_temp|t
 subscription|NULL|regress_addr_sub|regress_addr_sub|t
 publication|NULL|addr_pub|addr_pub|t
 publication relation|NULL|NULL|addr_nsp.gentable in publication addr_pub|t
+storage user mapping|NULL|NULL|regress_addr_user on storage server addr_storage_srv|t
 publication namespace|NULL|NULL|addr_nsp in publication addr_pub_schema|t
+-- pg_get_object_address is callable by an ordinary role.  This used to pass
+-- a List where get_object_address expected a String for storage user mappings.
+SET ROLE regress_addr_user;
+SELECT a.classid = 'gp_storage_user_mapping'::regclass AS address_class_matches,
+       a.objid <> 0 AS address_is_valid
+FROM pg_get_object_address('storage user mapping',
+                           ARRAY['regress_addr_user'],
+                           ARRAY['addr_storage_srv']) AS a;
+ address_class_matches | address_is_valid 
+-----------------------+------------------
+ t                     | t
+(1 row)
+
+RESET ROLE;
 ---
 --- Cleanup resources
 ---
@@ -521,6 +538,8 @@ drop cascades to user mapping for regress_addr_user on server integer
 DROP PUBLICATION addr_pub;
 DROP PUBLICATION addr_pub_schema;
 DROP SUBSCRIPTION regress_addr_sub;
+DROP STORAGE USER MAPPING FOR regress_addr_user STORAGE SERVER addr_storage_srv;
+DROP STORAGE SERVER addr_storage_srv;
 DROP SCHEMA addr_nsp CASCADE;
 NOTICE:  drop cascades to 14 other objects
 DETAIL:  drop cascades to text search dictionary addr_ts_dict

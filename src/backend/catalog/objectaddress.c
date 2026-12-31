@@ -1027,6 +1027,8 @@ static ObjectAddress get_object_address_opf_member(ObjectType objtype,
 
 static ObjectAddress get_object_address_usermapping(List *object,
 													bool missing_ok);
+static ObjectAddress get_object_address_storage_usermapping(List *object,
+															bool missing_ok);
 static ObjectAddress get_object_address_publication_rel(List *object,
 														Relation *relp,
 														bool missing_ok);
@@ -1175,7 +1177,6 @@ get_object_address(ObjectType objtype, Node *object,
 			case OBJECT_RESGROUP:
 			case OBJECT_PROFILE:
 			case OBJECT_STORAGE_SERVER:
-			case OBJECT_STORAGE_USER_MAPPING:
 				address = get_object_address_unqualified(objtype,
 														 castNode(String, object), missing_ok);
 				break;
@@ -1277,6 +1278,10 @@ get_object_address(ObjectType objtype, Node *object,
 				break;
 			case OBJECT_USER_MAPPING:
 				address = get_object_address_usermapping(castNode(List, object),
+														 missing_ok);
+				break;
+			case OBJECT_STORAGE_USER_MAPPING:
+				address = get_object_address_storage_usermapping(castNode(List, object),
 														 missing_ok);
 				break;
 			case OBJECT_PUBLICATION_NAMESPACE:
@@ -2064,6 +2069,75 @@ get_object_address_usermapping(List *object, bool missing_ok)
 }
 
 /*
+ * Find the ObjectAddress for a storage user mapping.
+ */
+static ObjectAddress
+get_object_address_storage_usermapping(List *object, bool missing_ok)
+{
+	ObjectAddress address;
+	Oid			userid;
+	char	   *username;
+	char	   *servername;
+	StorageServer *server;
+	HeapTuple	tp;
+
+	ObjectAddressSet(address, StorageUserMappingRelationId, InvalidOid);
+
+	/* fetch string names from input lists, for error messages */
+	username = strVal(linitial(object));
+	servername = strVal(lsecond(object));
+
+	/* look up pg_authid OID of mapped user; InvalidOid if PUBLIC */
+	if (strcmp(username, "public") == 0)
+		userid = InvalidOid;
+	else
+	{
+		tp = SearchSysCache1(AUTHNAME,
+							 CStringGetDatum(username));
+		if (!HeapTupleIsValid(tp))
+		{
+			if (!missing_ok)
+				ereport(ERROR,
+						(errcode(ERRCODE_UNDEFINED_OBJECT),
+						 errmsg("role \"%s\" does not exist", username)));
+			return address;
+		}
+		userid = ((Form_pg_authid) GETSTRUCT(tp))->oid;
+		ReleaseSysCache(tp);
+	}
+
+	/* Now look up the storage server and its mapping tuple. */
+	server = GetStorageServerByName(servername, true);
+	if (!server)
+	{
+		if (!missing_ok)
+			ereport(ERROR,
+					(errcode(ERRCODE_UNDEFINED_OBJECT),
+					 errmsg("storage server \"%s\" does not exist", servername)));
+		return address;
+	}
+
+	tp = SearchSysCache2(STORAGEUSERMAPPINGUSERSERVER,
+						 ObjectIdGetDatum(userid),
+						 ObjectIdGetDatum(server->serverid));
+	if (!HeapTupleIsValid(tp))
+	{
+		if (!missing_ok)
+			ereport(ERROR,
+					(errcode(ERRCODE_UNDEFINED_OBJECT),
+					 errmsg("storage user mapping for user \"%s\" on storage server \"%s\" does not exist",
+							username, servername)));
+		return address;
+	}
+
+	address.objectId = ((Form_gp_storage_user_mapping) GETSTRUCT(tp))->oid;
+
+	ReleaseSysCache(tp);
+
+	return address;
+}
+
+/*
  * Find the ObjectAddress for a publication relation.  The first element of
  * the object parameter is the relation name, the second is the
  * publication name.
@@ -2427,6 +2501,7 @@ pg_get_object_address(PG_FUNCTION_ARGS)
 	{
 		case OBJECT_PUBLICATION_NAMESPACE:
 		case OBJECT_USER_MAPPING:
+		case OBJECT_STORAGE_USER_MAPPING:
 			if (list_length(name) != 1)
 				ereport(ERROR,
 						(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
@@ -2435,7 +2510,6 @@ pg_get_object_address(PG_FUNCTION_ARGS)
 			/* FALLTHROUGH */
 		case OBJECT_DOMCONSTRAINT:
 		case OBJECT_CAST:
-		case OBJECT_STORAGE_USER_MAPPING:
 		case OBJECT_PUBLICATION_REL:
 		case OBJECT_DEFACL:
 		case OBJECT_TRANSFORM:
