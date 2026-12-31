@@ -66,6 +66,7 @@ static const TableAmRoutine ao_row_methods;
 typedef struct AppendOnlyDMLState
 {
 	Oid relationOid;
+	MemoryContext ownerContext;
 	AppendOnlyInsertDesc	insertDesc;
 	AppendOnlyDeleteDesc	deleteDesc;
 	AppendOnlyUniqueCheckDesc uniqueCheckDesc;
@@ -159,7 +160,14 @@ init_dml_state(const Oid relationOid)
 											   &relationOid,
 											   HASH_ENTER,
 											   &found);
+	if (found)
+	{
+		/* Nested DML shares state owned by the outer query context. */
+		appendOnlyDMLStates.last_used_state = state;
+		return;
+	}
 
+	state->ownerContext = CurrentMemoryContext;
 	state->insertDesc = NULL;
 	state->deleteDesc = NULL;
 	state->uniqueCheckDesc = NULL;
@@ -256,6 +264,10 @@ appendonly_dml_finish(Relation relation, CmdType operation)
 											  NULL);
 
 	if (!state)
+		return;
+
+	/* Nested SPI DML must leave the outer query's state and descriptors intact. */
+	if (state->ownerContext != CurrentMemoryContext)
 		return;
 
 	if (state->deleteDesc)

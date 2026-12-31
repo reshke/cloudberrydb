@@ -97,6 +97,7 @@ typedef struct AOCSBitmapScanData
 typedef struct AOCODMLState
 {
 	Oid				relationOid;
+	MemoryContext	ownerContext;
 	AOCSInsertDesc	insertDesc;
 	AOCSDeleteDesc	deleteDesc;
 	AOCSUniqueCheckDesc uniqueCheckDesc;
@@ -201,7 +202,14 @@ init_dml_state(const Oid relationOid)
 										 &relationOid,
 										 HASH_ENTER,
 										 &found);
+	if (found)
+	{
+		/* Nested DML shares state owned by the outer query context. */
+		aocoDMLStates.last_used_state = state;
+		return;
+	}
 
+	state->ownerContext = CurrentMemoryContext;
 	state->insertDesc = NULL;
 	state->deleteDesc = NULL;
 	state->uniqueCheckDesc = NULL;
@@ -298,6 +306,10 @@ aoco_dml_finish(Relation relation, CmdType operation)
 										 NULL);
 
 	if (!state)
+		return;
+
+	/* Nested SPI DML must leave the outer query's state and descriptors intact. */
+	if (state->ownerContext != CurrentMemoryContext)
 		return;
 
 	if (state->deleteDesc)

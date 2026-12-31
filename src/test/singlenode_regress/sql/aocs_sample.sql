@@ -124,3 +124,48 @@ WITH query_select AS (SELECT * FROM test_aocs_tablesample_append)
 SELECT * FROM query_select TABLESAMPLE BERNOULLI (5.5) REPEATABLE (1);
 
 SELECT q.* FROM (SELECT * FROM test_aocs_tablesample_append) as q TABLESAMPLE BERNOULLI (5);
+
+-- Nested INSERT into the same AOCS relation must retain the outer DML state.
+CREATE TABLE aocs_nested_dml_reentrant (i int)
+  WITH (appendonly=true, orientation=column);
+CREATE FUNCTION aocs_nested_dml_reentrant_fn() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.i = 1 THEN
+    INSERT INTO aocs_nested_dml_reentrant VALUES (2);
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER aocs_nested_dml_reentrant_trg
+BEFORE INSERT ON aocs_nested_dml_reentrant
+FOR EACH ROW EXECUTE FUNCTION aocs_nested_dml_reentrant_fn();
+INSERT INTO aocs_nested_dml_reentrant VALUES (1);
+SELECT i FROM aocs_nested_dml_reentrant ORDER BY i;
+DROP TABLE aocs_nested_dml_reentrant;
+DROP FUNCTION aocs_nested_dml_reentrant_fn();
+
+-- A caught nested error must not strand AOCS DML state.
+CREATE TABLE aocs_nested_dml_error (i int CHECK (i <> 2))
+  WITH (appendonly=true, orientation=column);
+CREATE FUNCTION aocs_nested_dml_error_fn() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.i = 1 THEN
+    BEGIN
+      INSERT INTO aocs_nested_dml_error VALUES (2);
+    EXCEPTION WHEN check_violation THEN
+      NULL;
+    END;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER aocs_nested_dml_error_trg
+BEFORE INSERT ON aocs_nested_dml_error
+FOR EACH ROW EXECUTE FUNCTION aocs_nested_dml_error_fn();
+INSERT INTO aocs_nested_dml_error VALUES (1);
+INSERT INTO aocs_nested_dml_error VALUES (3);
+SELECT i FROM aocs_nested_dml_error ORDER BY i;
+DROP TABLE aocs_nested_dml_error;
+DROP FUNCTION aocs_nested_dml_error_fn();
