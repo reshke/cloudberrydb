@@ -435,13 +435,15 @@ readStr(Oid group, BaseDirType base, CGroupComponentType component,
 		const char *filename, char *str, int len)
 {
 	char data[MAX_CGROUP_CONTENTLEN];
-	size_t data_size = sizeof(data);
+	size_t data_size = sizeof(data) - 1;
+	size_t bytes_read;
 	char path[MAX_CGROUP_PATHLEN];
 	size_t path_size = sizeof(path);
 
 	buildPath(group, base, component, filename, path, path_size);
 
-	readData(path, data, data_size);
+	bytes_read = readData(path, data, data_size);
+	data[bytes_read] = '\0';
 
 	strlcpy(str, data, len);
 }

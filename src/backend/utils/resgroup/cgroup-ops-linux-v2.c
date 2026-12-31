@@ -714,6 +714,8 @@ getcpuusage_v2(Oid group)
 	char 		buffer[4096], result[128];
 	regmatch_t 	pmatch;
 	const char *pattern = "usage_usec ([0-9]+)";
+	size_t		usage_offset = strlen("usage_usec ");
+	size_t		usage_length;
 	CGroupComponentType component = CGROUP_COMPONENT_PLAIN;
 
 	/*
@@ -728,8 +730,15 @@ getcpuusage_v2(Oid group)
 
 	if (status == REG_NOMATCH)
 		CGROUP_ERROR("can't read the value of usage_usec from /sys/fs/cgroup/gpdb/cpu.stat");
-	else if (pmatch.rm_so != -1)
-		memcpy(result, buffer + pmatch.rm_so + strlen("usage_usec "), pmatch.rm_eo - pmatch.rm_so);
+	else if (status != 0)
+		CGROUP_ERROR("can't parse the value of usage_usec from /sys/fs/cgroup/gpdb/cpu.stat");
+
+	usage_length = pmatch.rm_eo - pmatch.rm_so - usage_offset;
+	if (usage_length >= sizeof(result))
+		CGROUP_ERROR("value of usage_usec is too long in /sys/fs/cgroup/gpdb/cpu.stat");
+
+	memcpy(result, buffer + pmatch.rm_so + usage_offset, usage_length);
+	result[usage_length] = '\0';
 
 	regfree(&reg);
 
